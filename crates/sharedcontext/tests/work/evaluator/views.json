@@ -1,0 +1,296 @@
+{
+  "at": 1761300008,
+  "context": {
+    "ancestors": [],
+    "children_summaries": [],
+    "declaration_ref": "docs/changes/auth-hardening.md#am-39",
+    "done_blockers": [],
+    "evidence_slice": [
+      {
+        "confidence": "exact",
+        "counts": true,
+        "coverage": "full",
+        "deviations": 0,
+        "record_digest": "sha256:abababababababababababababababababababababababababababababababab",
+        "run_id": "eval-prod",
+        "sha": "sha-main-002",
+        "stage": "Deploy"
+      },
+      {
+        "confidence": "exact",
+        "counts": false,
+        "coverage": "full",
+        "deviations": 0,
+        "record_digest": "sha256:abababababababababababababababababababababababababababababababab",
+        "run_id": "eval-shadow",
+        "sha": "sha-main-002",
+        "stage": "Deploy"
+      }
+    ],
+    "gate": null,
+    "goals": [],
+    "linked_changes": [],
+    "node": {
+      "blocked_by": [],
+      "body": "Finding cluster `eval` reported by run run-1.",
+      "child_summaries": {},
+      "children": [],
+      "claimable": false,
+      "close_history": [],
+      "closed": {
+        "by": "5378bd8153ac13952abdc9d876039f5666e9c8f374be64f3a1b26cfec948a78d",
+        "event": "dda5f717cba3c95018e47b72d6222070e9f1cbed2ba1db37e4a16d2a9b99b73a",
+        "mode": "evidence",
+        "outcome": "done",
+        "run_id": "eval-prod",
+        "seq": 8
+      },
+      "closed_at": {
+        "at": 1761300008,
+        "sha": "sha-main-002"
+      },
+      "cluster_key": "ck:eval",
+      "covers": [
+        "fp:e1"
+      ],
+      "created_by": "5378bd8153ac13952abdc9d876039f5666e9c8f374be64f3a1b26cfec948a78d",
+      "created_event": "2b6c90d7ae5511847655452346bbdc6ab9863628de715ab3164b83aab3a5ad0b",
+      "created_seq": 2,
+      "declaration_ref": "docs/changes/auth-hardening.md#am-39",
+      "dependency_blocked": false,
+      "depth": 1,
+      "done_blockers": [],
+      "edges": [],
+      "event_count": 7,
+      "external_events": [],
+      "for": [],
+      "fp_scheme": "fp-v0",
+      "gate_history": [],
+      "gated": false,
+      "goals": [],
+      "id": "tk_01JB000000000000000000001",
+      "kind": "issue",
+      "labels": [],
+      "last_seen": {
+        "at": 1761300007,
+        "run_id": "eval-prod",
+        "sha": "sha-main-002"
+      },
+      "last_seq": 8,
+      "linked_changes": [],
+      "notes": [],
+      "open_blockers": [],
+      "opened_at": {
+        "at": 1761300001,
+        "run_id": "run-1",
+        "sha": "sha-1"
+      },
+      "origin": {
+        "ref": "run-1",
+        "source": "run"
+      },
+      "pinned_context": [],
+      "project": "pj_01JBEXAMPLE00000000000001",
+      "ready": false,
+      "refs": {},
+      "reopens": [],
+      "runs": {
+        "eval-prod": {
+          "counts": true,
+          "evidence": {
+            "abstains": 0,
+            "confidence": "exact",
+            "coverage": "full",
+            "deviations": 0,
+            "event": "6b4144ff9b5cbfa5f8001581f7bc8fcd0d3422e01104d251e23f2b00c98bb3c8",
+            "passes": 0,
+            "record_digest": "sha256:abababababababababababababababababababababababababababababababab",
+            "sha": "sha-main-002",
+            "stage": "Deploy"
+          },
+          "first_seq": 6,
+          "fp_scheme": "fp-v0",
+          "gone": [
+            "fp:e1"
+          ],
+          "paired_seq": 7,
+          "seen": [],
+          "sha": "sha-main-002",
+          "signer": "eb35d19ca44fe3577f61c424381c14037e14b35c41b010ae664b88bb60c5951a"
+        },
+        "eval-shadow": {
+          "counts": false,
+          "evidence": {
+            "abstains": 0,
+            "confidence": "exact",
+            "coverage": "full",
+            "deviations": 0,
+            "event": "154e17186d86a5de3ebd988437db7c87ebfed2cb8fe7d8d7dc7bbb674d0135b1",
+            "passes": 0,
+            "record_digest": "sha256:abababababababababababababababababababababababababababababababab",
+            "sha": "sha-main-002",
+            "stage": "Deploy"
+          },
+          "first_seq": 4,
+          "fp_scheme": "fp-v0",
+          "gone": [
+            "fp:e1"
+          ],
+          "paired_seq": 5,
+          "seen": [],
+          "sha": "sha-main-002",
+          "signer": "c0e934d38ac52641321635533b23b22f564587d339b178e4908b0b4983e126c4"
+        },
+        "run-1": {
+          "counts": true,
+          "first_seq": 3,
+          "fp_scheme": "fp-v0",
+          "gone": [],
+          "seen": [
+            "fp:e1"
+          ],
+          "sha": "sha-1",
+          "signer": "5378bd8153ac13952abdc9d876039f5666e9c8f374be64f3a1b26cfec948a78d"
+        }
+      },
+      "severity": "high",
+      "split_into": [],
+      "state": "done",
+      "title": "eval",
+      "unblock_count": 0
+    },
+    "open_blockers": [],
+    "pinned": [],
+    "working_notes": []
+  },
+  "node": "tk_01JB000000000000000000001",
+  "node_view": {
+    "blocked_by": [],
+    "body": "Finding cluster `eval` reported by run run-1.",
+    "child_summaries": {},
+    "children": [],
+    "claimable": false,
+    "close_history": [],
+    "closed": {
+      "by": "5378bd8153ac13952abdc9d876039f5666e9c8f374be64f3a1b26cfec948a78d",
+      "event": "dda5f717cba3c95018e47b72d6222070e9f1cbed2ba1db37e4a16d2a9b99b73a",
+      "mode": "evidence",
+      "outcome": "done",
+      "run_id": "eval-prod",
+      "seq": 8
+    },
+    "closed_at": {
+      "at": 1761300008,
+      "sha": "sha-main-002"
+    },
+    "cluster_key": "ck:eval",
+    "covers": [
+      "fp:e1"
+    ],
+    "created_by": "5378bd8153ac13952abdc9d876039f5666e9c8f374be64f3a1b26cfec948a78d",
+    "created_event": "2b6c90d7ae5511847655452346bbdc6ab9863628de715ab3164b83aab3a5ad0b",
+    "created_seq": 2,
+    "declaration_ref": "docs/changes/auth-hardening.md#am-39",
+    "dependency_blocked": false,
+    "depth": 1,
+    "done_blockers": [],
+    "edges": [],
+    "event_count": 7,
+    "external_events": [],
+    "for": [],
+    "fp_scheme": "fp-v0",
+    "gate_history": [],
+    "gated": false,
+    "goals": [],
+    "id": "tk_01JB000000000000000000001",
+    "kind": "issue",
+    "labels": [],
+    "last_seen": {
+      "at": 1761300007,
+      "run_id": "eval-prod",
+      "sha": "sha-main-002"
+    },
+    "last_seq": 8,
+    "linked_changes": [],
+    "notes": [],
+    "open_blockers": [],
+    "opened_at": {
+      "at": 1761300001,
+      "run_id": "run-1",
+      "sha": "sha-1"
+    },
+    "origin": {
+      "ref": "run-1",
+      "source": "run"
+    },
+    "pinned_context": [],
+    "project": "pj_01JBEXAMPLE00000000000001",
+    "ready": false,
+    "refs": {},
+    "reopens": [],
+    "runs": {
+      "eval-prod": {
+        "counts": true,
+        "evidence": {
+          "abstains": 0,
+          "confidence": "exact",
+          "coverage": "full",
+          "deviations": 0,
+          "event": "6b4144ff9b5cbfa5f8001581f7bc8fcd0d3422e01104d251e23f2b00c98bb3c8",
+          "passes": 0,
+          "record_digest": "sha256:abababababababababababababababababababababababababababababababab",
+          "sha": "sha-main-002",
+          "stage": "Deploy"
+        },
+        "first_seq": 6,
+        "fp_scheme": "fp-v0",
+        "gone": [
+          "fp:e1"
+        ],
+        "paired_seq": 7,
+        "seen": [],
+        "sha": "sha-main-002",
+        "signer": "eb35d19ca44fe3577f61c424381c14037e14b35c41b010ae664b88bb60c5951a"
+      },
+      "eval-shadow": {
+        "counts": false,
+        "evidence": {
+          "abstains": 0,
+          "confidence": "exact",
+          "coverage": "full",
+          "deviations": 0,
+          "event": "154e17186d86a5de3ebd988437db7c87ebfed2cb8fe7d8d7dc7bbb674d0135b1",
+          "passes": 0,
+          "record_digest": "sha256:abababababababababababababababababababababababababababababababab",
+          "sha": "sha-main-002",
+          "stage": "Deploy"
+        },
+        "first_seq": 4,
+        "fp_scheme": "fp-v0",
+        "gone": [
+          "fp:e1"
+        ],
+        "paired_seq": 5,
+        "seen": [],
+        "sha": "sha-main-002",
+        "signer": "c0e934d38ac52641321635533b23b22f564587d339b178e4908b0b4983e126c4"
+      },
+      "run-1": {
+        "counts": true,
+        "first_seq": 3,
+        "fp_scheme": "fp-v0",
+        "gone": [],
+        "seen": [
+          "fp:e1"
+        ],
+        "sha": "sha-1",
+        "signer": "5378bd8153ac13952abdc9d876039f5666e9c8f374be64f3a1b26cfec948a78d"
+      }
+    },
+    "severity": "high",
+    "split_into": [],
+    "state": "done",
+    "title": "eval",
+    "unblock_count": 0
+  }
+}

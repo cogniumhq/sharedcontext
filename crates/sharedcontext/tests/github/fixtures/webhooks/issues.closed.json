@@ -1,0 +1,57 @@
+{
+  "action": "closed",
+  "issue": {
+    "url": "https://api.github.com/repos/example/service/issues/103",
+    "repository_url": "https://api.github.com/repos/example/service",
+    "html_url": "https://github.com/example/service/issues/103",
+    "id": 2000103,
+    "node_id": "I_kwDOATmiis6AAAA1",
+    "number": 103,
+    "title": "Missing CSRF token on form",
+    "user": {
+      "login": "sharedcontext-adapter[bot]",
+      "id": 9001,
+      "type": "Bot"
+    },
+    "labels": [
+      {
+        "id": 300,
+        "name": "sc:state:ready",
+        "color": "ededed"
+      }
+    ],
+    "state": "closed",
+    "state_reason": "completed",
+    "locked": false,
+    "assignee": null,
+    "assignees": [],
+    "comments": 0,
+    "created_at": "2025-10-24T10:00:00Z",
+    "updated_at": "2025-10-24T12:00:00Z",
+    "closed_at": "2025-10-24T12:00:00Z",
+    "body": "<!-- sharedcontext:node=tk_01JB000000000000000000007 -->\n> **sharedcontext** \u00b7 `issue` \u00b7 state **`ready`**\n"
+  },
+  "repository": {
+    "id": 1296269,
+    "node_id": "MDEwOlJlcG9zaXRvcnkxMjk2MjY5",
+    "name": "service",
+    "full_name": "example/service",
+    "private": false,
+    "owner": {
+      "login": "example",
+      "id": 1,
+      "type": "Organization"
+    },
+    "html_url": "https://github.com/example/service",
+    "default_branch": "main"
+  },
+  "sender": {
+    "login": "octocat",
+    "id": 583231,
+    "type": "User"
+  },
+  "installation": {
+    "id": 4242,
+    "node_id": "MDIzOkludGVncmF0aW9uSW5zdGFsbGF0aW9uNDI0Mg=="
+  }
+}

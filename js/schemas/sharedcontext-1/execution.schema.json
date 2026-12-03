@@ -1,0 +1,342 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "sharedcontext/1.5, the execution vocabulary",
+  "$comment": "sharedcontext/1.5, an additive minor of sharedcontext/1: the v tag stays \"1\". Holds only what the minor adds or changes: four new types (run.planned, run.decided, attempt.started, attempt.ended), the lesson layer on note.added, the visibility mark, two read tools (run_events, claim_state) and two reject names. Every other type is as in content.schema.json; note.added copies 1.0's definition and adds to it; shared nested shapes are $refs into content.schema.json. Nested objects stay lenient, top levels strict. Served only when the policy turns execution.vocabulary on (crates/sharedcontext/src/work/execution.rs). The minor's cases and two worked runs are in crates/sharedcontext/tests/work/execution/, run against the code by its tests. Not yet merged into content.schema.json and mcp-tools.schema.json.",
+  "$defs": {
+    "EventId": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "$comment": "a work event's id (64 lower-case hex)"
+    },
+    "Pubkey": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "$comment": "an x-only public key of the actor registry"
+    },
+    "Digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "$comment": "bytes in object storage, by digest; the form of the job envelope's refs"
+    },
+    "StepId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._:-]{1,64}$",
+      "$comment": "a step of the run's plan; main is the one step of a run with no run.planned"
+    },
+    "Visibility": {
+      "enum": ["agent", "human"],
+      "$comment": "The visibility mark. agent: tracker, code-host and chat projections leave the event out. human: projections treat it as today. Absent: the type's default, agent for the four execution types and for note.added{layer: lesson}; as today for every other type and layer."
+    },
+    "Strategy": {
+      "type": "object",
+      "$comment": "A strategy is versioned policy data pinned in the log. name is the strategy's name, digest the bytes of its definition. The log records it; whether it is the definition in force is the controller's check at run start and an auditor's afterwards (the log does not read the policy's exec section).",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "digest": { "$ref": "#/$defs/Digest" }
+      },
+      "required": ["name", "digest"]
+    },
+    "PlanStep": {
+      "type": "object",
+      "$comment": "one step (a batch) of a plan, by the digest of its own description; after lists the steps it waits for (an order edge, not a claim)",
+      "properties": {
+        "step": { "$ref": "#/$defs/StepId" },
+        "digest": { "$ref": "#/$defs/Digest" },
+        "after": { "type": "array", "items": { "$ref": "#/$defs/StepId" } }
+      },
+      "required": ["step", "digest"]
+    },
+    "Why": {
+      "type": "object",
+      "$comment": "why a decision was taken: the strategy's rule that fired, the digest of what it read (scores, candidates), and a short text for people",
+      "properties": {
+        "rule": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "inputs": { "anyOf": [{ "type": "null" }, { "$ref": "#/$defs/Digest" }] },
+        "text": { "type": ["string", "null"], "maxLength": 1024 }
+      },
+      "required": ["rule"]
+    },
+    "LessonEvidence": {
+      "type": "object",
+      "$comment": "what a lesson rests on: an event of this log (an attempt.ended, a findings.seen), a record by digest, or both",
+      "properties": {
+        "event": { "$ref": "#/$defs/EventId" },
+        "record": { "$ref": "#/$defs/Digest" }
+      },
+      "anyOf": [{ "required": ["event"] }, { "required": ["record"] }]
+    },
+    "Lesson": {
+      "type": "object",
+      "$comment": "A structured note layer. guidance is what to do next time; observation what happened; scope narrows where it applies below the node it is written on (node kinds, labels); evidence what it rests on; run the run it came from. Who may pin one, and how it enters a context bundle, is context.schema.json's (sharedcontext/1.6). Text sizes as note text (MAX_BODY_BYTES, 16 KiB, for the whole content).",
+      "properties": {
+        "guidance": { "type": "string", "minLength": 1, "maxLength": 2048 },
+        "observation": { "type": ["string", "null"], "maxLength": 2048 },
+        "scope": {
+          "type": ["object", "null"],
+          "properties": {
+            "kinds": { "type": "array", "items": { "type": "string" } },
+            "labels": { "type": "array", "items": { "type": "string" } }
+          }
+        },
+        "evidence": { "type": "array", "items": { "$ref": "#/$defs/LessonEvidence" } },
+        "run": { "anyOf": [{ "type": "null" }, { "$ref": "#/$defs/EventId" }] }
+      },
+      "required": ["guidance"]
+    },
+    "run.planned": {
+      "type": "object",
+      "additionalProperties": false,
+      "$comment": "New type. The plan of a run: the strategy, the plan's bytes by digest and its steps by digest. Signed by the holder of the run's claim while it is live; tag n = the claim's node. A re-plan names the plan it replaces in supersedes. Log rules (not shape): run is the live claim of n held by the signer (not_claimant, no_live_claim, claim_mismatch); step ids unique and after names only steps of this plan (invalid_value); supersedes names a run.planned of the same run (invalid_value).",
+      "properties": {
+        "run": { "$ref": "#/$defs/EventId", "$comment": "the run's claim: the event id of its claim.taken (the job's dedupe_key)" },
+        "strategy": { "$ref": "#/$defs/Strategy" },
+        "plan": { "$ref": "content.schema.json#/$defs/Blob" },
+        "steps": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/PlanStep" } },
+        "supersedes": { "anyOf": [{ "type": "null" }, { "$ref": "#/$defs/EventId" }] },
+        "visibility": { "$ref": "#/$defs/Visibility" }
+      },
+      "required": ["run", "strategy", "plan", "steps"]
+    },
+    "run.decided": {
+      "type": "object",
+      "additionalProperties": false,
+      "$comment": "New type. A decision that changes what happens, written before it is acted on: assign a step to an assignee on a node for a round, skip a step, or stop the run. Signed by the holder of the run's claim while it is live; tag n = the claim's node; for assign, tag p = to. Log rules (not shape): the run's claim is live and held by the signer (not_claimant, no_live_claim, claim_mismatch); step is a step of the plan in force, or main when the run has no plan (unknown_step); for assign, to is a registry key whose role may sign claim.taken and node an open node of the project (invalid_value, unknown_node), and round is greater than every earlier round of the step in this run (invalid_value); nothing after stop (invalid_value).",
+      "properties": {
+        "run": { "$ref": "#/$defs/EventId" },
+        "action": { "enum": ["assign", "skip", "stop"] },
+        "step": { "anyOf": [{ "type": "null" }, { "$ref": "#/$defs/StepId" }] },
+        "round": { "type": ["integer", "null"], "minimum": 1 },
+        "to": { "anyOf": [{ "type": "null" }, { "$ref": "#/$defs/Pubkey" }] },
+        "node": { "type": ["string", "null"], "minLength": 1, "$comment": "the node the assignee claims and works the step on: the run's own node, or another (a change node for a batch)" },
+        "why": { "$ref": "#/$defs/Why" },
+        "visibility": { "$ref": "#/$defs/Visibility" }
+      },
+      "required": ["run", "action", "why"],
+      "allOf": [
+        {
+          "if": { "properties": { "action": { "const": "assign" } }, "required": ["action"] },
+          "then": {
+            "required": ["step", "round", "to", "node"],
+            "properties": { "step": { "$ref": "#/$defs/StepId" }, "round": { "type": "integer" }, "to": { "$ref": "#/$defs/Pubkey" }, "node": { "type": "string" } }
+          },
+          "$comment": "assign names the step, the round, the assignee and the node"
+        },
+        {
+          "if": { "properties": { "action": { "const": "skip" } }, "required": ["action"] },
+          "then": { "required": ["step"], "properties": { "step": { "$ref": "#/$defs/StepId" } } },
+          "$comment": "skip names the step"
+        },
+        {
+          "if": { "properties": { "action": { "enum": ["skip", "stop"] } }, "required": ["action"] },
+          "then": { "not": { "anyOf": [{ "required": ["to"], "properties": { "to": { "type": "string" } } }, { "required": ["round"], "properties": { "round": { "type": "integer" } } }] } },
+          "$comment": "only assign has an assignee and a round"
+        }
+      ]
+    },
+    "attempt.started": {
+      "type": "object",
+      "additionalProperties": false,
+      "$comment": "New type. Written by the assignee before the work starts, under its own live claim on n; tag e = decision. For a job-backed claim, an execution gateway writes it as the claimant before it submits the job. Log rules (not shape): claim is the live claim of n held by the signer (not_claimant, no_live_claim, claim_mismatch); the run's claim is live (no_live_claim); decision is a run.decided{assign} of this run naming this step, round, the signer as to and n as node (no_decision); one start per (run, step, round) (invalid_value).",
+      "properties": {
+        "run": { "$ref": "#/$defs/EventId" },
+        "claim": { "$ref": "#/$defs/EventId", "$comment": "the claim the attempt runs under; equals run when the run's claimant works the step itself" },
+        "step": { "$ref": "#/$defs/StepId" },
+        "round": { "type": "integer", "minimum": 1 },
+        "decision": { "$ref": "#/$defs/EventId" },
+        "session": { "anyOf": [{ "type": "null" }, { "$ref": "content.schema.json#/$defs/SessionRef" }], "$comment": "the session reference, when the assignee knows it before the work starts (a self-running agent's session); a gateway writes the start before submit, so it leaves this out and the job id follows on the job-id note and on attempt.ended" },
+        "visibility": { "$ref": "#/$defs/Visibility" }
+      },
+      "required": ["run", "claim", "step", "round", "decision"]
+    },
+    "attempt.ended": {
+      "type": "object",
+      "additionalProperties": false,
+      "$comment": "New type. The outcome of an attempt, signed by the key that signed its start; tag e = started; no live claim needed (an outcome after a lapse is still recorded, as a note is); allowed on a closed node. outcome follows the job's end: completed, failed, budget_exceeded, cancelled; abandoned when the claim ended first (lapse, self-fencing, max_hold). Log rules (not shape): started is an attempt.started of this run, step and round signed by the same key (not_claimant, invalid_value); one end per start (invalid_value). A job's artifacts are never evidence: record is a reference, and only the evaluator's system-signed pair closes work.",
+      "properties": {
+        "run": { "$ref": "#/$defs/EventId" },
+        "step": { "$ref": "#/$defs/StepId" },
+        "round": { "type": "integer", "minimum": 1 },
+        "started": { "$ref": "#/$defs/EventId" },
+        "outcome": { "enum": ["completed", "failed", "budget_exceeded", "cancelled", "abandoned"] },
+        "record": { "anyOf": [{ "type": "null" }, { "$ref": "content.schema.json#/$defs/Blob" }], "$comment": "the attempt's record by digest: the job's index manifest, or a runner's record" },
+        "changes": { "type": "array", "items": { "type": "string" }, "$comment": "change nodes the attempt produced" },
+        "reasons": { "type": "array", "items": { "type": "string", "maxLength": 256 }, "$comment": "the job's status reasons, short" },
+        "session": { "anyOf": [{ "type": "null" }, { "$ref": "content.schema.json#/$defs/SessionRef" }], "$comment": "the job that ran the attempt; a gateway learns the job id only from submit, after attempt.started, so the id is on this event and on the job-id note" },
+        "visibility": { "$ref": "#/$defs/Visibility" }
+      },
+      "required": ["run", "step", "round", "started", "outcome"]
+    },
+    "note.added": {
+      "type": "object",
+      "additionalProperties": false,
+      "$comment": "sharedcontext/1.5: 1.0's note.added plus the layer lesson, the field lesson (required with that layer, refused with any other) and visibility. Who may write a lesson: as note.added (agent, person, steward); pinning one is context.schema.json's (sharedcontext/1.6). Policy rows: note.added:lesson joins allowed_on_closed (a lesson learnt after the close). An older log refuses all three (invalid_value for the layer, unknown_field for the fields).",
+      "properties": {
+        "layer": { "enum": ["pinned", "working", "summary", "lesson"], "$comment": "1.0: crates/sharedcontext/src/work/types.rs NOTE_LAYERS; lesson added" },
+        "text": { "type": ["string", "null"] },
+        "blob": { "anyOf": [{ "type": "null" }, { "$ref": "content.schema.json#/$defs/Blob" }] },
+        "supersedes": { "type": ["string", "null"] },
+        "session": { "anyOf": [{ "type": "null" }, { "$ref": "content.schema.json#/$defs/SessionRef" }] },
+        "lesson": { "anyOf": [{ "type": "null" }, { "$ref": "#/$defs/Lesson" }] },
+        "visibility": { "$ref": "#/$defs/Visibility" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "layer": { "const": "lesson" } }, "required": ["layer"] },
+          "then": { "required": ["lesson"], "properties": { "lesson": { "$ref": "#/$defs/Lesson" } } },
+          "$comment": "a lesson note carries its lesson"
+        },
+        {
+          "if": { "required": ["lesson"], "properties": { "lesson": { "type": "object" } } },
+          "then": { "required": ["layer"], "properties": { "layer": { "const": "lesson" } } },
+          "$comment": "lesson only on the lesson layer"
+        }
+      ]
+    },
+    "reject.no_decision": {
+      "type": "object",
+      "$comment": "New reject name: an attempt.started with no run.decided{assign} of its run naming its step, round, signer and node. The log's RejectReason::NoDecision (crates/sharedcontext/src/signed/verifier.rs).",
+      "properties": {
+        "reason": { "const": "no_decision" },
+        "detail": {
+          "type": "object",
+          "properties": { "run": { "$ref": "#/$defs/EventId" }, "step": { "$ref": "#/$defs/StepId" }, "round": { "type": "integer" } },
+          "required": ["run", "step", "round"]
+        }
+      },
+      "required": ["reason", "detail"]
+    },
+    "reject.unknown_step": {
+      "type": "object",
+      "$comment": "New reject name: a run.decided naming a step that is not in the plan in force (or not main, for a run with no plan).",
+      "properties": {
+        "reason": { "const": "unknown_step" },
+        "detail": {
+          "type": "object",
+          "properties": { "run": { "$ref": "#/$defs/EventId" }, "step": { "type": "string" }, "plan": { "anyOf": [{ "type": "null" }, { "$ref": "#/$defs/EventId" }] } },
+          "required": ["run", "step"]
+        }
+      },
+      "required": ["reason", "detail"]
+    },
+    "RunEventsArgs": {
+      "type": "object",
+      "$comment": "read tool run_events: one run's events after a seq, a page",
+      "properties": {
+        "run": { "$ref": "#/$defs/EventId" },
+        "after_seq": { "type": "integer", "minimum": 0 },
+        "limit": { "type": ["integer", "null"], "minimum": 0, "$comment": "default 100, as subscribe" }
+      },
+      "required": ["run", "after_seq"]
+    },
+    "RunEventsResult": {
+      "type": "object",
+      "$comment": "the run's events after after_seq in seq order, each as a subscribe row: every event whose content names the run (run.planned, run.decided, attempt.started, attempt.ended, a lesson note whose lesson.run is the run), and the claim events of the run's claim and of every claim an attempt of the run names (claim.taken, claim.renewed, claim.released, claim.expired). Served from events_by_node over the run's nodes (its claim's node and every node a decision names), merged by seq: no new keyspace.",
+      "properties": {
+        "run": { "$ref": "#/$defs/EventId" },
+        "node": { "type": "string", "$comment": "the run's claim's node" },
+        "after_seq": { "type": "integer", "minimum": 0 },
+        "head_seq": { "type": "integer", "minimum": 0 },
+        "next_after_seq": { "type": "integer", "minimum": 0 },
+        "events": { "$ref": "mcp-tools.schema.json#/$defs/SubscribeResult/properties/events" }
+      },
+      "required": ["run", "node", "after_seq", "head_seq", "next_after_seq", "events"]
+    },
+    "ClaimStateArgs": {
+      "type": "object",
+      "$comment": "read tool claim_state: one claim's state",
+      "properties": { "claim": { "$ref": "#/$defs/EventId" } },
+      "required": ["claim"]
+    },
+    "ClaimState": {
+      "type": "object",
+      "$comment": "one claim folded: its lease, how it ended, and the run it roots (if any). Derived, never stored as truth, not part of the canonical snapshot, so expected-state.json does not change.",
+      "properties": {
+        "claim": { "$ref": "#/$defs/EventId" },
+        "node": { "type": "string" },
+        "holder": { "$ref": "#/$defs/Pubkey" },
+        "intent": { "enum": ["fix", "triage", "review", "verify"] },
+        "taken": {
+          "type": "object",
+          "properties": { "seq": { "type": "integer", "minimum": 1 }, "received_at": { "type": "integer", "minimum": 0 } },
+          "required": ["seq", "received_at"]
+        },
+        "live": { "type": "boolean" },
+        "lease_until": { "type": ["integer", "null"], "minimum": 0 },
+        "renewals": { "type": "integer", "minimum": 0 },
+        "ended": {
+          "anyOf": [
+            { "type": "null" },
+            {
+              "type": "object",
+              "properties": {
+                "how": { "enum": ["released", "expired"] },
+                "reason": { "type": ["string", "null"] },
+                "seq": { "type": "integer", "minimum": 1 }
+              },
+              "required": ["how", "seq"]
+            }
+          ]
+        },
+        "session": { "anyOf": [{ "type": "null" }, { "$ref": "content.schema.json#/$defs/SessionRef" }] },
+        "run": { "anyOf": [{ "type": "null" }, { "$ref": "#/$defs/RunView" }] }
+      },
+      "required": ["claim", "node", "holder", "intent", "taken", "live", "lease_until", "renewals", "ended", "run"]
+    },
+    "RunView": {
+      "type": "object",
+      "$comment": "the run this claim roots, folded from its events: the strategy and plan in force, each step's latest round with its decision and attempt, and the stop if any",
+      "properties": {
+        "strategy": { "anyOf": [{ "type": "null" }, { "$ref": "#/$defs/Strategy" }] },
+        "plan": {
+          "anyOf": [
+            { "type": "null" },
+            { "type": "object", "properties": { "event": { "$ref": "#/$defs/EventId" }, "digest": { "$ref": "#/$defs/Digest" } }, "required": ["event", "digest"] }
+          ]
+        },
+        "steps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "step": { "$ref": "#/$defs/StepId" },
+              "state": { "enum": ["planned", "assigned", "running", "ended", "skipped"] },
+              "round": { "type": ["integer", "null"], "minimum": 1 },
+              "to": { "anyOf": [{ "type": "null" }, { "$ref": "#/$defs/Pubkey" }] },
+              "node": { "type": ["string", "null"] },
+              "decision": { "anyOf": [{ "type": "null" }, { "$ref": "#/$defs/EventId" }] },
+              "attempt": {
+                "anyOf": [
+                  { "type": "null" },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "started": { "$ref": "#/$defs/EventId" },
+                      "claim": { "$ref": "#/$defs/EventId" },
+                      "ended": { "anyOf": [{ "type": "null" }, { "$ref": "#/$defs/EventId" }] },
+                      "outcome": { "anyOf": [{ "type": "null" }, { "enum": ["completed", "failed", "budget_exceeded", "cancelled", "abandoned"] }] },
+                      "record": { "anyOf": [{ "type": "null" }, { "$ref": "content.schema.json#/$defs/Blob" }] }
+                    },
+                    "required": ["started", "claim", "ended", "outcome"]
+                  }
+                ]
+              }
+            },
+            "required": ["step", "state"]
+          }
+        },
+        "stopped": { "anyOf": [{ "type": "null" }, { "$ref": "#/$defs/EventId" }] }
+      },
+      "required": ["strategy", "plan", "steps", "stopped"]
+    },
+    "tool.run_events": {
+      "type": "object",
+      "$comment": "read tool; emits nothing",
+      "properties": { "name": { "const": "run_events" }, "arguments": { "$ref": "#/$defs/RunEventsArgs" }, "result": { "$ref": "#/$defs/RunEventsResult" } }
+    },
+    "tool.claim_state": {
+      "type": "object",
+      "$comment": "read tool; emits nothing",
+      "properties": { "name": { "const": "claim_state" }, "arguments": { "$ref": "#/$defs/ClaimStateArgs" }, "result": { "$ref": "#/$defs/ClaimState" } }
+    }
+  }
+}

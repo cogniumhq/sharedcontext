@@ -1,0 +1,15 @@
+{"_fixture":"sharedcontext/1 context provenance and lessons, the pin rules","line_format":"{label, pin: {lesson?, unpin?, on?}, role: the signer's registry role, via?: direct | body, permit?: a steward's permit for context.pinned (project.rule_set, effect permit), policy_lesson_roles?: the policy's who[\"context.pinned:lesson\"], expect: accepted | a reject | policy_load_error, untrusted_in_bundle?, why?}","rule":"who[\"context.pinned\"] = agent, person, steward (1.0); with lesson (pin or unpin) also who[\"context.pinned:lesson\"] = person, steward, which no permit lifts and no policy widens (a load error); a sandboxed body's write is signed by the execution gateway as its hosted agent; an accepted pin's provenance is untrusted exactly when its signer is an agent","checked_by":"the code's log tests decide each row in the log (crates/sharedcontext/tests/work/context.rs)"}
+{"label":"a person pins a lesson","pin":{"lesson":true},"role":"person","expect":"accepted","untrusted_in_bundle":false}
+{"label":"a steward pins a lesson","pin":{"lesson":true},"role":"steward","expect":"accepted","untrusted_in_bundle":false}
+{"label":"a person unpins a lesson","pin":{"lesson":true,"unpin":true},"role":"person","expect":"accepted"}
+{"label":"an agent pins a lesson","pin":{"lesson":true},"role":"agent","expect":"role_not_allowed"}
+{"label":"an agent with a permit for context.pinned pins a lesson","pin":{"lesson":true},"role":"agent","permit":true,"expect":"role_not_allowed","why":"no sponsor or permit lifts it (grantable is false for context.pinned:lesson)"}
+{"label":"an agent unpins a lesson","pin":{"lesson":true,"unpin":true},"role":"agent","expect":"role_not_allowed"}
+{"label":"an adapter pins a lesson","pin":{"lesson":true},"role":"adapter","expect":"role_not_allowed"}
+{"label":"the system pins a lesson","pin":{"lesson":true},"role":"system","expect":"role_not_allowed"}
+{"label":"a sandboxed body pins a lesson through an execution gateway","pin":{"lesson":true},"role":"agent","via":"body","expect":"role_not_allowed","why":"the execution gateway signs a body's write as the hosted agent, so the log sees an agent"}
+{"label":"a policy lists agent under context.pinned:lesson","pin":{"lesson":true},"role":"agent","policy_lesson_roles":["person","steward","agent"],"expect":"policy_load_error","why":"no steward widens in policy; a project.policy_set carrying it is refused invalid_value"}
+{"label":"an agent pins plain context on a goal","pin":{"on":"goal"},"role":"agent","expect":"accepted","untrusted_in_bundle":true,"why":"allowed today (who[\"context.pinned\"]); it reaches every node serving the goal, marked untrusted"}
+{"label":"a person pins plain context on a goal","pin":{"on":"goal"},"role":"person","expect":"accepted","untrusted_in_bundle":false}
+{"label":"a sandboxed body pins plain context on its node","pin":{},"role":"agent","via":"body","expect":"accepted","untrusted_in_bundle":true,"why":"a body's write, signed as the hosted agent; marked untrusted"}
+{"label":"an adapter pins plain context","pin":{},"role":"adapter","expect":"role_not_allowed"}

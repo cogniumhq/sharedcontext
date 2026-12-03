@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "sharedcontext/1 event envelope",
+  "description": "One work event: a plain NIP-01 event of kind 7411, signed (BIP-340) by its own actor's key. Tags: w = the event type (with a dot), j = the project, c = the client id (idempotency, at most 64 bytes), v = the schema major, n = the node (every type except project.* and cost.recorded); e (causal reference) and p (counterparty) where a type uses them. Unknown single-letter tags are ignored. content is the event's payload as canonical JSON (content.schema.json, keyed by the w tag).",
+  "$comment": "Source: crates/sharedcontext/src/signed/event.rs: struct Event (deny_unknown_fields: id, pubkey, created_at, kind, tags, content, sig), TICKET_KIND = 7411, TYPE_TAG = w, SCHEMA_MAJOR = 1, CLIENT_ID_MAX = 64, Event::verify_shape (tag rules, required tags, node_tag_optional) and check_canonical_content. Beyond this schema, the log checks: id = sha256 of the NIP-01 serialization, the BIP-340 signature, created_at <= received_at + 900 (FUTURE_SKEW_S), c at most 64 bytes (this schema counts characters), canonical content (keys sorted bytewise at every level, no whitespace, integers never spelled as floats), then the log's rules (crates/sharedcontext/src/work/log.rs). contract-check.mjs adds the id and canonical-content checks; it does not verify signatures.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "pubkey", "created_at", "kind", "tags", "content", "sig"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^[0-9a-f]{64}$", "$comment": "sha256 of [0, pubkey, created_at, kind, tags, content] (event.rs serialize_nip01, event_id)" },
+    "pubkey": { "type": "string", "pattern": "^[0-9a-f]{64}$", "$comment": "x-only public key of the signer" },
+    "created_at": { "type": "integer", "minimum": 0, "$comment": "unix seconds; informational, the log orders by seq" },
+    "kind": { "const": 7411, "$comment": "TICKET_KIND; any other kind is wrong_kind" },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "minItems": 2,
+        "prefixItems": [
+          { "type": "string", "pattern": "^[A-Za-z]$" },
+          { "type": "string", "minLength": 1 }
+        ],
+        "items": { "type": "string" },
+        "$comment": "every tag name is one ASCII letter with a non-empty value, else bad_tag (verify_shape)"
+      },
+      "allOf": [
+        { "contains": { "$ref": "#/$defs/tagW" }, "$comment": "w required, with a dot (missing_tag, bad_tag)" },
+        { "contains": { "$ref": "#/$defs/tagJ" }, "$comment": "j required" },
+        { "contains": { "$ref": "#/$defs/tagC" }, "$comment": "c required, at most 64 bytes" },
+        { "contains": { "$ref": "#/$defs/tagV" }, "$comment": "v required; this reader understands major 1 only (unsupported_schema_major)" },
+        {
+          "if": { "contains": { "$ref": "#/$defs/tagWNodeOptional" } },
+          "then": true,
+          "else": { "contains": { "$ref": "#/$defs/tagN" } },
+          "$comment": "n required unless w starts with project. or is cost.recorded (node_tag_optional)"
+        }
+      ]
+    },
+    "content": {
+      "type": "string",
+      "contentMediaType": "application/json",
+      "contentSchema": { "$ref": "content.schema.json" },
+      "$comment": "canonical JSON object; validated per type by content.schema.json (contract-check.mjs applies it by the w tag)"
+    },
+    "sig": { "type": "string", "pattern": "^[0-9a-f]{128}$", "$comment": "BIP-340 Schnorr signature over id" }
+  },
+  "$defs": {
+    "tagW": { "type": "array", "prefixItems": [{ "const": "w" }, { "type": "string", "pattern": "^[^.]+\\..+$" }], "minItems": 2 },
+    "tagWNodeOptional": { "type": "array", "prefixItems": [{ "const": "w" }, { "type": "string", "pattern": "^(project\\..*|cost\\.recorded)$" }], "minItems": 2 },
+    "tagJ": { "type": "array", "prefixItems": [{ "const": "j" }, { "type": "string", "minLength": 1 }], "minItems": 2 },
+    "tagC": { "type": "array", "prefixItems": [{ "const": "c" }, { "type": "string", "minLength": 1, "maxLength": 64 }], "minItems": 2 },
+    "tagV": { "type": "array", "prefixItems": [{ "const": "v" }, { "const": "1" }], "minItems": 2 },
+    "tagN": { "type": "array", "prefixItems": [{ "const": "n" }, { "type": "string", "minLength": 1 }], "minItems": 2 }
+  }
+}

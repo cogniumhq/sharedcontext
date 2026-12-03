@@ -1,0 +1,31 @@
+{
+  "url": "https://api.github.com/repos/example/service/issues/120",
+  "repository_url": "https://api.github.com/repos/example/service",
+  "html_url": "https://github.com/example/service/issues/120",
+  "id": 2000120,
+  "node_id": "I_kwDOATmiis6AAAA1",
+  "number": 120,
+  "title": "Missing CSRF token on form",
+  "user": {
+    "login": "sharedcontext-adapter[bot]",
+    "id": 9001,
+    "type": "Bot"
+  },
+  "labels": [
+    {
+      "id": 300,
+      "name": "sc:state:ready",
+      "color": "ededed"
+    }
+  ],
+  "state": "open",
+  "state_reason": null,
+  "locked": false,
+  "assignee": null,
+  "assignees": [],
+  "comments": 0,
+  "created_at": "2025-10-24T10:00:00Z",
+  "updated_at": "2025-10-24T13:00:00Z",
+  "closed_at": null,
+  "body": "<!-- sharedcontext:node=NODE -->\nBODY"
+}

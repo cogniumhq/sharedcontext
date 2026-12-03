@@ -1,0 +1,21 @@
+[workspace]
+resolver = "3"
+members = ["crates/agent-loop", "crates/sharedcontext", "crates/sharedcontext-scale"]
+
+[workspace.package]
+edition = "2021"
+version = "0.2.0"
+license = "MIT OR Apache-2.0"
+
+[workspace.dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+hex = "0.4"
+thiserror = "2"
+
+# Third-party crates (fjall, lsm-tree, serde_json, secp256k1, sha2) optimized in dev/test builds:
+# the store's scale tests (300K events, tests/store/scale.rs) and the crash/ship tests run 3-4x faster;
+# workspace crates stay at opt-level 0 (debuggable).
+[profile.dev.package."*"]
+opt-level = 2

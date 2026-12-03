@@ -1,0 +1,172 @@
+{
+  "_fixture": "ticket-events/0.2 actor registry (seq 1 version; later versions are project.policy_set events in the log)",
+  "actors": {
+    "0c5376e0549e020346da5d2259aa1908da842d301891c5a31ced2d488cf14d6a": {
+      "label": "agent-chatty",
+      "limits": {
+        "events_per_min": 2,
+        "open_claims": 1
+      },
+      "owner": "28aff74adb3f05e58f67bbee2aa9f33a8d598659b9ebced64abfde72a845751c",
+      "role": "agent",
+      "stage": "shadow"
+    },
+    "28aff74adb3f05e58f67bbee2aa9f33a8d598659b9ebced64abfde72a845751c": {
+      "label": "steward-a",
+      "limits": {
+        "events_per_min": 600,
+        "open_claims": 3
+      },
+      "role": "steward",
+      "stage": "prod"
+    },
+    "41a6e3e6821b0bf994169801964e1e7a8c7556a94f7daf806b0c4772fe9f60b9": {
+      "label": "agent-beta",
+      "limits": {
+        "events_per_min": 600,
+        "open_claims": 3
+      },
+      "owner": "a9b864cba35032392b717fbbd0af60f6779ae4498b9a9bbf5cec3ee2b1bb8bd3",
+      "role": "agent",
+      "stage": "nonprod"
+    },
+    "5378bd8153ac13952abdc9d876039f5666e9c8f374be64f3a1b26cfec948a78d": {
+      "label": "ticket-service",
+      "limits": {
+        "events_per_min": 100000,
+        "open_claims": 0
+      },
+      "owner": "28aff74adb3f05e58f67bbee2aa9f33a8d598659b9ebced64abfde72a845751c",
+      "role": "system",
+      "stage": "prod"
+    },
+    "6a484065dff7943f4a2f1af6276b594fbc3fd0ee73860a17bd3d9e95aa86db30": {
+      "label": "agent-gamma",
+      "limits": {
+        "events_per_min": 600,
+        "open_claims": 3
+      },
+      "owner": "28aff74adb3f05e58f67bbee2aa9f33a8d598659b9ebced64abfde72a845751c",
+      "role": "agent",
+      "stage": "nonprod"
+    },
+    "7270d05480f5f988902acc6fcf7d203ecec50adb0042264a6323f539056061c0": {
+      "expires_at": 1761303600,
+      "label": "agent-expiring",
+      "limits": {
+        "events_per_min": 600,
+        "open_claims": 3
+      },
+      "owner": "28aff74adb3f05e58f67bbee2aa9f33a8d598659b9ebced64abfde72a845751c",
+      "role": "agent",
+      "stage": "shadow"
+    },
+    "a9b864cba35032392b717fbbd0af60f6779ae4498b9a9bbf5cec3ee2b1bb8bd3": {
+      "label": "reviewer-b",
+      "limits": {
+        "events_per_min": 600,
+        "open_claims": 3
+      },
+      "role": "person",
+      "stage": "prod"
+    },
+    "b6167fe507e58693832d9b76036ae811f8d466e4154598231da25d777adfee53": {
+      "label": "agent-alpha",
+      "limits": {
+        "events_per_min": 600,
+        "open_claims": 3
+      },
+      "owner": "a9b864cba35032392b717fbbd0af60f6779ae4498b9a9bbf5cec3ee2b1bb8bd3",
+      "role": "agent",
+      "stage": "nonprod"
+    },
+    "f5a630a19e6e3ab597e4c0506d11a4b7d9265b628e07e05cd8dc371677ba43cb": {
+      "label": "github-adapter",
+      "limits": {
+        "events_per_min": 6000,
+        "open_claims": 0
+      },
+      "owner": "28aff74adb3f05e58f67bbee2aa9f33a8d598659b9ebced64abfde72a845751c",
+      "role": "adapter",
+      "stage": "prod"
+    }
+  },
+  "policy_ref": "sha256:17118ed339acb194cdc08111f4f1050f986fde0d085f7965216f346e17544fa8",
+  "seeds": [
+    {
+      "label": "steward",
+      "pubkey": "28aff74adb3f05e58f67bbee2aa9f33a8d598659b9ebced64abfde72a845751c",
+      "seed": "wg-fixture-steward-a"
+    },
+    {
+      "label": "system",
+      "pubkey": "5378bd8153ac13952abdc9d876039f5666e9c8f374be64f3a1b26cfec948a78d",
+      "seed": "wg-fixture-system"
+    },
+    {
+      "label": "person",
+      "pubkey": "a9b864cba35032392b717fbbd0af60f6779ae4498b9a9bbf5cec3ee2b1bb8bd3",
+      "seed": "wg-fixture-reviewer-b"
+    },
+    {
+      "label": "adapter",
+      "pubkey": "f5a630a19e6e3ab597e4c0506d11a4b7d9265b628e07e05cd8dc371677ba43cb",
+      "seed": "wg-fixture-adapter-github"
+    },
+    {
+      "label": "agent-alpha",
+      "pubkey": "b6167fe507e58693832d9b76036ae811f8d466e4154598231da25d777adfee53",
+      "seed": "wg-fixture-agent-alpha"
+    },
+    {
+      "label": "agent-beta",
+      "pubkey": "41a6e3e6821b0bf994169801964e1e7a8c7556a94f7daf806b0c4772fe9f60b9",
+      "seed": "wg-fixture-agent-beta"
+    },
+    {
+      "label": "agent-gamma",
+      "pubkey": "6a484065dff7943f4a2f1af6276b594fbc3fd0ee73860a17bd3d9e95aa86db30",
+      "seed": "wg-fixture-agent-gamma"
+    },
+    {
+      "label": "agent-chatty",
+      "pubkey": "0c5376e0549e020346da5d2259aa1908da842d301891c5a31ced2d488cf14d6a",
+      "seed": "wg-fixture-agent-chatty"
+    },
+    {
+      "label": "agent-delta",
+      "pubkey": "eb35d19ca44fe3577f61c424381c14037e14b35c41b010ae664b88bb60c5951a",
+      "seed": "wg-fixture-agent-delta"
+    },
+    {
+      "label": "agent-expiring",
+      "pubkey": "7270d05480f5f988902acc6fcf7d203ecec50adb0042264a6323f539056061c0",
+      "seed": "wg-fixture-agent-expiring"
+    },
+    {
+      "label": "stranger",
+      "pubkey": "736dc4cf4f8975895ee5d8be325ffdf4a51ae13251a84ebdc130b4219fd625ba",
+      "seed": "wg-fixture-stranger"
+    },
+    {
+      "label": "person-c",
+      "pubkey": "a6648d27d38c9d77632701eb7aba7c1573c877a94c24147a7377ebb6bf26aa4f",
+      "seed": "wg-fixture-person-c"
+    },
+    {
+      "label": "agent-epsilon",
+      "pubkey": "c0e934d38ac52641321635533b23b22f564587d339b178e4908b0b4983e126c4",
+      "seed": "wg-fixture-agent-epsilon"
+    },
+    {
+      "label": "agent-zeta",
+      "pubkey": "522c5559dd8106f65a2b8cb2510840bd81db4bb6bbcf7b613966180ffdb4ccc4",
+      "seed": "wg-fixture-agent-zeta"
+    },
+    {
+      "label": "adapter-web",
+      "pubkey": "02ae9248ba9423a3b90f0ec1685304b86ad6725090c120178d4bd636dbb55ba7",
+      "seed": "wg-fixture-adapter-github-web"
+    }
+  ]
+}

@@ -1,0 +1,94 @@
+# Example alerts for one ticket tenant, deployed next to the service: a VMRule (the metrics
+# operator's rule resource; its API group below is fixed by that operator). The same groups load
+# as a plain Prometheus rule file (drop the wrapper).
+#
+# Every series carries the `tenant` label (the service config's `tenant`); each rule keeps it, so
+# the alert routes by tenant. Thresholds are first guesses: a load test sets the real append bar,
+# and the reject-spike factor wants a few weeks of real traffic.
+#
+# Not here yet (the service exports no series for them yet):
+# - ship lag > 3 x interval for 10 min: needs the shipper's series;
+# - the policy override on: `store.on_policy_mismatch: report`: needs its series;
+# - PVC > 85 %: left to the cluster's own volume alerts.
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMRule
+metadata:
+  name: sharedcontext-tenant-a
+  labels:
+    app.kubernetes.io/name: sharedcontext-service
+spec:
+  groups:
+    - name: sharedcontext-service
+      rules:
+        # /readyz has been 503 for 5 min: opening, poisoned store, writer behind, sweeper stale;
+        # with one replica, clients see refusals
+        - alert: SharedcontextNotReady
+          expr: max by (tenant) (sharedcontext_ready) == 0
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: "sharedcontext {{ $labels.tenant }}: not ready for 5 minutes"
+            description: "Read /readyz for the failing component; a poisoned store is restored (runbook: restore)."
+
+        # a commit failed: the store takes no writes until it is restored
+        - alert: SharedcontextStorePoisoned
+          expr: max by (tenant) (sharedcontext_store_poisoned) == 1
+          for: 1m
+          labels:
+            severity: critical
+          annotations:
+            summary: "sharedcontext {{ $labels.tenant }}: store poisoned"
+            description: "The store refuses writes. Restore it from the shipped log (runbook: poisoned store)."
+
+        # append p99 over 250 ms for 10 min (a load test sets the real bar)
+        - alert: SharedcontextAppendSlow
+          expr: |
+            histogram_quantile(0.99, sum by (tenant, le) (rate(sharedcontext_append_duration_seconds_bucket[5m]))) > 0.25
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "sharedcontext {{ $labels.tenant }}: append p99 {{ $value | humanizeDuration }}"
+            description: "Check the storage engine series (journal, memtables, compactions) and the volume's latency."
+
+        # a sustained reject spike: the last 15 min at 5 x the last 6 h, and more than 1 a minute
+        - alert: SharedcontextRejectSpike
+          expr: |
+            sum by (tenant) (rate(sharedcontext_rejects_total[15m])) > 5 * sum by (tenant) (rate(sharedcontext_rejects_total[6h]))
+            and sum by (tenant) (rate(sharedcontext_rejects_total[15m])) > 1 / 60
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: "sharedcontext {{ $labels.tenant }}: rejects spiking"
+            description: "Break sharedcontext_rejects_total down by reason; a client or an adapter is sending events the log refuses."
+
+        # an adapter has parked nodes for an hour
+        - alert: SharedcontextAdapterParked
+          expr: max by (tenant, adapter) (sharedcontext_adapter_parked) > 0
+          for: 1h
+          labels:
+            severity: warning
+          annotations:
+            summary: "sharedcontext {{ $labels.tenant }}: {{ $labels.adapter }} has parked nodes"
+            description: "Read ops/adapter-{{ $labels.adapter }}.parked; fix the cause; a newer event or a reconcile unparks."
+
+        # the directory and the log disagree, unchanged over 3 passes
+        - alert: SharedcontextDirectoryDrift
+          expr: max by (tenant) (sharedcontext_directory_drift_unchanged_passes) >= 3
+          labels:
+            severity: warning
+          annotations:
+            summary: "sharedcontext {{ $labels.tenant }}: directory drift unchanged for 3 passes"
+            description: "Drain ops/directory.pending with the steward's tool; check the read credential."
+
+        # the sweeper has not passed in 3 periods of the default sweep_s (60 s)
+        - alert: SharedcontextSweeperStale
+          expr: max by (tenant) (sharedcontext_sweeper_last_pass_age_seconds) > 180
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "sharedcontext {{ $labels.tenant }}: sweeper stale"
+            description: "Expired claims are not lapsing; /readyz names the sweeper's error."

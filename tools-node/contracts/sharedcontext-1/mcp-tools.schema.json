@@ -1,0 +1,1357 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "sharedcontext/1 MCP tools",
+  "description": "The work items contract's MCP tools, with their argument and result shapes: \"#/$defs/tool.<name>\" names the tool's arguments and result; \"#/$defs/<Shape>\" are the shapes themselves. Write tools take a pre-signed event and return Appended; a refused call returns a structured error result shaped as Refusal (close: {unmet}). The tools are served by ticket-mcp over stdio and by the store-backed service at /mcp. changes (the change feed, changes@1) is served only where the deployment turns it on (feed.changes, off by default). emit and advance_time are test and demo tools, outside the contract.",
+  "$comment": "Source: crates/sharedcontext/src/mcp/mod.rs (#[tool] functions, the argument structs, fn shape, Service::describe and the result json! literals). Tools (25): next, ready, claim_next, draft, claim, release, renew, context, split, merge, note, pin, link, move, gate_clear, close, goal_create, goal_measures, goal_close, subscribe, submit, state, stats, emit, advance_time; and changes (26), the change feed (struct ChangesArgs, fn changes, fn changes_page), its page in changes.schema.json. Arguments are not strict: the structs do not deny unknown fields; the one exception is ChangesArgs, which the contract closes (changes@1; its own $comment). No recorded MCP transcript yet: contract-check.mjs runs cases/changes-args.cases.jsonl against this file and compares it with the tools and argument structs it reads statically from the source; the tools' results are not checked against a transcript (open point).",
+  "$defs": {
+    "WriteArgs": {
+      "type": "object",
+      "properties": {
+        "event": {
+          "$comment": "a complete, signed NIP-01 event (object or JSON string) of this tool's type, as drafted by draft: sharedcontext/1 event.schema.json",
+          "anyOf": [
+            {
+              "type": "object"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "actor": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "$comment": "INSECURE-SPIKE ONLY: the pubkey the server stamps as signer; never the contract"
+        },
+        "node": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "intent": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "$comment": "claim: fix · triage · review · verify (claim_next: default fix)"
+        },
+        "pubkey": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "$comment": "claim_next / claim without a node: the claimant's x-only pubkey"
+        },
+        "kinds": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "$comment": "claim_next filter: node kinds"
+        },
+        "labels": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "$comment": "claim_next filter: labels the node must all carry"
+        },
+        "goal": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "$comment": "claim_next filter: a goal the node must serve"
+        },
+        "session": {
+          "$comment": "optional agent session reference {agent_cli?, session_id}"
+        },
+        "lease_s": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "on_sha": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "$comment": "release: done · blocked · handoff · abandoned · needs_input; also move, gate_clear, goal_measures, goal_close"
+        },
+        "to": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "$comment": "release{handoff}: target pubkey; link: target node; gate_clear: the gate ref"
+        },
+        "progress": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "layer": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "$comment": "note: pinned · working · summary"
+        },
+        "text": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "supersedes": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "edge": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "from": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "$comment": "move: the current state"
+        },
+        "to_state": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "$comment": "move: the target state"
+        },
+        "gate": {
+          "$comment": "move{to_state: blocked}: {kind, ref}"
+        },
+        "parts": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "$comment": "split: [{title, covers[], severity?}]"
+        },
+        "into": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "title": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "body": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "owner": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "horizon": {
+          "$comment": "goal_create: {from, to} unix seconds"
+        },
+        "weight": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "measures": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "$comment": "[{name, target, unit, source, direction?}]"
+        },
+        "outcome": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "$comment": "goal_close: done · cancelled"
+        },
+        "client_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "$comment": "idempotency id (c tag); generated when absent"
+        }
+      },
+      "$comment": "crates/sharedcontext/src/mcp/mod.rs struct WriteArgs: every write tool takes a pre-signed event (the contract); the other fields are the insecure-spike form and draft's args"
+    },
+    "NextArgs": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "limit": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "$comment": "default 10"
+        },
+        "viewer": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "$comment": "the caller's pubkey"
+        }
+      },
+      "$comment": "crates/sharedcontext/src/mcp/mod.rs struct NextArgs"
+    },
+    "DraftArgs": {
+      "type": "object",
+      "properties": {
+        "tool": {
+          "type": "string",
+          "$comment": "claim · release · renew · split · merge · note · pin · link · move · gate_clear · goal_create · goal_measures · goal_close"
+        },
+        "pubkey": {
+          "type": "string"
+        },
+        "args": {
+          "type": "object",
+          "$comment": "the write tool's arguments (WriteArgs names)"
+        }
+      },
+      "required": [
+        "tool",
+        "pubkey",
+        "args"
+      ],
+      "$comment": "crates/sharedcontext/src/mcp/mod.rs struct DraftArgs"
+    },
+    "NodeArg": {
+      "type": "object",
+      "properties": {
+        "node": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "node"
+      ],
+      "$comment": "crates/sharedcontext/src/mcp/mod.rs struct NodeArg"
+    },
+    "CloseArgs": {
+      "type": "object",
+      "properties": {
+        "node": {
+          "type": "string"
+        },
+        "run_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "node"
+      ],
+      "$comment": "crates/sharedcontext/src/mcp/mod.rs struct CloseArgs"
+    },
+    "SubscribeArgs": {
+      "type": "object",
+      "properties": {
+        "after_seq": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "node": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "limit": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "$comment": "default 100"
+        }
+      },
+      "required": [
+        "after_seq"
+      ],
+      "$comment": "crates/sharedcontext/src/mcp/mod.rs struct SubscribeArgs"
+    },
+    "ChangesArgs": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "after": {
+          "anyOf": [
+            {
+              "$ref": "changes.schema.json#/$defs/Cursor"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "$comment": "absent or null: from the start of the store's retained history"
+        },
+        "limit": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1,
+          "maximum": 1000,
+          "$comment": "Default 100, at most 1000 (as subscribe)"
+        },
+        "kinds": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "maxItems": 32,
+          "$comment": "only these kinds; the cursor still moves past the others, so a filtered follower never re-reads them"
+        }
+      },
+      "$comment": "crates/sharedcontext/src/mcp/mod.rs struct ChangesArgs. Closed by the contract (changes@1): a caller sends only these. As built the struct, like the others here, does not deny unknown fields, and limit outside 1–1000 is clamped rather than refused"
+    },
+    "SubmitArgs": {
+      "type": "object",
+      "properties": {
+        "event": {
+          "anyOf": [
+            {
+              "type": "object"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "$comment": "a complete, signed NIP-01 event"
+        }
+      },
+      "required": [
+        "event"
+      ],
+      "$comment": "crates/sharedcontext/src/mcp/mod.rs struct SubmitArgs"
+    },
+    "EmitArgs": {
+      "type": "object",
+      "properties": {
+        "actor": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        },
+        "node": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "content": {
+          "$comment": "any JSON value"
+        },
+        "tags": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "client_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "actor",
+        "type",
+        "content"
+      ],
+      "$comment": "crates/sharedcontext/src/mcp/mod.rs struct EmitArgs (INSECURE-SPIKE ONLY)"
+    },
+    "AdvanceArgs": {
+      "type": "object",
+      "properties": {
+        "seconds": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "seconds"
+      ],
+      "$comment": "crates/sharedcontext/src/mcp/mod.rs struct AdvanceArgs"
+    },
+    "NoArgs": {
+      "type": "object",
+      "properties": {},
+      "$comment": "crates/sharedcontext/src/mcp/mod.rs stats takes no arguments"
+    },
+    "Appended": {
+      "type": "object",
+      "properties": {
+        "seq": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "id": {
+          "type": "string"
+        },
+        "duplicate": {
+          "type": "boolean"
+        },
+        "reactions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "seq": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "w": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "node": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "id": {
+                "type": "string"
+              }
+            }
+          },
+          "$comment": "service reactions appended with it (new events only)"
+        },
+        "node": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "state": {
+              "type": "string"
+            },
+            "claim": {
+              "$comment": "the live claim or null"
+            },
+            "closed": {
+              "$comment": "the close record or null"
+            },
+            "covers": {
+              "type": "array"
+            },
+            "gate": {
+              "$comment": "{kind, ref} or null"
+            }
+          }
+        }
+      },
+      "required": [
+        "seq",
+        "id",
+        "duplicate"
+      ],
+      "$comment": "crates/sharedcontext/src/mcp/mod.rs Service::describe"
+    },
+    "Refusal": {
+      "type": "object",
+      "properties": {
+        "reason": {
+          "type": "string",
+          "$comment": "snake_case RejectReason of the log, or a tool-level reason: wrong_tool_for_type, unsigned_write, missing_argument, unknown_tool, bad_arguments, project_not_created, node_not_found"
+        },
+        "detail": {
+          "$comment": "any JSON value"
+        },
+        "hint": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "reason"
+      ],
+      "$comment": "crates/sharedcontext/src/mcp/mod.rs Service::append (log refusals {reason, detail}) and the tool-level errors; sent as a structured error result"
+    },
+    "Unsigned": {
+      "type": "object",
+      "properties": {
+        "pubkey": {
+          "type": "string"
+        },
+        "created_at": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "kind": {
+          "const": 7411
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "content": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "pubkey",
+        "created_at",
+        "kind",
+        "tags",
+        "content"
+      ],
+      "$comment": "crates/sharedcontext/src/signed/event.rs UnsignedEvent, as Service::draft returns it"
+    },
+    "Reservation": {
+      "type": "object",
+      "properties": {
+        "node": {
+          "type": "string"
+        },
+        "pubkey": {
+          "type": "string"
+        },
+        "until_ms": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "node",
+        "pubkey",
+        "until_ms"
+      ],
+      "$comment": "crates/sharedcontext/src/work/claim_next.rs Reservation"
+    },
+    "NextResult": {
+      "type": "object",
+      "properties": {
+        "now": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "swept": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "seq": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "w": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "node": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          }
+        },
+        "next": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "node": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string"
+              },
+              "title": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "severity": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "state": {
+                "type": "string"
+              },
+              "covers": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "handoff": {},
+              "blocks": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "goal_weight": {},
+              "unblock_count": {},
+              "goals": {
+                "type": "array"
+              }
+            },
+            "$comment": "crates/sharedcontext/src/work/log.rs Log::next entries"
+          }
+        },
+        "alias_of": {
+          "const": "next"
+        }
+      },
+      "required": [
+        "now",
+        "swept",
+        "next"
+      ],
+      "$comment": "crates/sharedcontext/src/mcp/mod.rs next_view"
+    },
+    "ClaimNextResult": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Appended"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "claimed": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "claimed"
+              ]
+            }
+          ],
+          "$comment": "one call: this server holds the caller's key"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "claimed": {
+              "type": "null"
+            },
+            "hint": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "claimed"
+          ],
+          "$comment": "nothing claimable"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "reserved": {
+              "$ref": "#/$defs/Reservation"
+            },
+            "unsigned": {
+              "$ref": "#/$defs/Unsigned"
+            },
+            "hint": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "reserved",
+            "unsigned"
+          ],
+          "$comment": "two-phase: sign unsigned and send it to claim before until_ms"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "reserved": {
+              "type": "null"
+            },
+            "hint": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "reserved"
+          ],
+          "$comment": "nothing claimable"
+        }
+      ],
+      "$comment": "crates/sharedcontext/src/mcp/mod.rs fn claim_next; claim without event and node adds alias_of: claim_next"
+    },
+    "DraftResult": {
+      "type": "object",
+      "properties": {
+        "tool": {
+          "type": "string"
+        },
+        "unsigned": {
+          "$ref": "#/$defs/Unsigned"
+        },
+        "hint": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "tool",
+        "unsigned"
+      ],
+      "$comment": "crates/sharedcontext/src/mcp/mod.rs tool draft"
+    },
+    "CloseResult": {
+      "type": "object",
+      "properties": {
+        "evidence": {
+          "$comment": "any JSON value"
+        },
+        "appended": {
+          "$ref": "#/$defs/Appended"
+        }
+      },
+      "required": [
+        "evidence",
+        "appended"
+      ],
+      "$comment": "crates/sharedcontext/src/mcp/mod.rs tool close: when the rule does not hold the result is a structured error {unmet}"
+    },
+    "SubscribeResult": {
+      "type": "object",
+      "properties": {
+        "after_seq": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "head_seq": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "events": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "seq": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "received_at": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "w": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "node": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "id": {
+                "type": "string"
+              },
+              "pubkey": {
+                "type": "string"
+              },
+              "content": {
+                "$comment": "the content parsed as JSON (sharedcontext/1 content.schema.json by w), or null"
+              }
+            },
+            "required": [
+              "seq",
+              "received_at",
+              "w",
+              "node",
+              "id",
+              "pubkey",
+              "content"
+            ]
+          }
+        }
+      },
+      "required": [
+        "after_seq",
+        "head_seq",
+        "events"
+      ],
+      "$comment": "crates/sharedcontext/src/mcp/mod.rs tool subscribe"
+    },
+    "FoldedView": {
+      "type": "object",
+      "$comment": "the folded node view with derived fields, or the context bundle (crates/sharedcontext/src/work/log.rs context_at, node_view_at); its node fields follow the canonical snapshot form in crates/sharedcontext/fixtures/README.md. Not pinned field by field in sharedcontext/1 (open point)"
+    },
+    "StatsResult": {
+      "type": "object",
+      "properties": {
+        "events": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "nodes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "rejects": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "skipped": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "registry_versions": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "now": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "project": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "insecure_spike": {
+          "type": "boolean"
+        },
+        "reject_tail": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "reason": {
+                "type": "string"
+              },
+              "detail": {
+                "$comment": "any JSON value"
+              },
+              "w": {
+                "$comment": "any JSON value"
+              }
+            }
+          }
+        }
+      },
+      "required": [
+        "events",
+        "nodes",
+        "rejects",
+        "skipped",
+        "registry_versions",
+        "now",
+        "project",
+        "insecure_spike",
+        "reject_tail"
+      ],
+      "$comment": "crates/sharedcontext/src/mcp/mod.rs tool stats"
+    },
+    "AdvanceResult": {
+      "type": "object",
+      "properties": {
+        "now": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "virtual": {
+          "type": "boolean"
+        },
+        "swept": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "seq": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "w": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "node": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "required": [
+        "now",
+        "virtual",
+        "swept"
+      ],
+      "$comment": "crates/sharedcontext/src/mcp/mod.rs tool advance_time"
+    },
+    "tool.next": {
+      "type": "object",
+      "$comment": "claimable nodes for viewer in next() order; read only",
+      "properties": {
+        "name": {
+          "const": "next"
+        },
+        "arguments": {
+          "$ref": "#/$defs/NextArgs"
+        },
+        "result": {
+          "$ref": "#/$defs/NextResult"
+        }
+      }
+    },
+    "tool.ready": {
+      "type": "object",
+      "$comment": "alias of next",
+      "properties": {
+        "name": {
+          "const": "ready"
+        },
+        "arguments": {
+          "$ref": "#/$defs/NextArgs"
+        },
+        "result": {
+          "$ref": "#/$defs/NextResult"
+        }
+      }
+    },
+    "tool.claim_next": {
+      "type": "object",
+      "$comment": "atomic best ready node: one call with the caller's key, else a 5 s reservation and the draft",
+      "properties": {
+        "name": {
+          "const": "claim_next"
+        },
+        "arguments": {
+          "$ref": "#/$defs/WriteArgs"
+        },
+        "result": {
+          "$ref": "#/$defs/ClaimNextResult"
+        }
+      }
+    },
+    "tool.draft": {
+      "type": "object",
+      "$comment": "the unsigned body for a write tool; read only",
+      "properties": {
+        "name": {
+          "const": "draft"
+        },
+        "arguments": {
+          "$ref": "#/$defs/DraftArgs"
+        },
+        "result": {
+          "$ref": "#/$defs/DraftResult"
+        }
+      }
+    },
+    "tool.claim": {
+      "type": "object",
+      "$comment": "claim.taken; without event and node it is claim_next",
+      "properties": {
+        "name": {
+          "const": "claim"
+        },
+        "arguments": {
+          "$ref": "#/$defs/WriteArgs"
+        },
+        "result": {
+          "$ref": "#/$defs/Appended"
+        }
+      }
+    },
+    "tool.release": {
+      "type": "object",
+      "$comment": "claim.released",
+      "properties": {
+        "name": {
+          "const": "release"
+        },
+        "arguments": {
+          "$ref": "#/$defs/WriteArgs"
+        },
+        "result": {
+          "$ref": "#/$defs/Appended"
+        }
+      }
+    },
+    "tool.renew": {
+      "type": "object",
+      "$comment": "claim.renewed (e tag → the claim)",
+      "properties": {
+        "name": {
+          "const": "renew"
+        },
+        "arguments": {
+          "$ref": "#/$defs/WriteArgs"
+        },
+        "result": {
+          "$ref": "#/$defs/Appended"
+        }
+      }
+    },
+    "tool.context": {
+      "type": "object",
+      "$comment": "the context bundle; read only",
+      "properties": {
+        "name": {
+          "const": "context"
+        },
+        "arguments": {
+          "$ref": "#/$defs/NodeArg"
+        },
+        "result": {
+          "$ref": "#/$defs/FoldedView"
+        }
+      }
+    },
+    "tool.split": {
+      "type": "object",
+      "$comment": "node.split",
+      "properties": {
+        "name": {
+          "const": "split"
+        },
+        "arguments": {
+          "$ref": "#/$defs/WriteArgs"
+        },
+        "result": {
+          "$ref": "#/$defs/Appended"
+        }
+      }
+    },
+    "tool.merge": {
+      "type": "object",
+      "$comment": "node.merged",
+      "properties": {
+        "name": {
+          "const": "merge"
+        },
+        "arguments": {
+          "$ref": "#/$defs/WriteArgs"
+        },
+        "result": {
+          "$ref": "#/$defs/Appended"
+        }
+      }
+    },
+    "tool.note": {
+      "type": "object",
+      "$comment": "note.added",
+      "properties": {
+        "name": {
+          "const": "note"
+        },
+        "arguments": {
+          "$ref": "#/$defs/WriteArgs"
+        },
+        "result": {
+          "$ref": "#/$defs/Appended"
+        }
+      }
+    },
+    "tool.pin": {
+      "type": "object",
+      "$comment": "context.pinned",
+      "properties": {
+        "name": {
+          "const": "pin"
+        },
+        "arguments": {
+          "$ref": "#/$defs/WriteArgs"
+        },
+        "result": {
+          "$ref": "#/$defs/Appended"
+        }
+      }
+    },
+    "tool.link": {
+      "type": "object",
+      "$comment": "node.linked",
+      "properties": {
+        "name": {
+          "const": "link"
+        },
+        "arguments": {
+          "$ref": "#/$defs/WriteArgs"
+        },
+        "result": {
+          "$ref": "#/$defs/Appended"
+        }
+      }
+    },
+    "tool.move": {
+      "type": "object",
+      "$comment": "state.transitioned",
+      "properties": {
+        "name": {
+          "const": "move"
+        },
+        "arguments": {
+          "$ref": "#/$defs/WriteArgs"
+        },
+        "result": {
+          "$ref": "#/$defs/Appended"
+        }
+      }
+    },
+    "tool.gate_clear": {
+      "type": "object",
+      "$comment": "gate.cleared",
+      "properties": {
+        "name": {
+          "const": "gate_clear"
+        },
+        "arguments": {
+          "$ref": "#/$defs/WriteArgs"
+        },
+        "result": {
+          "$ref": "#/$defs/Appended"
+        }
+      }
+    },
+    "tool.close": {
+      "type": "object",
+      "$comment": "evaluate the close policy now",
+      "properties": {
+        "name": {
+          "const": "close"
+        },
+        "arguments": {
+          "$ref": "#/$defs/CloseArgs"
+        },
+        "result": {
+          "$ref": "#/$defs/CloseResult"
+        }
+      }
+    },
+    "tool.goal_create": {
+      "type": "object",
+      "$comment": "node.created{kind: goal}",
+      "properties": {
+        "name": {
+          "const": "goal_create"
+        },
+        "arguments": {
+          "$ref": "#/$defs/WriteArgs"
+        },
+        "result": {
+          "$ref": "#/$defs/Appended"
+        }
+      }
+    },
+    "tool.goal_measures": {
+      "type": "object",
+      "$comment": "goal.measures_set",
+      "properties": {
+        "name": {
+          "const": "goal_measures"
+        },
+        "arguments": {
+          "$ref": "#/$defs/WriteArgs"
+        },
+        "result": {
+          "$ref": "#/$defs/Appended"
+        }
+      }
+    },
+    "tool.goal_close": {
+      "type": "object",
+      "$comment": "node.closed on a goal",
+      "properties": {
+        "name": {
+          "const": "goal_close"
+        },
+        "arguments": {
+          "$ref": "#/$defs/WriteArgs"
+        },
+        "result": {
+          "$ref": "#/$defs/Appended"
+        }
+      }
+    },
+    "tool.subscribe": {
+      "type": "object",
+      "$comment": "events after a seq (a page; poll to follow); read only",
+      "properties": {
+        "name": {
+          "const": "subscribe"
+        },
+        "arguments": {
+          "$ref": "#/$defs/SubscribeArgs"
+        },
+        "result": {
+          "$ref": "#/$defs/SubscribeResult"
+        }
+      }
+    },
+    "tool.changes": {
+      "type": "object",
+      "$comment": "the change feed, changes@1: what changed after a cursor, without the body; read only, the same read scope as subscribe. Served only with feed.changes on (off by default): off, the tool is not listed and a call is an unknown tool. A refused call returns a ChangesRefusal (cursor_invalid, cursor_ahead) as a structured error result",
+      "properties": {
+        "name": {
+          "const": "changes"
+        },
+        "arguments": {
+          "$ref": "#/$defs/ChangesArgs"
+        },
+        "result": {
+          "$ref": "changes.schema.json#/$defs/ChangesPage"
+        }
+      }
+    },
+    "tool.submit": {
+      "type": "object",
+      "$comment": "append any pre-signed event (the generic write path)",
+      "properties": {
+        "name": {
+          "const": "submit"
+        },
+        "arguments": {
+          "$ref": "#/$defs/SubmitArgs"
+        },
+        "result": {
+          "$ref": "#/$defs/Appended"
+        }
+      }
+    },
+    "tool.state": {
+      "type": "object",
+      "$comment": "folded view of one node; read only",
+      "properties": {
+        "name": {
+          "const": "state"
+        },
+        "arguments": {
+          "$ref": "#/$defs/NodeArg"
+        },
+        "result": {
+          "$ref": "#/$defs/FoldedView"
+        }
+      }
+    },
+    "tool.stats": {
+      "type": "object",
+      "$comment": "log statistics and the reject journal tail; read only",
+      "properties": {
+        "name": {
+          "const": "stats"
+        },
+        "arguments": {
+          "$ref": "#/$defs/NoArgs"
+        },
+        "result": {
+          "$ref": "#/$defs/StatsResult"
+        }
+      }
+    },
+    "tool.emit": {
+      "type": "object",
+      "$comment": "INSECURE-SPIKE ONLY, not part of the contract",
+      "properties": {
+        "name": {
+          "const": "emit"
+        },
+        "arguments": {
+          "$ref": "#/$defs/EmitArgs"
+        },
+        "result": {
+          "$ref": "#/$defs/Appended"
+        }
+      }
+    },
+    "tool.advance_time": {
+      "type": "object",
+      "$comment": "virtual clock only; test and demo",
+      "properties": {
+        "name": {
+          "const": "advance_time"
+        },
+        "arguments": {
+          "$ref": "#/$defs/AdvanceArgs"
+        },
+        "result": {
+          "$ref": "#/$defs/AdvanceResult"
+        }
+      }
+    }
+  }
+}

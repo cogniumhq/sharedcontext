@@ -1,0 +1,11 @@
+[package]
+name = "agent-loop"
+publish = false
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+
+[dependencies]
+sharedcontext = { path = "../sharedcontext", default-features = false }
+serde_json.workspace = true
+anyhow = "1"

@@ -1,0 +1,13 @@
+{
+  "id": 5001,
+  "node_id": "IC_kwDOATmiis5",
+  "html_url": "https://github.com/example/service/pull/41#issuecomment-5001",
+  "body": "BODY",
+  "user": {
+    "login": "sharedcontext-adapter[bot]",
+    "id": 9001,
+    "type": "Bot"
+  },
+  "created_at": "2025-10-24T13:00:00Z",
+  "updated_at": "2025-10-24T13:00:00Z"
+}

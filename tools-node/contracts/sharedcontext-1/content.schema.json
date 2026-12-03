@@ -1,0 +1,2076 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "sharedcontext/1 event content (1.1)",
+  "description": "The content of each work event type, keyed by the event's w tag: use \"#/$defs/<type>\" (for example \"#/$defs/claim.taken\"). Fields are optional at this level because every payload field has a serde default; which fields a type needs, and the cross-field and state rules, are the log's (crates/sharedcontext/src/work/log.rs), so content that passes this schema can still be refused. Enumerations are given only where the log checks a fixed list in code; the rest (states, severities, gate kinds, roles in rules) come from the policy and grow without a schema change. An unknown type is refused by the log (unknown_type) and skipped by the fold.",
+  "$comment": "sharedcontext/1.1: 1.0 plus the multi-repo minor. Source: crates/sharedcontext/src/work/types.rs (payload structs, KNOWN_TYPES, content_fields) and crates/sharedcontext/src/work/log.rs (the fixed-list checks); crates/sharedcontext/src/signed/registry.rs (Actor, Limits). Option fields accept null, as serde does. Types (35, KNOWN_TYPES order; project.repo_set is 1.1's, after 1.0's 34): project.created, project.policy_set, node.created, node.updated, node.moved, node.linked, node.unlinked, node.split, node.merged, node.closed, node.reopened, note.added, context.pinned, claim.taken, claim.renewed, claim.released, claim.expired, state.transitioned, gate.cleared, evidence.attached, findings.seen, ref.set, adapter.synced, change.external_event, external.state_changed, goal.measures_set, measure.observed, actor.enrolled, project.profile_set, project.budget_set, project.rule_set, project.budget_incident, cost.recorded, gate.approved, project.repo_set. 1.1 also adds RepoRef, RepoEntry and RepoKey, repos and the never-both rule on project.created, repo on node.created, change.external_event, ref.set and the registry Actor, and two shapes that are not event content (PolicyFieldOwnershipByRepo, RejectRepoOutOfScope).",
+  "type": "object",
+  "$defs": {
+    "SessionRef": {
+      "type": "object",
+      "$comment": "crates/sharedcontext/src/work/types.rs SessionRef",
+      "properties": {
+        "agent_cli": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "$comment": "at most 64 bytes (MAX_AGENT_CLI_BYTES)"
+        },
+        "session_id": {
+          "type": "string",
+          "$comment": "at most 128 bytes (MAX_SESSION_ID_BYTES)"
+        }
+      }
+    },
+    "Repo": {
+      "type": "object",
+      "$comment": "crates/sharedcontext/src/work/types.rs Repo",
+      "properties": {
+        "host": {
+          "type": "string"
+        },
+        "owner": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        }
+      }
+    },
+    "RepoRef": {
+      "type": "object",
+      "$comment": "sharedcontext/1.1: a repository is {host, owner, name}, each non-empty; its repo key is the lower-case string host/owner/name, and two repositories are the same when their keys are equal. crates/sharedcontext/src/work/types.rs Repo (key, is_complete). Lenient at its own level as 1.0's nested objects are; the log refuses unknown nested fields (named by path), which this schema does not yet express for any nested object.",
+      "properties": {
+        "host": {
+          "type": "string",
+          "minLength": 1
+        },
+        "owner": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "host",
+        "owner",
+        "name"
+      ]
+    },
+    "RepoEntry": {
+      "type": "object",
+      "$comment": "sharedcontext/1.1: one entry of project.created.repos; default_branch per repository. crates/sharedcontext/src/work/types.rs RepoEntry.",
+      "allOf": [
+        {
+          "$ref": "#/$defs/RepoRef"
+        }
+      ],
+      "properties": {
+        "default_branch": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "RepoKey": {
+      "type": "string",
+      "$comment": "sharedcontext/1.1: a registry actor's scope: a repo key (lower-case host/owner/name) or \"*\" for a project-wide adapter (an issue tracker). crates/sharedcontext/src/signed/registry.rs Actor.repo; crates/sharedcontext/src/work/multirepo.rs.",
+      "pattern": "^(\\*|[^/A-Z\\s]+/[^/A-Z\\s]+/[^/A-Z\\s]+)$"
+    },
+    "PrRef": {
+      "type": "object",
+      "$comment": "crates/sharedcontext/src/work/types.rs PrRef",
+      "properties": {
+        "host": {
+          "type": "string"
+        },
+        "owner": {
+          "type": "string"
+        },
+        "repo": {
+          "type": "string"
+        },
+        "number": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "Origin": {
+      "type": "object",
+      "$comment": "crates/sharedcontext/src/work/types.rs Origin",
+      "properties": {
+        "source": {
+          "type": "string"
+        },
+        "ref": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "Marker": {
+      "type": "object",
+      "$comment": "crates/sharedcontext/src/work/types.rs Marker: a sha plus a time, never a key",
+      "properties": {
+        "sha": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "run_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "at": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        }
+      }
+    },
+    "Horizon": {
+      "type": "object",
+      "$comment": "crates/sharedcontext/src/work/types.rs Horizon (unix seconds)",
+      "properties": {
+        "from": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "to": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "Measure": {
+      "type": "object",
+      "$comment": "crates/sharedcontext/src/work/types.rs Measure",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "target": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "$comment": "integer; the unit carries the scale"
+        },
+        "unit": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        },
+        "direction": {
+          "enum": [
+            "at_least",
+            "at_most",
+            null
+          ],
+          "$comment": "crates/sharedcontext/src/work/log.rs: MEASURE_DIRECTIONS; at_least when absent"
+        }
+      }
+    },
+    "SplitPart": {
+      "type": "object",
+      "$comment": "crates/sharedcontext/src/work/types.rs SplitPart",
+      "properties": {
+        "node_id": {
+          "type": "string"
+        },
+        "title": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "body": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "severity": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "covers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "CloseEvidence": {
+      "type": "object",
+      "$comment": "crates/sharedcontext/src/work/types.rs CloseEvidence",
+      "properties": {
+        "run_id": {
+          "type": "string"
+        },
+        "record_digest": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sha": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "facts_digest": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "rules_digest": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "covered": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "Override": {
+      "type": "object",
+      "$comment": "crates/sharedcontext/src/work/types.rs Override",
+      "properties": {
+        "reason": {
+          "type": "string"
+        },
+        "policy_clause": {
+          "type": "string"
+        }
+      }
+    },
+    "Cancel": {
+      "type": "object",
+      "$comment": "crates/sharedcontext/src/work/types.rs Cancel",
+      "properties": {
+        "reason": {
+          "type": "string"
+        }
+      }
+    },
+    "Unverified": {
+      "type": "object",
+      "$comment": "crates/sharedcontext/src/work/types.rs Unverified",
+      "properties": {
+        "system": {
+          "type": "string"
+        },
+        "external_state": {
+          "type": "string"
+        },
+        "actor": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "ClosedAt": {
+      "type": "object",
+      "$comment": "crates/sharedcontext/src/work/types.rs ClosedAt",
+      "properties": {
+        "sha": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "at": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        }
+      }
+    },
+    "RegressionEvidence": {
+      "type": "object",
+      "$comment": "crates/sharedcontext/src/work/types.rs RegressionEvidence",
+      "properties": {
+        "run_id": {
+          "type": "string"
+        },
+        "sha": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "seen": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "Blob": {
+      "type": "object",
+      "$comment": "crates/sharedcontext/src/work/types.rs Blob",
+      "properties": {
+        "digest": {
+          "type": "string"
+        },
+        "media_type": {
+          "type": "string"
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "Gate": {
+      "type": "object",
+      "$comment": "crates/sharedcontext/src/work/types.rs Gate",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "$comment": "gate kinds come from the policy (GATE_KINDS is the default list, crates/sharedcontext/src/work/policy.rs)"
+        },
+        "ref": {
+          "type": "string"
+        }
+      }
+    },
+    "Verdict": {
+      "type": "object",
+      "$comment": "crates/sharedcontext/src/work/types.rs Verdict",
+      "properties": {
+        "finding_fp": {
+          "type": "string"
+        },
+        "verdict": {
+          "type": "string"
+        },
+        "record_ref": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "Provenance": {
+      "type": "object",
+      "$comment": "crates/sharedcontext/src/work/types.rs Provenance: the log refuses keys outside this list inside source (invalid_value, unknown_provenance_fields)",
+      "properties": {
+        "system": {
+          "type": "string"
+        },
+        "via": {
+          "enum": [
+            "webhook",
+            "poll",
+            "reconcile",
+            null
+          ],
+          "$comment": "crates/sharedcontext/src/work/log.rs: PROVENANCE_VIA"
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "url": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "actor": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "delivered_at": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "Scope": {
+      "type": "object",
+      "$comment": "crates/sharedcontext/src/work/types.rs Scope",
+      "properties": {
+        "kind": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        }
+      }
+    },
+    "Flags": {
+      "type": "object",
+      "$comment": "crates/sharedcontext/src/work/types.rs Flags",
+      "properties": {
+        "enrol_agents": {
+          "type": "boolean"
+        },
+        "create_skills": {
+          "type": "boolean"
+        },
+        "assign_work": {
+          "type": "boolean"
+        }
+      }
+    },
+    "Limits": {
+      "type": "object",
+      "$comment": "crates/sharedcontext/src/signed/registry.rs Limits: both fields required (no serde default)",
+      "properties": {
+        "events_per_min": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "open_claims": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        }
+      },
+      "required": [
+        "events_per_min",
+        "open_claims"
+      ]
+    },
+    "Actor": {
+      "type": "object",
+      "$comment": "crates/sharedcontext/src/signed/registry.rs Actor: role required; sharedcontext/1.1: repo, skip_serializing_if None, so a registry without it keeps its policy digest",
+      "properties": {
+        "role": {
+          "enum": [
+            "agent",
+            "person",
+            "steward",
+            "system",
+            "adapter"
+          ],
+          "$comment": "crates/sharedcontext/src/work/log.rs: signed::ROLES, checked on project.policy_set"
+        },
+        "label": {
+          "type": "string"
+        },
+        "stage": {
+          "enum": [
+            "shadow",
+            "nonprod",
+            "prod"
+          ],
+          "$comment": "crates/sharedcontext/src/signed/registry.rs STAGES; default nonprod"
+        },
+        "limits": {
+          "$ref": "#/$defs/Limits"
+        },
+        "owner": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "expires_at": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "repo": {
+          "$ref": "#/$defs/RepoKey",
+          "$comment": "The scope of an adapter-role key. Absent serializes as today, so existing policy digests are unchanged; read as \"*\" while the project has one active repository."
+        }
+      },
+      "required": [
+        "role"
+      ]
+    },
+    "ProfileFields": {
+      "type": "object",
+      "$comment": "crates/sharedcontext/src/work/types.rs ProfileFields",
+      "properties": {
+        "org": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "teams": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "member_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "role": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "flags": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/Flags"
+            }
+          ]
+        },
+        "trust": {
+          "enum": [
+            "standard",
+            "review",
+            null
+          ],
+          "$comment": "crates/sharedcontext/src/work/log.rs: TRUST_LEVELS"
+        },
+        "lifecycle": {
+          "enum": [
+            "active",
+            "paused",
+            "retired",
+            null
+          ],
+          "$comment": "crates/sharedcontext/src/work/log.rs: LIFECYCLES"
+        }
+      }
+    },
+    "PolicyFieldOwnershipByRepo": {
+      "type": "object",
+      "$comment": "Not event content. sharedcontext/1.1: the service's policy file, not the log. {\"<repo key>\": {field: owner}} overrides single fields for one repository; the native-only list (state, claims, covers, evidence, keys) cannot be overridden (a policy load error). An older service silently ignores it, so the service upgrades first. crates/sharedcontext/src/work/policy.rs Policy.field_ownership_by_repo, multirepo.rs.",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "string"
+        }
+      }
+    },
+    "RejectRepoOutOfScope": {
+      "type": "object",
+      "$comment": "Not event content. sharedcontext/1.1: the reject repo_out_of_scope, a new reject name with no v bump. Refused: a write by a repo-scoped key on a node whose resolved repo is another one; the build checks every node write of a scoped key, not only the types first listed (ref.set, adapter.synced, change.external_event, external.state_changed, gate.cleared{approval}, node.updated of an owned field, node.created{origin: adapter}). Checked before field_not_owned. crates/sharedcontext/src/work/multirepo.rs; crates/sharedcontext/src/signed/verifier.rs RejectReason::RepoOutOfScope. Open point: a node of a project with no repository has no node_repo, and the build sends null there, which this shape refuses; reachable only with a scoped key in a repository-less project.",
+      "properties": {
+        "reason": {
+          "const": "repo_out_of_scope"
+        },
+        "detail": {
+          "type": "object",
+          "properties": {
+            "key_repo": {
+              "$ref": "#/$defs/RepoKey"
+            },
+            "node_repo": {
+              "$ref": "#/$defs/RepoKey"
+            }
+          },
+          "required": [
+            "key_repo",
+            "node_repo"
+          ]
+        }
+      },
+      "required": [
+        "reason",
+        "detail"
+      ]
+    },
+    "project.created": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "repo": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/Repo"
+            }
+          ]
+        },
+        "default_branch": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "policy_ref": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "repos": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/RepoEntry"
+          },
+          "$comment": "At least one; the first is the primary repo. Duplicate repo keys are refused by the log (invalid_value); JSON Schema here cannot compare keys."
+        }
+      },
+      "$comment": "crates/sharedcontext/src/work/types.rs ProjectCreated. Top-level fields are strict: the log refuses any other (unknown_field); nested objects are lenient except source. sharedcontext/1.1: repos, at least one, the first primary; repo (the 1.0 form) or repos, never both (invalid_value). A repo-only project stays valid and folds as repos: [{...repo, default_branch}] (ProjectCreated.repos).",
+      "not": {
+        "required": [
+          "repo",
+          "repos"
+        ],
+        "$comment": "Repo (today's form) or repos, never both (invalid_value)"
+      }
+    },
+    "project.policy_set": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "policy_ref": {
+          "type": "string"
+        },
+        "effective_from_seq": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "actors": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": {
+            "$ref": "#/$defs/Actor"
+          },
+          "$comment": "hex pubkey → actor"
+        },
+        "params": {
+          "$comment": "any JSON value"
+        }
+      },
+      "$comment": "crates/sharedcontext/src/work/types.rs ProjectPolicySet. Top-level fields are strict: the log refuses any other (unknown_field); nested objects are lenient except source."
+    },
+    "node.created": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "epic",
+            "issue",
+            "task",
+            "subtask",
+            "change",
+            "goal"
+          ],
+          "$comment": "crates/sharedcontext/src/work/log.rs: NODE_KINDS"
+        },
+        "title": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "body": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "parent": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "origin": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/Origin"
+            }
+          ]
+        },
+        "labels": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "severity": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "priority": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "cluster_key": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "fp_scheme": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "covers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "declaration_ref": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "opened_at": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/Marker"
+            }
+          ]
+        },
+        "pr": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/PrRef"
+            }
+          ]
+        },
+        "for": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "base_sha": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "head_sha": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "owner": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "horizon": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/Horizon"
+            }
+          ]
+        },
+        "weight": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "measures": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Measure"
+          }
+        },
+        "repo": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/RepoRef"
+            }
+          ],
+          "$comment": "Optional for any kind. A change resolves to exactly one repo: repo, else pr's, else the only active repo; in a project with two or more active repos a change with neither is refused (invalid_value, detail `repo required`), and repo and pr must agree. Fixed at creation."
+        }
+      },
+      "$comment": "crates/sharedcontext/src/work/types.rs NodeCreated. Top-level fields are strict: the log refuses any other (unknown_field); nested objects are lenient except source. sharedcontext/1.1: repo, NodeCreated.repo."
+    },
+    "node.updated": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "patch": {
+          "type": "object",
+          "$comment": "field → new value"
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "$comment": "crates/sharedcontext/src/work/types.rs NodeUpdated. Top-level fields are strict: the log refuses any other (unknown_field); nested objects are lenient except source."
+    },
+    "node.moved": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "parent": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "$comment": "crates/sharedcontext/src/work/types.rs NodeMoved. Top-level fields are strict: the log refuses any other (unknown_field); nested objects are lenient except source."
+    },
+    "node.linked": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "edge": {
+          "enum": [
+            "blocks",
+            "relates",
+            "duplicates",
+            "split_from",
+            "merged_into",
+            "derived_from",
+            "serves"
+          ],
+          "$comment": "crates/sharedcontext/src/work/log.rs: EDGES (invalid_edge)"
+        },
+        "to": {
+          "type": "string"
+        }
+      },
+      "$comment": "crates/sharedcontext/src/work/types.rs NodeLinked. Top-level fields are strict: the log refuses any other (unknown_field); nested objects are lenient except source."
+    },
+    "node.unlinked": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "edge": {
+          "enum": [
+            "blocks",
+            "relates",
+            "duplicates",
+            "split_from",
+            "merged_into",
+            "derived_from",
+            "serves"
+          ],
+          "$comment": "crates/sharedcontext/src/work/log.rs: EDGES (invalid_edge)"
+        },
+        "to": {
+          "type": "string"
+        }
+      },
+      "$comment": "crates/sharedcontext/src/work/types.rs NodeLinked. Top-level fields are strict: the log refuses any other (unknown_field); nested objects are lenient except source."
+    },
+    "node.split": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "into": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SplitPart"
+          }
+        }
+      },
+      "$comment": "crates/sharedcontext/src/work/types.rs NodeSplit. Top-level fields are strict: the log refuses any other (unknown_field); nested objects are lenient except source."
+    },
+    "node.merged": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "into": {
+          "type": "string"
+        }
+      },
+      "$comment": "crates/sharedcontext/src/work/types.rs NodeMerged. Top-level fields are strict: the log refuses any other (unknown_field); nested objects are lenient except source."
+    },
+    "node.closed": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "outcome": {
+          "enum": [
+            "done",
+            "cancelled",
+            "duplicate"
+          ],
+          "$comment": "crates/sharedcontext/src/work/log.rs: OUTCOMES; a goal's close takes GOAL_OUTCOMES (done, cancelled)"
+        },
+        "evidence": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/CloseEvidence"
+            }
+          ]
+        },
+        "override": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/Override"
+            }
+          ]
+        },
+        "cancel": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/Cancel"
+            }
+          ]
+        },
+        "unverified": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/Unverified"
+            }
+          ]
+        },
+        "closed_at": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/ClosedAt"
+            }
+          ]
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "$comment": "crates/sharedcontext/src/work/types.rs NodeClosed. Top-level fields are strict: the log refuses any other (unknown_field); nested objects are lenient except source."
+    },
+    "node.reopened": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "cause": {
+          "enum": [
+            "regression",
+            "override_reversed",
+            "cancel_reversed"
+          ],
+          "$comment": "crates/sharedcontext/src/work/log.rs: REOPEN_CAUSES"
+        },
+        "evidence": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/RegressionEvidence"
+            }
+          ]
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "$comment": "crates/sharedcontext/src/work/types.rs NodeReopened. Top-level fields are strict: the log refuses any other (unknown_field); nested objects are lenient except source."
+    },
+    "note.added": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "layer": {
+          "enum": [
+            "pinned",
+            "working",
+            "summary"
+          ],
+          "$comment": "crates/sharedcontext/src/work/types.rs: NOTE_LAYERS"
+        },
+        "text": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "blob": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/Blob"
+            }
+          ]
+        },
+        "supersedes": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "session": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/SessionRef"
+            }
+          ]
+        }
+      },
+      "$comment": "crates/sharedcontext/src/work/types.rs NoteAdded. Top-level fields are strict: the log refuses any other (unknown_field); nested objects are lenient except source."
+    },
+    "context.pinned": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "text": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "blob": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/Blob"
+            }
+          ]
+        },
+        "supersedes": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "session": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/SessionRef"
+            }
+          ]
+        }
+      },
+      "$comment": "crates/sharedcontext/src/work/types.rs ContextPinned. Top-level fields are strict: the log refuses any other (unknown_field); nested objects are lenient except source."
+    },
+    "claim.taken": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "lease_s": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "intent": {
+          "enum": [
+            "fix",
+            "triage",
+            "review",
+            "verify"
+          ],
+          "$comment": "crates/sharedcontext/src/work/log.rs: CLAIM_INTENTS"
+        },
+        "on_sha": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "session": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/SessionRef"
+            }
+          ]
+        }
+      },
+      "$comment": "crates/sharedcontext/src/work/types.rs ClaimTaken. Top-level fields are strict: the log refuses any other (unknown_field); nested objects are lenient except source."
+    },
+    "claim.renewed": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "lease_s": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "progress": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "session": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/SessionRef"
+            }
+          ]
+        }
+      },
+      "$comment": "crates/sharedcontext/src/work/types.rs ClaimRenewed. Top-level fields are strict: the log refuses any other (unknown_field); nested objects are lenient except source."
+    },
+    "claim.released": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "reason": {
+          "enum": [
+            "done",
+            "blocked",
+            "handoff",
+            "abandoned",
+            "needs_input"
+          ],
+          "$comment": "crates/sharedcontext/src/work/log.rs: RELEASE_REASONS; handoff also needs a p tag"
+        },
+        "to": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "session": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/SessionRef"
+            }
+          ]
+        }
+      },
+      "$comment": "crates/sharedcontext/src/work/types.rs ClaimReleased. Top-level fields are strict: the log refuses any other (unknown_field); nested objects are lenient except source."
+    },
+    "claim.expired": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "claim": {
+          "type": "string"
+        },
+        "lease_until": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "swept_at": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "$comment": "crates/sharedcontext/src/work/types.rs ClaimExpired. Top-level fields are strict: the log refuses any other (unknown_field); nested objects are lenient except source."
+    },
+    "state.transitioned": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "from": {
+          "type": "string"
+        },
+        "to": {
+          "type": "string"
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "by_rule": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "gate": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/Gate"
+            }
+          ]
+        }
+      },
+      "$comment": "crates/sharedcontext/src/work/types.rs StateTransitioned. Top-level fields are strict: the log refuses any other (unknown_field); nested objects are lenient except source."
+    },
+    "gate.cleared": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "ref": {
+          "type": "string"
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "$comment": "crates/sharedcontext/src/work/types.rs GateCleared. Top-level fields are strict: the log refuses any other (unknown_field); nested objects are lenient except source."
+    },
+    "evidence.attached": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "run_id": {
+          "type": "string"
+        },
+        "record_digest": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sha": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "stage": {
+          "type": "string"
+        },
+        "verdicts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Verdict"
+          }
+        },
+        "coverage": {
+          "type": "string"
+        },
+        "confidence": {
+          "type": "string"
+        }
+      },
+      "$comment": "crates/sharedcontext/src/work/types.rs EvidenceAttached. Top-level fields are strict: the log refuses any other (unknown_field); nested objects are lenient except source."
+    },
+    "findings.seen": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "run_id": {
+          "type": "string"
+        },
+        "sha": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "seen": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "gone": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "fp_scheme": {
+          "type": "string"
+        }
+      },
+      "$comment": "crates/sharedcontext/src/work/types.rs FindingsSeen. Top-level fields are strict: the log refuses any other (unknown_field); nested objects are lenient except source."
+    },
+    "ref.set": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "system": {
+          "type": "string"
+        },
+        "external_id": {
+          "type": "string"
+        },
+        "url": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "fields_owned": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "blocked_by": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "$comment": "the whole current list for this system; absent leaves it as it was"
+        },
+        "repo": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/RepoRef"
+            }
+          ],
+          "$comment": "Required when the signing key is scoped to one repository, and equal to the node's resolved repo; a \"*\"-scoped key or a steward sends none (checked when present). A log rule, so the shape keeps it optional."
+        }
+      },
+      "$comment": "crates/sharedcontext/src/work/types.rs RefSet. Top-level fields are strict: the log refuses any other (unknown_field); nested objects are lenient except source. sharedcontext/1.1: repo, RefSet.repo."
+    },
+    "adapter.synced": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "system": {
+          "type": "string"
+        },
+        "external_id": {
+          "type": "string"
+        },
+        "direction": {
+          "type": "string"
+        },
+        "fields": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "external_version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/Provenance"
+            }
+          ]
+        }
+      },
+      "$comment": "crates/sharedcontext/src/work/types.rs AdapterSynced. Top-level fields are strict: the log refuses any other (unknown_field); nested objects are lenient except source."
+    },
+    "change.external_event": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "system": {
+          "type": "string"
+        },
+        "event": {
+          "enum": [
+            "opened",
+            "synchronized",
+            "review_requested",
+            "approved",
+            "merged",
+            "closed"
+          ],
+          "$comment": "crates/sharedcontext/src/work/log.rs: EXTERNAL_EVENTS"
+        },
+        "head_sha": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "merge_sha": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "at": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "ref": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "pr": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/PrRef"
+            }
+          ]
+        },
+        "external_status": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/Provenance"
+            }
+          ]
+        },
+        "repo": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/RepoRef"
+            }
+          ],
+          "$comment": "Required in a project with two or more active repositories and equal to the node's resolved repo; optional (checked when present) in a single-repo project. The requirement is a log rule, so the shape keeps it optional."
+        }
+      },
+      "$comment": "crates/sharedcontext/src/work/types.rs ChangeExternalEvent. Top-level fields are strict: the log refuses any other (unknown_field); nested objects are lenient except source. sharedcontext/1.1: repo, ChangeExternalEvent.repo."
+    },
+    "external.state_changed": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "system": {
+          "type": "string"
+        },
+        "from": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "to": {
+          "type": "string"
+        },
+        "actor": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "ref": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "at": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "external_status": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/Provenance"
+            }
+          ]
+        }
+      },
+      "$comment": "crates/sharedcontext/src/work/types.rs ExternalStateChanged. Top-level fields are strict: the log refuses any other (unknown_field); nested objects are lenient except source."
+    },
+    "goal.measures_set": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "measures": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Measure"
+          }
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "$comment": "crates/sharedcontext/src/work/types.rs GoalMeasuresSet. Top-level fields are strict: the log refuses any other (unknown_field); nested objects are lenient except source."
+    },
+    "measure.observed": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "measure": {
+          "type": "string"
+        },
+        "value": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "at": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "source_ref": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "$comment": "crates/sharedcontext/src/work/types.rs MeasureObserved. Top-level fields are strict: the log refuses any other (unknown_field); nested objects are lenient except source."
+    },
+    "actor.enrolled": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "pubkey": {
+          "type": "string"
+        },
+        "sponsor": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "stage": {
+          "enum": [
+            "shadow",
+            "nonprod",
+            "prod",
+            null
+          ],
+          "$comment": "crates/sharedcontext/src/work/log.rs: signed::STAGES"
+        },
+        "limits": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/Limits"
+            }
+          ]
+        },
+        "expires_at": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "profile": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/ProfileFields"
+            }
+          ]
+        }
+      },
+      "$comment": "crates/sharedcontext/src/work/types.rs ActorEnrolled. Top-level fields are strict: the log refuses any other (unknown_field); nested objects are lenient except source."
+    },
+    "project.profile_set": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "pubkey": {
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "person",
+            "agent"
+          ],
+          "$comment": "crates/sharedcontext/src/work/types.rs MEMBER_KINDS"
+        },
+        "sponsor": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "org": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "teams": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "member_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "role": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "flags": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/Flags"
+            }
+          ]
+        },
+        "trust": {
+          "enum": [
+            "standard",
+            "review",
+            null
+          ],
+          "$comment": "crates/sharedcontext/src/work/log.rs: TRUST_LEVELS"
+        },
+        "lifecycle": {
+          "enum": [
+            "active",
+            "paused",
+            "retired",
+            null
+          ],
+          "$comment": "crates/sharedcontext/src/work/log.rs: LIFECYCLES"
+        }
+      },
+      "$comment": "crates/sharedcontext/src/work/types.rs ProfileSet (flattens ProfileFields). Top-level fields are strict: the log refuses any other (unknown_field); nested objects are lenient except source."
+    },
+    "project.budget_set": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "scope": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Scope"
+            }
+          ],
+          "properties": {
+            "kind": {
+              "enum": [
+                "org",
+                "team",
+                "project",
+                "goal",
+                "agent",
+                "session"
+              ],
+              "$comment": "crates/sharedcontext/src/work/log.rs: BUDGET_SCOPES"
+            }
+          }
+        },
+        "metric": {
+          "enum": [
+            "billed_cents",
+            "tokens",
+            "compute_minutes"
+          ],
+          "$comment": "crates/sharedcontext/src/work/log.rs: BUDGET_METRICS"
+        },
+        "window": {
+          "enum": [
+            "calendar_month_utc",
+            "lifetime"
+          ],
+          "$comment": "crates/sharedcontext/src/work/log.rs: BUDGET_WINDOWS"
+        },
+        "amount": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "warn_percent": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "hard_stop": {
+          "type": "boolean"
+        },
+        "unpriced": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "$comment": "block (default) · allow"
+        },
+        "active": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "$comment": "false withdraws the budget; default true"
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "$comment": "crates/sharedcontext/src/work/types.rs BudgetSet. Top-level fields are strict: the log refuses any other (unknown_field); nested objects are lenient except source."
+    },
+    "project.rule_set": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "scope": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Scope"
+            }
+          ],
+          "properties": {
+            "kind": {
+              "enum": [
+                "org",
+                "team",
+                "agent",
+                "member"
+              ],
+              "$comment": "crates/sharedcontext/src/work/log.rs: RULE_SCOPES"
+            }
+          }
+        },
+        "effect": {
+          "enum": [
+            "permit",
+            "forbid"
+          ],
+          "$comment": "crates/sharedcontext/src/work/log.rs: RULE_EFFECTS"
+        },
+        "actions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "active": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "$comment": "crates/sharedcontext/src/work/types.rs RuleSet. Top-level fields are strict: the log refuses any other (unknown_field); nested objects are lenient except source."
+    },
+    "project.budget_incident": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "budget": {
+          "type": "string"
+        },
+        "scope": {
+          "$ref": "#/$defs/Scope"
+        },
+        "metric": {
+          "type": "string"
+        },
+        "window": {
+          "type": "string"
+        },
+        "spent": {
+          "type": "integer"
+        },
+        "amount": {
+          "type": "integer"
+        },
+        "cost": {
+          "type": "string",
+          "$comment": "the cost.recorded event that crossed the limit"
+        },
+        "node": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "unpriced": {
+          "type": "boolean"
+        }
+      },
+      "$comment": "crates/sharedcontext/src/work/types.rs BudgetIncident. Top-level fields are strict: the log refuses any other (unknown_field); nested objects are lenient except source."
+    },
+    "cost.recorded": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "agent": {
+          "type": "string"
+        },
+        "node": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "goal": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "job": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "session": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "provider": {
+          "type": "string"
+        },
+        "biller": {
+          "type": "string"
+        },
+        "billing_type": {
+          "enum": [
+            "metered",
+            "subscription_included",
+            "subscription_overage"
+          ],
+          "$comment": "crates/sharedcontext/src/work/log.rs: BILLING_TYPES"
+        },
+        "amount": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "unit": {
+          "enum": [
+            "billed_cents",
+            "tokens",
+            "compute_minutes"
+          ],
+          "$comment": "crates/sharedcontext/src/work/log.rs: BUDGET_METRICS as the unit"
+        },
+        "unpriced": {
+          "type": "boolean"
+        },
+        "idempotency_key": {
+          "type": "string"
+        }
+      },
+      "$comment": "crates/sharedcontext/src/work/types.rs CostRecorded. Top-level fields are strict: the log refuses any other (unknown_field); nested objects are lenient except source."
+    },
+    "gate.approved": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "ref": {
+          "type": "string",
+          "$comment": "the open approval gate"
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "$comment": "crates/sharedcontext/src/work/types.rs GateApproved. Top-level fields are strict: the log refuses any other (unknown_field); nested objects are lenient except source."
+    },
+    "project.repo_set": {
+      "type": "object",
+      "additionalProperties": false,
+      "$comment": "sharedcontext/1.1: crates/sharedcontext/src/work/types.rs ProjectRepoSet; steward-signed, tag j and no n. Adds a repository or changes the default_branch or state of a listed one, keyed by repo key. Never removes. Log rules (not shape): archiving the only active repository is refused; activating a second repository is refused while any adapter key in the registry has no repo. Top-level fields are strict: the log refuses any other (unknown_field).",
+      "properties": {
+        "repo": {
+          "$ref": "#/$defs/RepoRef"
+        },
+        "default_branch": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "state": {
+          "enum": [
+            "active",
+            "archived"
+          ]
+        }
+      },
+      "required": [
+        "repo",
+        "state"
+      ]
+    }
+  }
+}

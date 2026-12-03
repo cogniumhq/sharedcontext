@@ -1,0 +1,323 @@
+{
+  "event_count": 13,
+  "folded_at": 1761300012,
+  "folded_to_seq": 13,
+  "node_count": 6,
+  "nodes": {
+    "tk_01JB000000000000000000001": {
+      "attributes": {
+        "classes": [],
+        "component": "search",
+        "customer_impact": true,
+        "tier": "silver"
+      },
+      "blocked_by": [],
+      "child_summaries": {},
+      "children": [
+        "tk_01JB000000000000000000003"
+      ],
+      "claimable": true,
+      "close_history": [],
+      "covers": [],
+      "created_by": "b6167fe507e58693832d9b76036ae811f8d466e4154598231da25d777adfee53",
+      "created_event": "f25475c2024083856adfb627cc941b75542d11f6be23c77013ca953fd94be689",
+      "created_seq": 2,
+      "dependency_blocked": false,
+      "depth": 1,
+      "done_blockers": [],
+      "edges": [],
+      "epic_status": {
+        "by_state": {
+          "backlog": 1
+        },
+        "children": 1,
+        "status": "open"
+      },
+      "estimate": "XL",
+      "event_count": 2,
+      "external_events": [],
+      "for": [],
+      "gate_history": [],
+      "gated": false,
+      "goals": [],
+      "id": "tk_01JB000000000000000000001",
+      "kind": "issue",
+      "labels": [],
+      "last_seq": 5,
+      "linked_changes": [],
+      "notes": [],
+      "open_blockers": [],
+      "pinned_context": [],
+      "project": "pj_01JBEXAMPLE00000000000001",
+      "ready": true,
+      "refs": {},
+      "reopens": [],
+      "runs": {},
+      "severity": "high",
+      "split_into": [],
+      "state": "ready",
+      "title": "slow search",
+      "unblock_count": 0
+    },
+    "tk_01JB000000000000000000002": {
+      "blocked_by": [],
+      "child_summaries": {},
+      "children": [],
+      "claimable": false,
+      "close_history": [],
+      "covers": [],
+      "created_by": "a9b864cba35032392b717fbbd0af60f6779ae4498b9a9bbf5cec3ee2b1bb8bd3",
+      "created_event": "a2a5f995742e2939c8f5032121c46282538b05e05d442f524176cc5c39109d85",
+      "created_seq": 3,
+      "dependency_blocked": false,
+      "depth": 1,
+      "done_blockers": [],
+      "edges": [],
+      "event_count": 4,
+      "external_events": [],
+      "for": [],
+      "gate_history": [],
+      "gated": false,
+      "goals": [],
+      "id": "tk_01JB000000000000000000002",
+      "kind": "task",
+      "labels": [],
+      "last_seq": 10,
+      "notes": [],
+      "open_blockers": [],
+      "pinned_context": [],
+      "project": "pj_01JBEXAMPLE00000000000001",
+      "ready": false,
+      "refs": {},
+      "reopens": [],
+      "runs": {},
+      "split_into": [],
+      "state": "backlog",
+      "title": "plain, cleaned",
+      "unblock_count": 0
+    },
+    "tk_01JB000000000000000000003": {
+      "attributes": {
+        "owner_team": "core",
+        "points": 9007199254740991
+      },
+      "blocked_by": [],
+      "child_summaries": {},
+      "children": [],
+      "claimable": false,
+      "close_history": [],
+      "covers": [],
+      "created_by": "41a6e3e6821b0bf994169801964e1e7a8c7556a94f7daf806b0c4772fe9f60b9",
+      "created_event": "1caa1af882ed63689c167f8772936500e8b44561d6c90fbbd3a4b133db3c3c16",
+      "created_seq": 4,
+      "dependency_blocked": false,
+      "depth": 2,
+      "done_blockers": [],
+      "edges": [],
+      "event_count": 2,
+      "external_events": [],
+      "for": [],
+      "gate_history": [],
+      "gated": false,
+      "goals": [],
+      "id": "tk_01JB000000000000000000003",
+      "kind": "task",
+      "labels": [],
+      "last_seq": 9,
+      "notes": [],
+      "open_blockers": [],
+      "parent": "tk_01JB000000000000000000001",
+      "pinned_context": [],
+      "project": "pj_01JBEXAMPLE00000000000001",
+      "ready": false,
+      "refs": {},
+      "reopens": [],
+      "runs": {},
+      "split_into": [],
+      "state": "backlog",
+      "title": "größer",
+      "unblock_count": 0
+    },
+    "tk_01JB000000000000000000004": {
+      "attributes": {
+        "points": 8
+      },
+      "blocked_by": [],
+      "child_summaries": {},
+      "children": [],
+      "claimable": true,
+      "close_history": [],
+      "covers": [],
+      "created_by": "41a6e3e6821b0bf994169801964e1e7a8c7556a94f7daf806b0c4772fe9f60b9",
+      "created_event": "2af61485313b65052851a0d03185d1a293d4ab702f7a3e3550fe97b21c040593",
+      "created_seq": 11,
+      "dependency_blocked": false,
+      "depth": 1,
+      "done_blockers": [],
+      "edges": [],
+      "estimate": "L",
+      "event_count": 2,
+      "external_events": [],
+      "for": [],
+      "fp_scheme": "fp-v0",
+      "gate_history": [],
+      "gated": false,
+      "goals": [],
+      "id": "tk_01JB000000000000000000004",
+      "kind": "issue",
+      "labels": [],
+      "last_seq": 12,
+      "linked_changes": [],
+      "notes": [],
+      "open_blockers": [],
+      "pinned_context": [],
+      "project": "pj_01JBEXAMPLE00000000000001",
+      "ready": true,
+      "refs": {},
+      "reopens": [],
+      "runs": {},
+      "split_into": [
+        "tk_01JB000000000000000000005",
+        "tk_01JB000000000000000000006"
+      ],
+      "state": "ready",
+      "title": "to split",
+      "unblock_count": 0
+    },
+    "tk_01JB000000000000000000005": {
+      "attributes": {
+        "points": 1
+      },
+      "blocked_by": [],
+      "child_summaries": {},
+      "children": [],
+      "claimable": true,
+      "close_history": [],
+      "covers": [
+        "fp:1"
+      ],
+      "created_by": "41a6e3e6821b0bf994169801964e1e7a8c7556a94f7daf806b0c4772fe9f60b9",
+      "created_event": "cf4fb57cdf39e58615f24daf9ae4a701caff96d81f4f45cfb850afc3c449883d",
+      "created_seq": 12,
+      "dependency_blocked": false,
+      "depth": 1,
+      "done_blockers": [],
+      "edges": [
+        {
+          "edge": "split_from",
+          "event": "cf4fb57cdf39e58615f24daf9ae4a701caff96d81f4f45cfb850afc3c449883d",
+          "to": "tk_01JB000000000000000000004"
+        }
+      ],
+      "estimate": "S",
+      "event_count": 2,
+      "external_events": [],
+      "for": [],
+      "fp_scheme": "fp-v0",
+      "gate_history": [],
+      "gated": false,
+      "goals": [],
+      "id": "tk_01JB000000000000000000005",
+      "kind": "issue",
+      "labels": [],
+      "last_seq": 13,
+      "linked_changes": [],
+      "notes": [],
+      "open_blockers": [],
+      "origin": {
+        "ref": "tk_01JB000000000000000000004",
+        "source": "split"
+      },
+      "pinned_context": [],
+      "project": "pj_01JBEXAMPLE00000000000001",
+      "ready": true,
+      "refs": {},
+      "reopens": [],
+      "runs": {},
+      "split_from": "tk_01JB000000000000000000004",
+      "split_into": [],
+      "state": "ready",
+      "title": "s1",
+      "unblock_count": 0
+    },
+    "tk_01JB000000000000000000006": {
+      "blocked_by": [],
+      "child_summaries": {},
+      "children": [],
+      "claimable": true,
+      "close_history": [],
+      "covers": [
+        "fp:2"
+      ],
+      "created_by": "41a6e3e6821b0bf994169801964e1e7a8c7556a94f7daf806b0c4772fe9f60b9",
+      "created_event": "cf4fb57cdf39e58615f24daf9ae4a701caff96d81f4f45cfb850afc3c449883d",
+      "created_seq": 12,
+      "dependency_blocked": false,
+      "depth": 1,
+      "done_blockers": [],
+      "edges": [
+        {
+          "edge": "split_from",
+          "event": "cf4fb57cdf39e58615f24daf9ae4a701caff96d81f4f45cfb850afc3c449883d",
+          "to": "tk_01JB000000000000000000004"
+        }
+      ],
+      "event_count": 1,
+      "external_events": [],
+      "for": [],
+      "fp_scheme": "fp-v0",
+      "gate_history": [],
+      "gated": false,
+      "goals": [],
+      "id": "tk_01JB000000000000000000006",
+      "kind": "issue",
+      "labels": [],
+      "last_seq": 12,
+      "linked_changes": [],
+      "notes": [],
+      "open_blockers": [],
+      "origin": {
+        "ref": "tk_01JB000000000000000000004",
+        "source": "split"
+      },
+      "pinned_context": [],
+      "project": "pj_01JBEXAMPLE00000000000001",
+      "ready": true,
+      "refs": {},
+      "reopens": [],
+      "runs": {},
+      "split_from": "tk_01JB000000000000000000004",
+      "split_into": [],
+      "state": "ready",
+      "title": "s2",
+      "unblock_count": 0
+    }
+  },
+  "project": {
+    "created_by": "28aff74adb3f05e58f67bbee2aa9f33a8d598659b9ebced64abfde72a845751c",
+    "created_seq": 1,
+    "id": "pj_01JBEXAMPLE00000000000001",
+    "name": "node-fields",
+    "policy_history": [
+      {
+        "effective_seq": 9,
+        "has_actors": true,
+        "params": {
+          "node_attributes": {
+            "owner_team": {
+              "type": "string"
+            },
+            "points": {
+              "type": "integer"
+            }
+          }
+        },
+        "policy_ref": "sha256:7605b0be296695f416a046a130fa1abb8171fffb8377cb2f3e80f91d12e76356",
+        "seq": 8
+      }
+    ],
+    "policy_ref": "sha256:7605b0be296695f416a046a130fa1abb8171fffb8377cb2f3e80f91d12e76356"
+  },
+  "schema": "ticket-events/0.2 folded-state",
+  "skipped": []
+}

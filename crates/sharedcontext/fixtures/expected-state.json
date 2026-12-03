@@ -1,0 +1,5719 @@
+{
+  "event_count": 380,
+  "folded_at": 1761342974,
+  "folded_to_seq": 380,
+  "node_count": 48,
+  "nodes": {
+    "tk_01JB000000000000000000001": {
+      "blocked_by": [],
+      "body": "Everything the Q4 auth review found.",
+      "child_summaries": {
+        "tk_01JB000000000000000000004": "Redacted Authorization in the request logger; verified gone on run-r2."
+      },
+      "children": [
+        "tk_01JB000000000000000000002",
+        "tk_01JB000000000000000000003",
+        "tk_01JB000000000000000000004",
+        "tk_01JB000000000000000000005",
+        "tk_01JB000000000000000000006",
+        "tk_01JB000000000000000000009",
+        "tk_01JB000000000000000000011",
+        "tk_01JB000000000000000000012",
+        "tk_01JB000000000000000000013",
+        "tk_01JB000000000000000000019",
+        "tk_01JB000000000000000000020",
+        "tk_01JB000000000000000000023",
+        "tk_01JB000000000000000000024",
+        "tk_01JB000000000000000000025",
+        "tk_01JB000000000000000000026",
+        "tk_01JB000000000000000000027",
+        "tk_01JB000000000000000000028"
+      ],
+      "claimable": false,
+      "close_history": [],
+      "covers": [],
+      "created_by": "a9b864cba35032392b717fbbd0af60f6779ae4498b9a9bbf5cec3ee2b1bb8bd3",
+      "created_event": "88480abb09f37e7264ad0489790d7e112142723e917e340643be617944ba118f",
+      "created_seq": 3,
+      "dependency_blocked": false,
+      "depth": 1,
+      "done_blockers": [],
+      "edges": [
+        {
+          "edge": "serves",
+          "event": "a9588495b2ce6140a0999567dfb1fbe9fe30002d59f2f13c8789205463bab615",
+          "to": "tk_01JB000000000000000000030"
+        }
+      ],
+      "epic_status": {
+        "by_state": {
+          "backlog": 2,
+          "blocked": 1,
+          "cancelled": 1,
+          "done": 6,
+          "ready": 7
+        },
+        "children": 17,
+        "status": "in_progress"
+      },
+      "event_count": 4,
+      "external_events": [],
+      "for": [],
+      "gate_history": [],
+      "gated": false,
+      "goals": [
+        {
+          "goal": "tk_01JB000000000000000000030",
+          "slug": "harden-login-against-account-takeover",
+          "state": "done",
+          "via": "tk_01JB000000000000000000001",
+          "weight": 80
+        }
+      ],
+      "id": "tk_01JB000000000000000000001",
+      "kind": "epic",
+      "labels": [],
+      "last_seq": 226,
+      "notes": [
+        {
+          "by": "a9b864cba35032392b717fbbd0af60f6779ae4498b9a9bbf5cec3ee2b1bb8bd3",
+          "event": "503ee23e732b19a58805f9b0ca492de82f65990bd55eba96e92962dc55ec0fbf",
+          "layer": "pinned",
+          "pin": true,
+          "seq": 4,
+          "superseded": false,
+          "text": "Never log tokens. Tests live in tests/auth/. Ask before touching the session store."
+        },
+        {
+          "by": "7270d05480f5f988902acc6fcf7d203ecec50adb0042264a6323f539056061c0",
+          "event": "04171cbc11c20ddbd2dcd3731e9b46769865bd2f1647a2ddde041dbd64222ba8",
+          "layer": "working",
+          "pin": false,
+          "seq": 7,
+          "superseded": false,
+          "text": "short-lived key checking in"
+        }
+      ],
+      "open_blockers": [],
+      "origin": {
+        "ref": "reviewer-b",
+        "source": "person"
+      },
+      "pinned_context": [
+        {
+          "blob": null,
+          "by": "a9b864cba35032392b717fbbd0af60f6779ae4498b9a9bbf5cec3ee2b1bb8bd3",
+          "event": "503ee23e732b19a58805f9b0ca492de82f65990bd55eba96e92962dc55ec0fbf",
+          "node": "tk_01JB000000000000000000001",
+          "pin": true,
+          "text": "Never log tokens. Tests live in tests/auth/. Ask before touching the session store."
+        }
+      ],
+      "project": "pj_01JBEXAMPLE00000000000001",
+      "ready": false,
+      "refs": {},
+      "reopens": [],
+      "repo": {
+        "host": "github.com",
+        "name": "service",
+        "owner": "example"
+      },
+      "runs": {},
+      "split_into": [],
+      "state": "backlog",
+      "title": "Auth hardening",
+      "unblock_count": 0
+    },
+    "tk_01JB000000000000000000002": {
+      "blocked_by": [],
+      "child_summaries": {},
+      "children": [],
+      "claimable": false,
+      "close_history": [],
+      "covers": [],
+      "created_by": "a9b864cba35032392b717fbbd0af60f6779ae4498b9a9bbf5cec3ee2b1bb8bd3",
+      "created_event": "e828e0edf1bba58c80811c9e5573a9fe3a55ac552f9c97780314b0e00c212e08",
+      "created_seq": 5,
+      "dependency_blocked": false,
+      "depth": 2,
+      "done_blockers": [],
+      "edges": [],
+      "event_count": 1,
+      "external_events": [],
+      "for": [],
+      "gate_history": [],
+      "gated": false,
+      "goals": [
+        {
+          "goal": "tk_01JB000000000000000000030",
+          "slug": "harden-login-against-account-takeover",
+          "state": "done",
+          "via": "tk_01JB000000000000000000001",
+          "weight": 80
+        }
+      ],
+      "id": "tk_01JB000000000000000000002",
+      "kind": "task",
+      "labels": [],
+      "last_seq": 5,
+      "notes": [],
+      "open_blockers": [],
+      "origin": {
+        "ref": "reviewer-b",
+        "source": "person"
+      },
+      "parent": "tk_01JB000000000000000000001",
+      "pinned_context": [
+        {
+          "blob": null,
+          "by": "a9b864cba35032392b717fbbd0af60f6779ae4498b9a9bbf5cec3ee2b1bb8bd3",
+          "event": "503ee23e732b19a58805f9b0ca492de82f65990bd55eba96e92962dc55ec0fbf",
+          "node": "tk_01JB000000000000000000001",
+          "pin": true,
+          "text": "Never log tokens. Tests live in tests/auth/. Ask before touching the session store."
+        }
+      ],
+      "project": "pj_01JBEXAMPLE00000000000001",
+      "ready": false,
+      "refs": {},
+      "reopens": [],
+      "repo": {
+        "host": "github.com",
+        "name": "service",
+        "owner": "example"
+      },
+      "runs": {},
+      "split_into": [],
+      "state": "backlog",
+      "title": "Write the auth threat model",
+      "unblock_count": 0
+    },
+    "tk_01JB000000000000000000003": {
+      "blocked_by": [],
+      "child_summaries": {},
+      "children": [
+        "tk_01JB000000000000000000016"
+      ],
+      "claimable": false,
+      "close_history": [],
+      "covers": [],
+      "created_by": "a9b864cba35032392b717fbbd0af60f6779ae4498b9a9bbf5cec3ee2b1bb8bd3",
+      "created_event": "e59ba5094d3c017a4d9c2869d518e94ae01f543a791d3317a3a8c20d44caac5e",
+      "created_seq": 6,
+      "dependency_blocked": false,
+      "depth": 2,
+      "done_blockers": [],
+      "edges": [
+        {
+          "edge": "serves",
+          "event": "87e296785a321c6f516e7d4b96a04eb0ad8eb26472f2673bf08c420c09dac2dd",
+          "to": "tk_01JB000000000000000000031"
+        }
+      ],
+      "epic_status": {
+        "by_state": {
+          "ready": 1
+        },
+        "children": 1,
+        "status": "open"
+      },
+      "event_count": 2,
+      "external_events": [],
+      "for": [],
+      "gate_history": [],
+      "gated": false,
+      "goals": [
+        {
+          "goal": "tk_01JB000000000000000000030",
+          "slug": "harden-login-against-account-takeover",
+          "state": "done",
+          "via": "tk_01JB000000000000000000001",
+          "weight": 80
+        },
+        {
+          "goal": "tk_01JB000000000000000000031",
+          "slug": "session-hygiene",
+          "state": "in_progress",
+          "via": "tk_01JB000000000000000000003",
+          "weight": 40
+        }
+      ],
+      "id": "tk_01JB000000000000000000003",
+      "kind": "epic",
+      "labels": [],
+      "last_seq": 229,
+      "notes": [],
+      "open_blockers": [],
+      "origin": {
+        "ref": "reviewer-b",
+        "source": "person"
+      },
+      "parent": "tk_01JB000000000000000000001",
+      "pinned_context": [
+        {
+          "blob": null,
+          "by": "a9b864cba35032392b717fbbd0af60f6779ae4498b9a9bbf5cec3ee2b1bb8bd3",
+          "event": "503ee23e732b19a58805f9b0ca492de82f65990bd55eba96e92962dc55ec0fbf",
+          "node": "tk_01JB000000000000000000001",
+          "pin": true,
+          "text": "Never log tokens. Tests live in tests/auth/. Ask before touching the session store."
+        }
+      ],
+      "project": "pj_01JBEXAMPLE00000000000001",
+      "ready": false,
+      "refs": {},
+      "reopens": [],
+      "repo": {
+        "host": "github.com",
+        "name": "service",
+        "owner": "example"
+      },
+      "runs": {},
+      "split_into": [],
+      "state": "backlog",
+      "title": "Auth hardening: sessions",
+      "unblock_count": 0
+    },
+    "tk_01JB000000000000000000004": {
+      "blocked_by": [],
+      "body": "Finding cluster `Token logged in debug` reported by run run-r1.",
+      "child_summaries": {},
+      "children": [],
+      "claimable": false,
+      "close_history": [
+        {
+          "by": "5378bd8153ac13952abdc9d876039f5666e9c8f374be64f3a1b26cfec948a78d",
+          "event": "f38b25687e27f3d7fc3231266c1e1a19dcc53eb6d68d8d927a3c6fa2ca4f157e",
+          "mode": "evidence",
+          "outcome": "done",
+          "run_id": "run-r2",
+          "seq": 59
+        }
+      ],
+      "closed": {
+        "by": "5378bd8153ac13952abdc9d876039f5666e9c8f374be64f3a1b26cfec948a78d",
+        "event": "68293e0be32f41dfbec3983ea6159b7ccc009090502c5e2df220cce11be83a2e",
+        "mode": "evidence",
+        "outcome": "done",
+        "run_id": "run-r5",
+        "seq": 69
+      },
+      "closed_at": {
+        "at": 1761304363,
+        "sha": "sha-main-011"
+      },
+      "cluster_key": "ck:token-logged-in-debug",
+      "covers": [
+        "fp:a1",
+        "fp:a2"
+      ],
+      "created_by": "5378bd8153ac13952abdc9d876039f5666e9c8f374be64f3a1b26cfec948a78d",
+      "created_event": "ed487e27abb0f1a91b336944a34adeb5a5545b18e2746b0fa143887dac38c42c",
+      "created_seq": 8,
+      "declaration_ref": "docs/changes/auth-hardening.md#am-39",
+      "dependency_blocked": false,
+      "depth": 2,
+      "done_blockers": [],
+      "edges": [],
+      "event_count": 23,
+      "external_events": [],
+      "for": [],
+      "fp_scheme": "fp-v0",
+      "gate_history": [],
+      "gated": false,
+      "goals": [
+        {
+          "goal": "tk_01JB000000000000000000030",
+          "slug": "harden-login-against-account-takeover",
+          "state": "done",
+          "via": "tk_01JB000000000000000000001",
+          "weight": 80
+        }
+      ],
+      "id": "tk_01JB000000000000000000004",
+      "kind": "issue",
+      "labels": [],
+      "last_claim_end": {
+        "at": 1761304361,
+        "claim_event": "0e10b648b7bc31415a89c3dc322523c0ac50a2da9b564180f25a013979000eac",
+        "holder": "41a6e3e6821b0bf994169801964e1e7a8c7556a94f7daf806b0c4772fe9f60b9",
+        "how": "released",
+        "reason": "done",
+        "seq": 66
+      },
+      "last_seen": {
+        "at": 1761304362,
+        "run_id": "run-r5",
+        "sha": "sha-main-011"
+      },
+      "last_seq": 69,
+      "linked_changes": [
+        "tk_01JB000000000000000000018"
+      ],
+      "notes": [
+        {
+          "by": "b6167fe507e58693832d9b76036ae811f8d466e4154598231da25d777adfee53",
+          "event": "96d46f7bf235201543637abc199db716e5ff915607140aabe3b0f2e8e8731138",
+          "layer": "working",
+          "pin": false,
+          "seq": 45,
+          "superseded": false,
+          "text": "Logger config in src/log.rs dumps the whole request including Authorization."
+        },
+        {
+          "by": "b6167fe507e58693832d9b76036ae811f8d466e4154598231da25d777adfee53",
+          "event": "2951a8e5f14420cabf061299a0e810a340b204c4b3d020a95604568c3f4ed267",
+          "layer": "summary",
+          "pin": false,
+          "seq": 60,
+          "superseded": false,
+          "text": "Redacted Authorization in the request logger; verified gone on run-r2."
+        }
+      ],
+      "open_blockers": [],
+      "opened_at": {
+        "at": 1761300072,
+        "run_id": "run-r1",
+        "sha": "sha-main-001"
+      },
+      "origin": {
+        "ref": "run-r1",
+        "source": "run"
+      },
+      "parent": "tk_01JB000000000000000000001",
+      "pinned_context": [
+        {
+          "blob": null,
+          "by": "a9b864cba35032392b717fbbd0af60f6779ae4498b9a9bbf5cec3ee2b1bb8bd3",
+          "event": "503ee23e732b19a58805f9b0ca492de82f65990bd55eba96e92962dc55ec0fbf",
+          "node": "tk_01JB000000000000000000001",
+          "pin": true,
+          "text": "Never log tokens. Tests live in tests/auth/. Ask before touching the session store."
+        }
+      ],
+      "project": "pj_01JBEXAMPLE00000000000001",
+      "ready": false,
+      "refs": {
+        "github": {
+          "external_id": "example/service#100",
+          "fields_owned": [
+            "labels"
+          ],
+          "synced": {
+            "direction": "out",
+            "external_version": "etag-0",
+            "fields": [
+              "title",
+              "body",
+              "state"
+            ],
+            "seq": 37
+          },
+          "synced_out": {
+            "direction": "out",
+            "external_version": "etag-0",
+            "fields": [
+              "title",
+              "body",
+              "state"
+            ],
+            "seq": 37
+          },
+          "url": "https://github.com/example/service/issues/100"
+        }
+      },
+      "reopens": [
+        {
+          "cause": "regression",
+          "event": "b6c39ac2291e1b4c76a8b8eb2eeaeea63abfa1bbf2872b816fe6e60d8d3a8f8c",
+          "run_id": "run-r4",
+          "seen": [
+            "fp:a2"
+          ],
+          "seq": 62
+        }
+      ],
+      "repo": {
+        "host": "github.com",
+        "name": "service",
+        "owner": "example"
+      },
+      "runs": {
+        "run-r1": {
+          "first_seq": 9,
+          "fp_scheme": "fp-v0",
+          "gone": [],
+          "seen": [
+            "fp:a1",
+            "fp:a2"
+          ],
+          "sha": "sha-main-001"
+        },
+        "run-r2": {
+          "evidence": {
+            "abstains": 0,
+            "confidence": "exact",
+            "coverage": "full",
+            "deviations": 0,
+            "event": "7aa86eb69016094d804540dddcc7979a1b8993e10dc4c5f2c380dd25ea1d51ef",
+            "passes": 2,
+            "record_digest": "b3:run-r2",
+            "sha": "sha-main-002",
+            "stage": "Build"
+          },
+          "first_seq": 54,
+          "fp_scheme": "fp-v0",
+          "gone": [
+            "fp:a1",
+            "fp:a2"
+          ],
+          "seen": [],
+          "sha": "sha-main-002"
+        },
+        "run-r4": {
+          "first_seq": 61,
+          "fp_scheme": "fp-v0",
+          "gone": [
+            "fp:a1"
+          ],
+          "seen": [
+            "fp:a2"
+          ],
+          "sha": "sha-main-010"
+        },
+        "run-r5": {
+          "evidence": {
+            "abstains": 0,
+            "confidence": "exact",
+            "coverage": "full",
+            "deviations": 0,
+            "event": "9b04be0e7e37c0490ea68cb5b000e3a477f3b3ad4f67b45c6ef0a783c62918f3",
+            "passes": 2,
+            "record_digest": "b3:run-r5",
+            "sha": "sha-main-011",
+            "stage": "Deploy"
+          },
+          "first_seq": 67,
+          "fp_scheme": "fp-v0",
+          "gone": [
+            "fp:a1",
+            "fp:a2"
+          ],
+          "seen": [],
+          "sha": "sha-main-011"
+        }
+      },
+      "severity": "high",
+      "split_into": [],
+      "state": "done",
+      "summary": "Redacted Authorization in the request logger; verified gone on run-r2.",
+      "title": "Token logged in debug",
+      "unblock_count": 0
+    },
+    "tk_01JB000000000000000000005": {
+      "blocked_by": [],
+      "body": "Finding cluster `Session fixation on login` reported by run run-r1.",
+      "child_summaries": {},
+      "children": [],
+      "claimable": false,
+      "close_history": [],
+      "closed": {
+        "by": "5378bd8153ac13952abdc9d876039f5666e9c8f374be64f3a1b26cfec948a78d",
+        "event": "7f26ad09202b7a0a2f93d2c4f693787a6253e8635ed6480978601f1acedc31d8",
+        "mode": "evidence",
+        "outcome": "done",
+        "run_id": "run-r16",
+        "seq": 208
+      },
+      "closed_at": {
+        "at": 1761333153,
+        "sha": "sha-main-024"
+      },
+      "cluster_key": "ck:session-fixation-on-login",
+      "covers": [
+        "fp:b1"
+      ],
+      "created_by": "5378bd8153ac13952abdc9d876039f5666e9c8f374be64f3a1b26cfec948a78d",
+      "created_event": "af0b1a9ddfdd556029bdba161af7df500265bfbbb4e5c0932d5f071cff8bc353",
+      "created_seq": 10,
+      "declaration_ref": "docs/changes/auth-hardening.md#am-39",
+      "dependency_blocked": false,
+      "depth": 2,
+      "done_blockers": [],
+      "edges": [],
+      "event_count": 19,
+      "external_events": [],
+      "for": [],
+      "fp_scheme": "fp-v0",
+      "gate_history": [],
+      "gated": false,
+      "goals": [
+        {
+          "goal": "tk_01JB000000000000000000030",
+          "slug": "harden-login-against-account-takeover",
+          "state": "done",
+          "via": "tk_01JB000000000000000000001",
+          "weight": 80
+        }
+      ],
+      "id": "tk_01JB000000000000000000005",
+      "kind": "issue",
+      "labels": [],
+      "last_claim_end": {
+        "at": 1761333149,
+        "claim_event": "24b66ee9dec8cfcfedffde4c3d757329b72626a5caf70fbba2d864e1b17c7216",
+        "holder": "6a484065dff7943f4a2f1af6276b594fbc3fd0ee73860a17bd3d9e95aa86db30",
+        "how": "released",
+        "reason": "done",
+        "seq": 202
+      },
+      "last_seen": {
+        "at": 1761333150,
+        "run_id": "run-r16",
+        "sha": "sha-main-024"
+      },
+      "last_seq": 209,
+      "linked_changes": [
+        "tk_01JB000000000000000000029"
+      ],
+      "notes": [
+        {
+          "by": "6a484065dff7943f4a2f1af6276b594fbc3fd0ee73860a17bd3d9e95aa86db30",
+          "event": "eccbfb128fbb2e4f77f56d5c35b73c99f5918ced1558ad3804b9313dac97e575",
+          "layer": "summary",
+          "pin": false,
+          "seq": 209,
+          "superseded": false,
+          "text": "Session id now rotates on login; gone on run-r16."
+        }
+      ],
+      "open_blockers": [],
+      "opened_at": {
+        "at": 1761300074,
+        "run_id": "run-r1",
+        "sha": "sha-main-001"
+      },
+      "origin": {
+        "ref": "run-r1",
+        "source": "run"
+      },
+      "parent": "tk_01JB000000000000000000001",
+      "pinned_context": [
+        {
+          "blob": null,
+          "by": "a9b864cba35032392b717fbbd0af60f6779ae4498b9a9bbf5cec3ee2b1bb8bd3",
+          "event": "503ee23e732b19a58805f9b0ca492de82f65990bd55eba96e92962dc55ec0fbf",
+          "node": "tk_01JB000000000000000000001",
+          "pin": true,
+          "text": "Never log tokens. Tests live in tests/auth/. Ask before touching the session store."
+        }
+      ],
+      "project": "pj_01JBEXAMPLE00000000000001",
+      "ready": false,
+      "refs": {
+        "github": {
+          "external_id": "example/service#101",
+          "fields_owned": [
+            "labels"
+          ],
+          "synced": {
+            "direction": "out",
+            "external_version": "etag-1",
+            "fields": [
+              "title",
+              "body",
+              "state"
+            ],
+            "seq": 39
+          },
+          "synced_out": {
+            "direction": "out",
+            "external_version": "etag-1",
+            "fields": [
+              "title",
+              "body",
+              "state"
+            ],
+            "seq": 39
+          },
+          "url": "https://github.com/example/service/issues/101"
+        }
+      },
+      "reopens": [],
+      "repo": {
+        "host": "github.com",
+        "name": "service",
+        "owner": "example"
+      },
+      "runs": {
+        "run-r1": {
+          "first_seq": 11,
+          "fp_scheme": "fp-v0",
+          "gone": [],
+          "seen": [
+            "fp:b1"
+          ],
+          "sha": "sha-main-001"
+        },
+        "run-r16": {
+          "evidence": {
+            "abstains": 0,
+            "confidence": "exact",
+            "coverage": "full",
+            "deviations": 0,
+            "event": "5cb3bf7987ff6a5159603540d269ffed6b69d83f2114ab467382ca59e2a73c7e",
+            "passes": 1,
+            "record_digest": "b3:run-r16",
+            "sha": "sha-main-024",
+            "stage": "Build"
+          },
+          "first_seq": 203,
+          "fp_scheme": "fp-v0",
+          "gone": [
+            "fp:b1"
+          ],
+          "seen": [],
+          "sha": "sha-main-024"
+        }
+      },
+      "severity": "critical",
+      "split_into": [],
+      "state": "done",
+      "summary": "Session id now rotates on login; gone on run-r16.",
+      "title": "Session fixation on login",
+      "unblock_count": 0
+    },
+    "tk_01JB000000000000000000006": {
+      "blocked_by": [],
+      "body": "Finding cluster `Weak password policy` reported by run run-r1.",
+      "child_summaries": {},
+      "children": [],
+      "claimable": false,
+      "close_history": [],
+      "closed": {
+        "by": "b6167fe507e58693832d9b76036ae811f8d466e4154598231da25d777adfee53",
+        "event": "ade14cf7aa772081f15af1b5adc58c76463d4146a7b2a418df846d8893ae0343",
+        "mode": "cancel",
+        "outcome": "cancelled",
+        "reason": "split into two issues",
+        "seq": 77
+      },
+      "closed_at": {
+        "at": 1761305290
+      },
+      "cluster_key": "ck:weak-password-policy",
+      "covers": [],
+      "created_by": "5378bd8153ac13952abdc9d876039f5666e9c8f374be64f3a1b26cfec948a78d",
+      "created_event": "67cfaeac35f5ed62888a34f41578c22ef49593f7fe08ad1a14ca0059694aa94e",
+      "created_seq": 12,
+      "declaration_ref": "docs/changes/auth-hardening.md#am-39",
+      "dependency_blocked": false,
+      "depth": 2,
+      "done_blockers": [],
+      "edges": [],
+      "event_count": 6,
+      "external_events": [],
+      "for": [],
+      "fp_scheme": "fp-v0",
+      "gate_history": [],
+      "gated": false,
+      "goals": [
+        {
+          "goal": "tk_01JB000000000000000000030",
+          "slug": "harden-login-against-account-takeover",
+          "state": "done",
+          "via": "tk_01JB000000000000000000001",
+          "weight": 80
+        }
+      ],
+      "id": "tk_01JB000000000000000000006",
+      "kind": "issue",
+      "labels": [],
+      "last_seen": {
+        "at": 1761300077,
+        "run_id": "run-r1",
+        "sha": "sha-main-001"
+      },
+      "last_seq": 77,
+      "linked_changes": [],
+      "notes": [],
+      "open_blockers": [],
+      "opened_at": {
+        "at": 1761300076,
+        "run_id": "run-r1",
+        "sha": "sha-main-001"
+      },
+      "origin": {
+        "ref": "run-r1",
+        "source": "run"
+      },
+      "parent": "tk_01JB000000000000000000001",
+      "pinned_context": [
+        {
+          "blob": null,
+          "by": "a9b864cba35032392b717fbbd0af60f6779ae4498b9a9bbf5cec3ee2b1bb8bd3",
+          "event": "503ee23e732b19a58805f9b0ca492de82f65990bd55eba96e92962dc55ec0fbf",
+          "node": "tk_01JB000000000000000000001",
+          "pin": true,
+          "text": "Never log tokens. Tests live in tests/auth/. Ask before touching the session store."
+        }
+      ],
+      "project": "pj_01JBEXAMPLE00000000000001",
+      "ready": false,
+      "refs": {
+        "github": {
+          "external_id": "example/service#102",
+          "fields_owned": [
+            "labels"
+          ],
+          "synced": {
+            "direction": "out",
+            "external_version": "etag-2",
+            "fields": [
+              "title",
+              "body",
+              "state"
+            ],
+            "seq": 41
+          },
+          "synced_out": {
+            "direction": "out",
+            "external_version": "etag-2",
+            "fields": [
+              "title",
+              "body",
+              "state"
+            ],
+            "seq": 41
+          },
+          "url": "https://github.com/example/service/issues/102"
+        }
+      },
+      "reopens": [],
+      "repo": {
+        "host": "github.com",
+        "name": "service",
+        "owner": "example"
+      },
+      "runs": {
+        "run-r1": {
+          "first_seq": 13,
+          "fp_scheme": "fp-v0",
+          "gone": [],
+          "seen": [
+            "fp:c1",
+            "fp:c2",
+            "fp:c3"
+          ],
+          "sha": "sha-main-001"
+        }
+      },
+      "severity": "medium",
+      "split_into": [
+        "tk_01JB000000000000000000019",
+        "tk_01JB000000000000000000020"
+      ],
+      "state": "cancelled",
+      "title": "Weak password policy",
+      "unblock_count": 0
+    },
+    "tk_01JB000000000000000000007": {
+      "blocked_by": [],
+      "body": "Finding cluster `Missing CSRF token on form` reported by run run-r1.",
+      "child_summaries": {},
+      "children": [],
+      "claimable": false,
+      "close_history": [],
+      "closed": {
+        "by": "41a6e3e6821b0bf994169801964e1e7a8c7556a94f7daf806b0c4772fe9f60b9",
+        "event": "6082c3949c015823ba3a65061a220c5b8cfe79edf1ae51eaab76551ff7797c91",
+        "mode": "merged",
+        "outcome": "duplicate",
+        "reason": "merged into tk_01JB000000000000000000008",
+        "seq": 78
+      },
+      "cluster_key": "ck:missing-csrf-token-on-form",
+      "covers": [],
+      "created_by": "5378bd8153ac13952abdc9d876039f5666e9c8f374be64f3a1b26cfec948a78d",
+      "created_event": "314dac07fe4f86bce86f5b8eb65e827e59b3b78aba2c9ca7c1fd9d84448a2ad1",
+      "created_seq": 14,
+      "declaration_ref": "docs/changes/auth-hardening.md#am-39",
+      "dependency_blocked": false,
+      "depth": 1,
+      "done_blockers": [],
+      "edges": [
+        {
+          "edge": "merged_into",
+          "event": "6082c3949c015823ba3a65061a220c5b8cfe79edf1ae51eaab76551ff7797c91",
+          "to": "tk_01JB000000000000000000008"
+        }
+      ],
+      "event_count": 6,
+      "external_events": [],
+      "for": [],
+      "fp_scheme": "fp-v0",
+      "gate_history": [],
+      "gated": false,
+      "goals": [],
+      "id": "tk_01JB000000000000000000007",
+      "kind": "issue",
+      "labels": [],
+      "last_seen": {
+        "at": 1761300079,
+        "run_id": "run-r1",
+        "sha": "sha-main-001"
+      },
+      "last_seq": 79,
+      "linked_changes": [],
+      "merged_into": "tk_01JB000000000000000000008",
+      "notes": [
+        {
+          "by": "41a6e3e6821b0bf994169801964e1e7a8c7556a94f7daf806b0c4772fe9f60b9",
+          "event": "82928fa254753f04164a385dd51ecfade04d1ae9570ae7e16830572158f57989",
+          "layer": "summary",
+          "pin": false,
+          "seq": 79,
+          "superseded": false,
+          "text": "Same root cause as the API CSRF issue."
+        }
+      ],
+      "open_blockers": [],
+      "opened_at": {
+        "at": 1761300078,
+        "run_id": "run-r1",
+        "sha": "sha-main-001"
+      },
+      "origin": {
+        "ref": "run-r1",
+        "source": "run"
+      },
+      "pinned_context": [],
+      "project": "pj_01JBEXAMPLE00000000000001",
+      "ready": false,
+      "refs": {
+        "github": {
+          "external_id": "example/service#103",
+          "fields_owned": [
+            "labels"
+          ],
+          "synced": {
+            "direction": "out",
+            "external_version": "etag-3",
+            "fields": [
+              "title",
+              "body",
+              "state"
+            ],
+            "seq": 43
+          },
+          "synced_out": {
+            "direction": "out",
+            "external_version": "etag-3",
+            "fields": [
+              "title",
+              "body",
+              "state"
+            ],
+            "seq": 43
+          },
+          "url": "https://github.com/example/service/issues/103"
+        }
+      },
+      "reopens": [],
+      "repo": {
+        "host": "github.com",
+        "name": "service",
+        "owner": "example"
+      },
+      "runs": {
+        "run-r1": {
+          "first_seq": 15,
+          "fp_scheme": "fp-v0",
+          "gone": [],
+          "seen": [
+            "fp:d1"
+          ],
+          "sha": "sha-main-001"
+        }
+      },
+      "severity": "high",
+      "split_into": [],
+      "state": "cancelled",
+      "summary": "Same root cause as the API CSRF issue.",
+      "title": "Missing CSRF token on form",
+      "unblock_count": 0
+    },
+    "tk_01JB000000000000000000008": {
+      "blocked_by": [],
+      "body": "Finding cluster `Missing CSRF token on API` reported by run run-r1.",
+      "child_summaries": {},
+      "children": [],
+      "claimable": true,
+      "close_history": [],
+      "cluster_key": "ck:missing-csrf-token-on-api",
+      "covers": [
+        "fp:d1",
+        "fp:e1"
+      ],
+      "created_by": "5378bd8153ac13952abdc9d876039f5666e9c8f374be64f3a1b26cfec948a78d",
+      "created_event": "f69632434c4a55bc499e25571b4906cd7a55f57916f16b94b5e575bb005c270b",
+      "created_seq": 16,
+      "declaration_ref": "docs/changes/auth-hardening.md#am-39",
+      "dependency_blocked": false,
+      "depth": 1,
+      "done_blockers": [],
+      "edges": [
+        {
+          "edge": "duplicates",
+          "event": "6082c3949c015823ba3a65061a220c5b8cfe79edf1ae51eaab76551ff7797c91",
+          "to": "tk_01JB000000000000000000007"
+        }
+      ],
+      "event_count": 5,
+      "external_events": [],
+      "for": [],
+      "fp_scheme": "fp-v0",
+      "gate_history": [],
+      "gated": false,
+      "goals": [],
+      "id": "tk_01JB000000000000000000008",
+      "kind": "issue",
+      "labels": [],
+      "last_claim_end": {
+        "at": 1761305514,
+        "claim_event": "cfa01c537b3ea7f3de9e4e5338ac9b131fcdce18f75b315ec8b15f5ddaa2458b",
+        "holder": "6a484065dff7943f4a2f1af6276b594fbc3fd0ee73860a17bd3d9e95aa86db30",
+        "how": "released",
+        "reason": "abandoned",
+        "seq": 128
+      },
+      "last_seen": {
+        "at": 1761300081,
+        "run_id": "run-r1",
+        "sha": "sha-main-001"
+      },
+      "last_seq": 218,
+      "linked_changes": [],
+      "notes": [
+        {
+          "by": "41a6e3e6821b0bf994169801964e1e7a8c7556a94f7daf806b0c4772fe9f60b9",
+          "event": "56b2ceefdba2955b898d277b8673d3b1489144186b3fd0b982079de0ba5e87c6",
+          "layer": "working",
+          "pin": false,
+          "seq": 218,
+          "superseded": false,
+          "text": "note 1 on tk_01JB000000000000000000008"
+        }
+      ],
+      "open_blockers": [],
+      "opened_at": {
+        "at": 1761300080,
+        "run_id": "run-r1",
+        "sha": "sha-main-001"
+      },
+      "origin": {
+        "ref": "run-r1",
+        "source": "run"
+      },
+      "pinned_context": [],
+      "project": "pj_01JBEXAMPLE00000000000001",
+      "ready": true,
+      "refs": {},
+      "reopens": [],
+      "repo": {
+        "host": "github.com",
+        "name": "service",
+        "owner": "example"
+      },
+      "runs": {
+        "run-r1": {
+          "first_seq": 17,
+          "fp_scheme": "fp-v0",
+          "gone": [],
+          "seen": [
+            "fp:e1"
+          ],
+          "sha": "sha-main-001"
+        }
+      },
+      "severity": "high",
+      "split_into": [],
+      "state": "ready",
+      "title": "Missing CSRF token on API",
+      "unblock_count": 0
+    },
+    "tk_01JB000000000000000000009": {
+      "blocked_by": [],
+      "body": "Finding cluster `Hardcoded JWT secret` reported by run run-r1.",
+      "child_summaries": {},
+      "children": [],
+      "claimable": true,
+      "close_history": [
+        {
+          "by": "28aff74adb3f05e58f67bbee2aa9f33a8d598659b9ebced64abfde72a845751c",
+          "event": "a01a7ea7dc5e8fe8c9f675af029602edb51620bfebfd6b0ec1c8eec93f1b5fc2",
+          "mode": "override",
+          "outcome": "done",
+          "policy_clause": "close-policy §5 override",
+          "reason": "rotated the secret out of band; code path removed",
+          "seq": 81
+        }
+      ],
+      "cluster_key": "ck:hardcoded-jwt-secret",
+      "covers": [
+        "fp:f1"
+      ],
+      "created_by": "5378bd8153ac13952abdc9d876039f5666e9c8f374be64f3a1b26cfec948a78d",
+      "created_event": "5b4a1f89fb954a29138a0646e9abe8fd7e8aaf6eb79d49346b31c816ba98bf52",
+      "created_seq": 18,
+      "declaration_ref": "docs/changes/auth-hardening.md#am-39",
+      "dependency_blocked": false,
+      "depth": 2,
+      "done_blockers": [],
+      "edges": [],
+      "event_count": 5,
+      "external_events": [],
+      "for": [],
+      "fp_scheme": "fp-v0",
+      "gate_history": [],
+      "gated": false,
+      "goals": [
+        {
+          "goal": "tk_01JB000000000000000000030",
+          "slug": "harden-login-against-account-takeover",
+          "state": "done",
+          "via": "tk_01JB000000000000000000001",
+          "weight": 80
+        }
+      ],
+      "id": "tk_01JB000000000000000000009",
+      "kind": "issue",
+      "labels": [],
+      "last_seen": {
+        "at": 1761305419,
+        "run_id": "run-r6",
+        "sha": "sha-main-012"
+      },
+      "last_seq": 83,
+      "linked_changes": [],
+      "notes": [],
+      "open_blockers": [],
+      "opened_at": {
+        "at": 1761300082,
+        "run_id": "run-r1",
+        "sha": "sha-main-001"
+      },
+      "origin": {
+        "ref": "run-r1",
+        "source": "run"
+      },
+      "parent": "tk_01JB000000000000000000001",
+      "pinned_context": [
+        {
+          "blob": null,
+          "by": "a9b864cba35032392b717fbbd0af60f6779ae4498b9a9bbf5cec3ee2b1bb8bd3",
+          "event": "503ee23e732b19a58805f9b0ca492de82f65990bd55eba96e92962dc55ec0fbf",
+          "node": "tk_01JB000000000000000000001",
+          "pin": true,
+          "text": "Never log tokens. Tests live in tests/auth/. Ask before touching the session store."
+        }
+      ],
+      "project": "pj_01JBEXAMPLE00000000000001",
+      "ready": true,
+      "refs": {},
+      "reopens": [
+        {
+          "cause": "regression",
+          "event": "df1527289dd21c794cf73147b6dd65aad5e78cc3c737ac4bb77b4a1a9c55483f",
+          "run_id": "run-r6",
+          "seen": [
+            "fp:f1"
+          ],
+          "seq": 83
+        }
+      ],
+      "repo": {
+        "host": "github.com",
+        "name": "service",
+        "owner": "example"
+      },
+      "runs": {
+        "run-r1": {
+          "first_seq": 19,
+          "fp_scheme": "fp-v0",
+          "gone": [],
+          "seen": [
+            "fp:f1"
+          ],
+          "sha": "sha-main-001"
+        },
+        "run-r6": {
+          "first_seq": 82,
+          "fp_scheme": "fp-v0",
+          "gone": [],
+          "seen": [
+            "fp:f1"
+          ],
+          "sha": "sha-main-012"
+        }
+      },
+      "severity": "critical",
+      "split_into": [],
+      "state": "ready",
+      "title": "Hardcoded JWT secret",
+      "unblock_count": 0
+    },
+    "tk_01JB000000000000000000010": {
+      "blocked_by": [],
+      "body": "Finding cluster `Verbose error on auth failure` reported by run run-r1.",
+      "child_summaries": {},
+      "children": [],
+      "claimable": true,
+      "close_history": [],
+      "cluster_key": "ck:verbose-error-on-auth-failure",
+      "covers": [
+        "fp:g1"
+      ],
+      "created_by": "5378bd8153ac13952abdc9d876039f5666e9c8f374be64f3a1b26cfec948a78d",
+      "created_event": "064c0f5602a042cd846618c2204f5a39fff0b0a78ea00c902264f97fcdbf9581",
+      "created_seq": 20,
+      "declaration_ref": "docs/changes/auth-hardening.md#am-39",
+      "dependency_blocked": false,
+      "depth": 1,
+      "disposition": "suppressed",
+      "done_blockers": [],
+      "edges": [],
+      "event_count": 3,
+      "external_events": [],
+      "for": [],
+      "fp_scheme": "fp-v0",
+      "gate_history": [],
+      "gated": false,
+      "goals": [],
+      "id": "tk_01JB000000000000000000010",
+      "kind": "issue",
+      "labels": [],
+      "last_seen": {
+        "at": 1761300085,
+        "run_id": "run-r1",
+        "sha": "sha-main-001"
+      },
+      "last_seq": 80,
+      "linked_changes": [],
+      "notes": [],
+      "open_blockers": [],
+      "opened_at": {
+        "at": 1761300084,
+        "run_id": "run-r1",
+        "sha": "sha-main-001"
+      },
+      "origin": {
+        "ref": "run-r1",
+        "source": "run"
+      },
+      "pinned_context": [],
+      "project": "pj_01JBEXAMPLE00000000000001",
+      "ready": true,
+      "refs": {},
+      "reopens": [],
+      "repo": {
+        "host": "github.com",
+        "name": "service",
+        "owner": "example"
+      },
+      "runs": {
+        "run-r1": {
+          "first_seq": 21,
+          "fp_scheme": "fp-v0",
+          "gone": [],
+          "seen": [
+            "fp:g1"
+          ],
+          "sha": "sha-main-001"
+        }
+      },
+      "severity": "low",
+      "split_into": [],
+      "state": "ready",
+      "title": "Verbose error on auth failure",
+      "unblock_count": 0
+    },
+    "tk_01JB000000000000000000011": {
+      "blocked_by": [],
+      "body": "Finding cluster `Rate limit missing on login` reported by run run-r1.",
+      "child_summaries": {},
+      "children": [],
+      "claimable": false,
+      "close_history": [],
+      "closed": {
+        "by": "5378bd8153ac13952abdc9d876039f5666e9c8f374be64f3a1b26cfec948a78d",
+        "event": "16fbf991dc116effe631ab0580bd8bf9ffe796ffc3ddc4a39d752addf0602e27",
+        "mode": "evidence",
+        "outcome": "done",
+        "run_id": "run-r7",
+        "seq": 91
+      },
+      "closed_at": {
+        "at": 1761305428,
+        "sha": "sha-main-013"
+      },
+      "cluster_key": "ck:rate-limit-missing-on-login",
+      "covers": [
+        "fp:h1"
+      ],
+      "created_by": "5378bd8153ac13952abdc9d876039f5666e9c8f374be64f3a1b26cfec948a78d",
+      "created_event": "50ace57b8ab16d3c9f130bddd2cfa80470c241484c037a7298192c152819e1be",
+      "created_seq": 22,
+      "declaration_ref": "docs/changes/auth-hardening.md#am-39",
+      "dependency_blocked": false,
+      "depth": 2,
+      "done_blockers": [],
+      "edges": [
+        {
+          "edge": "blocks",
+          "event": "1d3eac4e2e60523da776f9c701d4955df592769720339f703b2ce136b4c39a24",
+          "to": "tk_01JB000000000000000000012"
+        }
+      ],
+      "event_count": 10,
+      "external_events": [],
+      "for": [],
+      "fp_scheme": "fp-v0",
+      "gate_history": [],
+      "gated": false,
+      "goals": [
+        {
+          "goal": "tk_01JB000000000000000000030",
+          "slug": "harden-login-against-account-takeover",
+          "state": "done",
+          "via": "tk_01JB000000000000000000001",
+          "weight": 80
+        }
+      ],
+      "id": "tk_01JB000000000000000000011",
+      "kind": "issue",
+      "labels": [],
+      "last_claim_end": {
+        "at": 1761305426,
+        "claim_event": "bf52615a9d38eff99238f80de7d82090e7f54c6822c2ffb7e6c1113f7b324a64",
+        "holder": "b6167fe507e58693832d9b76036ae811f8d466e4154598231da25d777adfee53",
+        "how": "released",
+        "reason": "done",
+        "seq": 88
+      },
+      "last_seen": {
+        "at": 1761305427,
+        "run_id": "run-r7",
+        "sha": "sha-main-013"
+      },
+      "last_seq": 91,
+      "linked_changes": [],
+      "notes": [],
+      "open_blockers": [],
+      "opened_at": {
+        "at": 1761300086,
+        "run_id": "run-r1",
+        "sha": "sha-main-001"
+      },
+      "origin": {
+        "ref": "run-r1",
+        "source": "run"
+      },
+      "parent": "tk_01JB000000000000000000001",
+      "pinned_context": [
+        {
+          "blob": null,
+          "by": "a9b864cba35032392b717fbbd0af60f6779ae4498b9a9bbf5cec3ee2b1bb8bd3",
+          "event": "503ee23e732b19a58805f9b0ca492de82f65990bd55eba96e92962dc55ec0fbf",
+          "node": "tk_01JB000000000000000000001",
+          "pin": true,
+          "text": "Never log tokens. Tests live in tests/auth/. Ask before touching the session store."
+        }
+      ],
+      "project": "pj_01JBEXAMPLE00000000000001",
+      "ready": false,
+      "refs": {},
+      "reopens": [],
+      "repo": {
+        "host": "github.com",
+        "name": "service",
+        "owner": "example"
+      },
+      "runs": {
+        "run-r1": {
+          "first_seq": 23,
+          "fp_scheme": "fp-v0",
+          "gone": [],
+          "seen": [
+            "fp:h1"
+          ],
+          "sha": "sha-main-001"
+        },
+        "run-r7": {
+          "evidence": {
+            "abstains": 0,
+            "confidence": "exact",
+            "coverage": "full",
+            "deviations": 0,
+            "event": "a25d53f4fb5ad31a11962be902769b9be86fb8abe4934957a5658a500aff8efb",
+            "passes": 1,
+            "record_digest": "b3:run-r7",
+            "sha": "sha-main-013",
+            "stage": "Build"
+          },
+          "first_seq": 89,
+          "fp_scheme": "fp-v0",
+          "gone": [
+            "fp:h1"
+          ],
+          "seen": [],
+          "sha": "sha-main-013"
+        }
+      },
+      "severity": "high",
+      "split_into": [],
+      "state": "done",
+      "title": "Rate limit missing on login",
+      "unblock_count": 1
+    },
+    "tk_01JB000000000000000000012": {
+      "blocked_by": [
+        "tk_01JB000000000000000000011"
+      ],
+      "body": "Finding cluster `Account lockout bypass` reported by run run-r1.",
+      "child_summaries": {},
+      "children": [],
+      "claimable": true,
+      "close_history": [],
+      "cluster_key": "ck:account-lockout-bypass",
+      "covers": [
+        "fp:i1"
+      ],
+      "created_by": "5378bd8153ac13952abdc9d876039f5666e9c8f374be64f3a1b26cfec948a78d",
+      "created_event": "d235580980fee0122f3aba669ea82286e3ec5aa70174e28826e7107f95c8168f",
+      "created_seq": 24,
+      "declaration_ref": "docs/changes/auth-hardening.md#am-39",
+      "dependency_blocked": false,
+      "depth": 2,
+      "done_blockers": [
+        "tk_01JB000000000000000000011"
+      ],
+      "edges": [],
+      "event_count": 5,
+      "external_events": [],
+      "for": [],
+      "fp_scheme": "fp-v0",
+      "gate_history": [],
+      "gated": false,
+      "goals": [
+        {
+          "goal": "tk_01JB000000000000000000030",
+          "slug": "harden-login-against-account-takeover",
+          "state": "done",
+          "via": "tk_01JB000000000000000000001",
+          "weight": 80
+        }
+      ],
+      "id": "tk_01JB000000000000000000012",
+      "kind": "issue",
+      "labels": [],
+      "last_claim_end": {
+        "at": 1761332646,
+        "claim_event": "241003f447bd953bc1e8d0def498f0e904198808d0e025800715694f6e2b66e2",
+        "holder": "41a6e3e6821b0bf994169801964e1e7a8c7556a94f7daf806b0c4772fe9f60b9",
+        "how": "expired",
+        "seq": 140
+      },
+      "last_seen": {
+        "at": 1761300089,
+        "run_id": "run-r1",
+        "sha": "sha-main-001"
+      },
+      "last_seq": 219,
+      "linked_changes": [],
+      "notes": [
+        {
+          "by": "eb35d19ca44fe3577f61c424381c14037e14b35c41b010ae664b88bb60c5951a",
+          "event": "6e0d0899db6a4ee7fcf94d1306d8b0c4d679d277b67bd3b61ef216ee45afaadc",
+          "layer": "working",
+          "pin": false,
+          "seq": 219,
+          "superseded": false,
+          "text": "note 2 on tk_01JB000000000000000000012"
+        }
+      ],
+      "open_blockers": [],
+      "opened_at": {
+        "at": 1761300088,
+        "run_id": "run-r1",
+        "sha": "sha-main-001"
+      },
+      "origin": {
+        "ref": "run-r1",
+        "source": "run"
+      },
+      "parent": "tk_01JB000000000000000000001",
+      "pinned_context": [
+        {
+          "blob": null,
+          "by": "a9b864cba35032392b717fbbd0af60f6779ae4498b9a9bbf5cec3ee2b1bb8bd3",
+          "event": "503ee23e732b19a58805f9b0ca492de82f65990bd55eba96e92962dc55ec0fbf",
+          "node": "tk_01JB000000000000000000001",
+          "pin": true,
+          "text": "Never log tokens. Tests live in tests/auth/. Ask before touching the session store."
+        }
+      ],
+      "project": "pj_01JBEXAMPLE00000000000001",
+      "ready": true,
+      "refs": {},
+      "reopens": [],
+      "repo": {
+        "host": "github.com",
+        "name": "service",
+        "owner": "example"
+      },
+      "runs": {
+        "run-r1": {
+          "first_seq": 25,
+          "fp_scheme": "fp-v0",
+          "gone": [],
+          "seen": [
+            "fp:i1"
+          ],
+          "sha": "sha-main-001"
+        }
+      },
+      "severity": "high",
+      "split_into": [],
+      "state": "ready",
+      "title": "Account lockout bypass",
+      "unblock_count": 0
+    },
+    "tk_01JB000000000000000000013": {
+      "blocked_by": [],
+      "body": "Finding cluster `Password reset token reuse` reported by run run-r1.",
+      "child_summaries": {},
+      "children": [],
+      "claimable": true,
+      "close_history": [],
+      "cluster_key": "ck:password-reset-token-reuse",
+      "covers": [
+        "fp:j1",
+        "fp:j2"
+      ],
+      "created_by": "5378bd8153ac13952abdc9d876039f5666e9c8f374be64f3a1b26cfec948a78d",
+      "created_event": "6488bae2bfbfa983c1c68fb8a893ca0957912146f7d8e764fd72b536887976dd",
+      "created_seq": 26,
+      "declaration_ref": "docs/changes/auth-hardening.md#am-39",
+      "dependency_blocked": false,
+      "depth": 2,
+      "done_blockers": [],
+      "edges": [
+        {
+          "edge": "blocks",
+          "event": "b7d17b000adcc83097875017f0326665d478c57550a92f11cce989c82ce436d4",
+          "to": "tk_01JB000000000000000000027"
+        }
+      ],
+      "event_count": 9,
+      "external_events": [],
+      "for": [],
+      "fp_scheme": "fp-v0",
+      "gate_history": [],
+      "gated": false,
+      "goals": [
+        {
+          "goal": "tk_01JB000000000000000000030",
+          "slug": "harden-login-against-account-takeover",
+          "state": "done",
+          "via": "tk_01JB000000000000000000001",
+          "weight": 80
+        }
+      ],
+      "id": "tk_01JB000000000000000000013",
+      "kind": "issue",
+      "labels": [],
+      "last_claim_end": {
+        "at": 1761332646,
+        "claim_event": "52458df2eae80b0b41f96a5678f0e75fab4c9e55fd9415d5ccbfe5fefe5c1aab",
+        "holder": "41a6e3e6821b0bf994169801964e1e7a8c7556a94f7daf806b0c4772fe9f60b9",
+        "how": "expired",
+        "seq": 141
+      },
+      "last_seen": {
+        "at": 1761300091,
+        "run_id": "run-r1",
+        "sha": "sha-main-001"
+      },
+      "last_seq": 232,
+      "linked_changes": [],
+      "notes": [
+        {
+          "by": "41a6e3e6821b0bf994169801964e1e7a8c7556a94f7daf806b0c4772fe9f60b9",
+          "event": "6f8ad6dcabad2dad35d33a8fdb02f215da0d18152c1db4395135eb3183162ca3",
+          "layer": "working",
+          "pin": false,
+          "seq": 220,
+          "superseded": false,
+          "text": "note 3 on tk_01JB000000000000000000013"
+        }
+      ],
+      "open_blockers": [],
+      "opened_at": {
+        "at": 1761300090,
+        "run_id": "run-r1",
+        "sha": "sha-main-001"
+      },
+      "origin": {
+        "ref": "run-r1",
+        "source": "run"
+      },
+      "parent": "tk_01JB000000000000000000001",
+      "pinned_context": [
+        {
+          "blob": null,
+          "by": "a9b864cba35032392b717fbbd0af60f6779ae4498b9a9bbf5cec3ee2b1bb8bd3",
+          "event": "503ee23e732b19a58805f9b0ca492de82f65990bd55eba96e92962dc55ec0fbf",
+          "node": "tk_01JB000000000000000000001",
+          "pin": true,
+          "text": "Never log tokens. Tests live in tests/auth/. Ask before touching the session store."
+        }
+      ],
+      "project": "pj_01JBEXAMPLE00000000000001",
+      "ready": true,
+      "refs": {},
+      "reopens": [],
+      "repo": {
+        "host": "github.com",
+        "name": "service",
+        "owner": "example"
+      },
+      "runs": {
+        "run-r1": {
+          "first_seq": 27,
+          "fp_scheme": "fp-v0",
+          "gone": [],
+          "seen": [
+            "fp:j1",
+            "fp:j2"
+          ],
+          "sha": "sha-main-001"
+        }
+      },
+      "severity": "high",
+      "split_into": [],
+      "state": "ready",
+      "title": "Password reset token reuse",
+      "unblock_count": 2
+    },
+    "tk_01JB000000000000000000014": {
+      "blocked_by": [
+        "tk_01JB000000000000000000027"
+      ],
+      "body": "Finding cluster `TLS 1.0 accepted` reported by run run-r1.",
+      "child_summaries": {},
+      "children": [],
+      "claimable": false,
+      "close_history": [],
+      "cluster_key": "ck:tls-1.0-accepted",
+      "covers": [
+        "fp:k1"
+      ],
+      "created_by": "5378bd8153ac13952abdc9d876039f5666e9c8f374be64f3a1b26cfec948a78d",
+      "created_event": "47dab183d1ad97d17fc6f31642c8fb806d51b0979e120b9d4f334e2d42f02f03",
+      "created_seq": 28,
+      "declaration_ref": "docs/changes/auth-hardening.md#am-39",
+      "dependency_blocked": true,
+      "depth": 1,
+      "done_blockers": [],
+      "edges": [],
+      "event_count": 9,
+      "external_events": [],
+      "for": [],
+      "fp_scheme": "fp-v0",
+      "gate_history": [],
+      "gated": false,
+      "goals": [],
+      "id": "tk_01JB000000000000000000014",
+      "kind": "issue",
+      "labels": [],
+      "last_seen": {
+        "at": 1761305465,
+        "run_id": "run-r11",
+        "sha": "sha-main-017"
+      },
+      "last_seq": 103,
+      "linked_changes": [
+        "tk_01JB000000000000000000021",
+        "tk_01JB000000000000000000022"
+      ],
+      "notes": [],
+      "open_blockers": [
+        "tk_01JB000000000000000000027"
+      ],
+      "opened_at": {
+        "at": 1761300092,
+        "run_id": "run-r1",
+        "sha": "sha-main-001"
+      },
+      "origin": {
+        "ref": "run-r1",
+        "source": "run"
+      },
+      "pinned_context": [],
+      "project": "pj_01JBEXAMPLE00000000000001",
+      "ready": false,
+      "refs": {},
+      "reopens": [],
+      "repo": {
+        "host": "github.com",
+        "name": "service",
+        "owner": "example"
+      },
+      "runs": {
+        "run-r1": {
+          "first_seq": 29,
+          "fp_scheme": "fp-v0",
+          "gone": [],
+          "seen": [
+            "fp:k1"
+          ],
+          "sha": "sha-main-001"
+        },
+        "run-r10": {
+          "evidence": {
+            "abstains": 0,
+            "confidence": "exact",
+            "coverage": "full",
+            "deviations": 0,
+            "event": "813d7411fcf89e21e648991ab949fa528ff61dc8d2af4768d21df65d2906dbe6",
+            "passes": 1,
+            "record_digest": "b3:run-r10",
+            "sha": "sha-main-016",
+            "stage": "Operate"
+          },
+          "first_seq": 101,
+          "fp_scheme": "fp-v0",
+          "gone": [
+            "fp:k1"
+          ],
+          "seen": [],
+          "sha": "sha-main-016"
+        },
+        "run-r11": {
+          "first_seq": 103,
+          "fp_scheme": "fp-v0",
+          "gone": [
+            "fp:k1"
+          ],
+          "seen": [],
+          "sha": "sha-main-017"
+        },
+        "run-r8": {
+          "evidence": {
+            "abstains": 0,
+            "confidence": "exact",
+            "coverage": "partial",
+            "deviations": 0,
+            "event": "140e6cbca7ffa1cdc3da2ffe6332ce14b01119e1f6f6d91a0406d4d6d7734ccf",
+            "passes": 1,
+            "record_digest": "b3:run-r8",
+            "sha": "sha-main-014",
+            "stage": "Build"
+          },
+          "first_seq": 97,
+          "fp_scheme": "fp-v0",
+          "gone": [
+            "fp:k1"
+          ],
+          "seen": [],
+          "sha": "sha-main-014"
+        },
+        "run-r9": {
+          "evidence": {
+            "abstains": 0,
+            "confidence": "unknown",
+            "coverage": "full",
+            "deviations": 0,
+            "event": "4caebd3addcd3214e3d5aacf945356bb99ceeea5d6fea5a8374552fce353b998",
+            "passes": 1,
+            "record_digest": "b3:run-r9",
+            "sha": "sha-main-015",
+            "stage": "Build"
+          },
+          "first_seq": 99,
+          "fp_scheme": "fp-v0",
+          "gone": [
+            "fp:k1"
+          ],
+          "seen": [],
+          "sha": "sha-main-015"
+        }
+      },
+      "severity": "medium",
+      "split_into": [],
+      "state": "ready",
+      "title": "TLS 1.0 accepted",
+      "unblock_count": 0
+    },
+    "tk_01JB000000000000000000015": {
+      "blocked_by": [],
+      "body": "Finding cluster `Open redirect after login` reported by run run-r1.",
+      "child_summaries": {},
+      "children": [],
+      "claimable": false,
+      "close_history": [],
+      "closed": {
+        "by": "5378bd8153ac13952abdc9d876039f5666e9c8f374be64f3a1b26cfec948a78d",
+        "event": "32a459200bd1b11cd3227bdb7d068a4173e63f28eaac64b0152c9796bb08c6d4",
+        "mode": "evidence",
+        "outcome": "done",
+        "run_id": "run-r21",
+        "seq": 245
+      },
+      "closed_at": {
+        "at": 1761336287,
+        "sha": "sha-main-031"
+      },
+      "cluster_key": "ck:open-redirect-after-login",
+      "covers": [
+        "fp:l1"
+      ],
+      "created_by": "5378bd8153ac13952abdc9d876039f5666e9c8f374be64f3a1b26cfec948a78d",
+      "created_event": "cf95c9229f8d61b5a623330c59f4b81d15e9bcc0de28e5ba0cd756098b491f28",
+      "created_seq": 30,
+      "declaration_ref": "docs/changes/auth-hardening.md#am-39",
+      "dependency_blocked": false,
+      "depth": 1,
+      "done_blockers": [],
+      "edges": [
+        {
+          "edge": "serves",
+          "event": "adf6768563d0b5510cb61f1672749b357f67b34863a5c44fbd4f6cce5392074f",
+          "to": "tk_01JB000000000000000000031"
+        }
+      ],
+      "event_count": 15,
+      "external_events": [],
+      "for": [],
+      "fp_scheme": "fp-v0",
+      "gate_history": [
+        {
+          "cleared_by": "a9b864cba35032392b717fbbd0af60f6779ae4498b9a9bbf5cec3ee2b1bb8bd3",
+          "cleared_seq": 110,
+          "kind": "approval",
+          "opened_by": "b6167fe507e58693832d9b76036ae811f8d466e4154598231da25d777adfee53",
+          "opened_seq": 108,
+          "ref": "APR-17"
+        }
+      ],
+      "gated": false,
+      "goals": [
+        {
+          "goal": "tk_01JB000000000000000000031",
+          "slug": "session-hygiene",
+          "state": "in_progress",
+          "via": "tk_01JB000000000000000000015",
+          "weight": 40
+        }
+      ],
+      "id": "tk_01JB000000000000000000015",
+      "kind": "issue",
+      "labels": [],
+      "last_claim_end": {
+        "at": 1761305476,
+        "claim_event": "3f91f085d548fa29332b9dbfa48717d7d975b6e17d13c9586b49856bb081031a",
+        "holder": "b6167fe507e58693832d9b76036ae811f8d466e4154598231da25d777adfee53",
+        "how": "released",
+        "reason": "blocked",
+        "seq": 109
+      },
+      "last_seen": {
+        "at": 1761336286,
+        "run_id": "run-r21",
+        "sha": "sha-main-031"
+      },
+      "last_seq": 245,
+      "linked_changes": [],
+      "notes": [
+        {
+          "by": "eb35d19ca44fe3577f61c424381c14037e14b35c41b010ae664b88bb60c5951a",
+          "event": "edccc02e7287082f256990fe294d1359ae618024cecd8a87490ee3cdb62f01f2",
+          "layer": "working",
+          "pin": false,
+          "seq": 221,
+          "superseded": false,
+          "text": "note 4 on tk_01JB000000000000000000015"
+        }
+      ],
+      "open_blockers": [],
+      "opened_at": {
+        "at": 1761300094,
+        "run_id": "run-r1",
+        "sha": "sha-main-001"
+      },
+      "origin": {
+        "ref": "run-r1",
+        "source": "run"
+      },
+      "pinned_context": [],
+      "project": "pj_01JBEXAMPLE00000000000001",
+      "ready": false,
+      "refs": {},
+      "reopens": [],
+      "repo": {
+        "host": "github.com",
+        "name": "service",
+        "owner": "example"
+      },
+      "runs": {
+        "run-r1": {
+          "first_seq": 31,
+          "fp_scheme": "fp-v0",
+          "gone": [],
+          "seen": [
+            "fp:l1"
+          ],
+          "sha": "sha-main-001"
+        },
+        "run-r21": {
+          "evidence": {
+            "abstains": 0,
+            "confidence": "exact",
+            "coverage": "full",
+            "deviations": 0,
+            "event": "402b92b875be2e7cdce020449da327c293933050b1bdb35c41c0eecfa4b8b7b4",
+            "passes": 1,
+            "record_digest": "b3:run-r21",
+            "sha": "sha-main-031",
+            "stage": "Build"
+          },
+          "first_seq": 243,
+          "fp_scheme": "fp-v0",
+          "gone": [
+            "fp:l1"
+          ],
+          "seen": [],
+          "sha": "sha-main-031"
+        }
+      },
+      "severity": "medium",
+      "split_into": [],
+      "state": "done",
+      "title": "Open redirect after login",
+      "unblock_count": 0
+    },
+    "tk_01JB000000000000000000016": {
+      "blocked_by": [],
+      "body": "Finding cluster `Audit log missing user id` reported by run run-r1.",
+      "child_summaries": {},
+      "children": [],
+      "claimable": true,
+      "close_history": [],
+      "cluster_key": "ck:audit-log-missing-user-id",
+      "covers": [
+        "fp:m1"
+      ],
+      "created_by": "5378bd8153ac13952abdc9d876039f5666e9c8f374be64f3a1b26cfec948a78d",
+      "created_event": "c065d30e57b4eeb5a005601bc88b0d221dcb0d75bf7b6f0e6ec0271e8aeff776",
+      "created_seq": 32,
+      "declaration_ref": "docs/changes/auth-hardening.md#am-39",
+      "dependency_blocked": false,
+      "depth": 3,
+      "done_blockers": [],
+      "edges": [],
+      "event_count": 7,
+      "external_events": [],
+      "for": [],
+      "fp_scheme": "fp-v0",
+      "gate_history": [],
+      "gated": false,
+      "goals": [
+        {
+          "goal": "tk_01JB000000000000000000030",
+          "slug": "harden-login-against-account-takeover",
+          "state": "done",
+          "via": "tk_01JB000000000000000000001",
+          "weight": 80
+        },
+        {
+          "goal": "tk_01JB000000000000000000031",
+          "slug": "session-hygiene",
+          "state": "in_progress",
+          "via": "tk_01JB000000000000000000003",
+          "weight": 40
+        }
+      ],
+      "id": "tk_01JB000000000000000000016",
+      "kind": "issue",
+      "labels": [
+        "security",
+        "auth"
+      ],
+      "last_seen": {
+        "at": 1761300097,
+        "run_id": "run-r1",
+        "sha": "sha-main-001"
+      },
+      "last_seq": 116,
+      "linked_changes": [],
+      "notes": [
+        {
+          "by": "0c5376e0549e020346da5d2259aa1908da842d301891c5a31ced2d488cf14d6a",
+          "event": "443d23efc6a870c6c66c0dd058efbef0b360baa7ecb304890800be203edec490",
+          "layer": "working",
+          "pin": false,
+          "seq": 115,
+          "superseded": false,
+          "text": "ping 1"
+        },
+        {
+          "by": "0c5376e0549e020346da5d2259aa1908da842d301891c5a31ced2d488cf14d6a",
+          "event": "c596adde4c20cbd3dbf5eb7f64ce543d80ba12e62b38be2554b00ed808fb69d7",
+          "layer": "working",
+          "pin": false,
+          "seq": 116,
+          "superseded": false,
+          "text": "ping 2"
+        }
+      ],
+      "open_blockers": [],
+      "opened_at": {
+        "at": 1761300096,
+        "run_id": "run-r1",
+        "sha": "sha-main-001"
+      },
+      "origin": {
+        "ref": "run-r1",
+        "source": "run"
+      },
+      "parent": "tk_01JB000000000000000000003",
+      "pinned_context": [
+        {
+          "blob": null,
+          "by": "a9b864cba35032392b717fbbd0af60f6779ae4498b9a9bbf5cec3ee2b1bb8bd3",
+          "event": "503ee23e732b19a58805f9b0ca492de82f65990bd55eba96e92962dc55ec0fbf",
+          "node": "tk_01JB000000000000000000001",
+          "pin": true,
+          "text": "Never log tokens. Tests live in tests/auth/. Ask before touching the session store."
+        }
+      ],
+      "project": "pj_01JBEXAMPLE00000000000001",
+      "ready": true,
+      "refs": {},
+      "reopens": [],
+      "repo": {
+        "host": "github.com",
+        "name": "service",
+        "owner": "example"
+      },
+      "runs": {
+        "run-r1": {
+          "first_seq": 33,
+          "fp_scheme": "fp-v0",
+          "gone": [],
+          "seen": [
+            "fp:m1"
+          ],
+          "sha": "sha-main-001"
+        }
+      },
+      "severity": "medium",
+      "split_into": [],
+      "state": "ready",
+      "title": "Audit log lacks user id on auth events",
+      "unblock_count": 0
+    },
+    "tk_01JB000000000000000000017": {
+      "blocked_by": [],
+      "body": "Finding cluster `Cookie without SameSite` reported by run run-r1.",
+      "child_summaries": {},
+      "children": [],
+      "claimable": true,
+      "close_history": [],
+      "cluster_key": "ck:cookie-without-samesite",
+      "covers": [
+        "fp:n1"
+      ],
+      "created_by": "5378bd8153ac13952abdc9d876039f5666e9c8f374be64f3a1b26cfec948a78d",
+      "created_event": "8f7f0ea1b636ef5ab792b6c017f490c27f05eaf18ea04340b0fd54a0a23d5f42",
+      "created_seq": 34,
+      "declaration_ref": "docs/changes/auth-hardening.md#am-39",
+      "dependency_blocked": false,
+      "depth": 1,
+      "done_blockers": [],
+      "edges": [
+        {
+          "edge": "serves",
+          "event": "d3238cb8559cda08bac24ad71d2ac66300fec4190366528eb7ded615a6a144d8",
+          "to": "tk_01JB000000000000000000030"
+        }
+      ],
+      "event_count": 13,
+      "external_events": [],
+      "for": [],
+      "fp_scheme": "fp-v0",
+      "gate_history": [],
+      "gated": false,
+      "goals": [
+        {
+          "goal": "tk_01JB000000000000000000030",
+          "slug": "harden-login-against-account-takeover",
+          "state": "done",
+          "via": "tk_01JB000000000000000000017",
+          "weight": 80
+        }
+      ],
+      "id": "tk_01JB000000000000000000017",
+      "kind": "issue",
+      "labels": [],
+      "last_claim_end": {
+        "at": 1761332525,
+        "claim_event": "30388074a4baf77e1005a43d732b8c472b097b6cdc96330c8c0dc259cc0524e0",
+        "holder": "6a484065dff7943f4a2f1af6276b594fbc3fd0ee73860a17bd3d9e95aa86db30",
+        "how": "released",
+        "reason": "abandoned",
+        "seq": 138
+      },
+      "last_seen": {
+        "at": 1761300099,
+        "run_id": "run-r1",
+        "sha": "sha-main-001"
+      },
+      "last_seq": 227,
+      "linked_changes": [],
+      "notes": [],
+      "open_blockers": [],
+      "opened_at": {
+        "at": 1761300098,
+        "run_id": "run-r1",
+        "sha": "sha-main-001"
+      },
+      "origin": {
+        "ref": "run-r1",
+        "source": "run"
+      },
+      "pinned_context": [],
+      "project": "pj_01JBEXAMPLE00000000000001",
+      "ready": true,
+      "refs": {},
+      "reopens": [],
+      "repo": {
+        "host": "github.com",
+        "name": "service",
+        "owner": "example"
+      },
+      "runs": {
+        "run-r1": {
+          "first_seq": 35,
+          "fp_scheme": "fp-v0",
+          "gone": [],
+          "seen": [
+            "fp:n1"
+          ],
+          "sha": "sha-main-001"
+        }
+      },
+      "severity": "medium",
+      "split_into": [],
+      "state": "ready",
+      "title": "Cookie without SameSite",
+      "unblock_count": 0
+    },
+    "tk_01JB000000000000000000018": {
+      "base_sha": "sha-main-001",
+      "blocked_by": [],
+      "child_summaries": {},
+      "children": [],
+      "claimable": false,
+      "close_history": [],
+      "closed": {
+        "by": "5378bd8153ac13952abdc9d876039f5666e9c8f374be64f3a1b26cfec948a78d",
+        "event": "9ee9fc6bcea8692cb3e198294d5b2a33b8e3b81020c80cb86babb53acb154a25",
+        "mode": "evidence",
+        "outcome": "done",
+        "run_id": "run-r3",
+        "seq": 58
+      },
+      "closed_at": {
+        "at": 1761300754,
+        "sha": "sha-main-003"
+      },
+      "covers": [],
+      "created_by": "b6167fe507e58693832d9b76036ae811f8d466e4154598231da25d777adfee53",
+      "created_event": "119dfb14944ce35206a9f9b92625566106b070ef255c8b2b05f806cd42696919",
+      "created_seq": 48,
+      "dependency_blocked": false,
+      "depth": 1,
+      "done_blockers": [],
+      "edges": [],
+      "event_count": 7,
+      "external_events": [
+        {
+          "event": "opened",
+          "head_sha": "sha-pr41-001",
+          "ref": "https://github.com/example/service/pull/41",
+          "seq": 49,
+          "system": "github"
+        },
+        {
+          "event": "synchronized",
+          "head_sha": "sha-pr41-002",
+          "ref": "https://github.com/example/service/pull/41",
+          "seq": 52,
+          "system": "github"
+        },
+        {
+          "event": "approved",
+          "head_sha": "sha-pr41-002",
+          "ref": "https://github.com/example/service/pull/41",
+          "seq": 53,
+          "system": "github"
+        },
+        {
+          "event": "merged",
+          "head_sha": "sha-pr41-002",
+          "merge_sha": "sha-main-003",
+          "ref": "https://github.com/example/service/pull/41",
+          "seq": 56,
+          "system": "github"
+        }
+      ],
+      "for": [
+        "tk_01JB000000000000000000004"
+      ],
+      "gate_history": [],
+      "gated": false,
+      "goals": [],
+      "head_sha": "sha-pr41-002",
+      "id": "tk_01JB000000000000000000018",
+      "kind": "change",
+      "labels": [],
+      "last_seq": 58,
+      "merge_sha": "sha-main-003",
+      "notes": [],
+      "open_blockers": [],
+      "origin": {
+        "ref": "agent-alpha",
+        "source": "agent"
+      },
+      "pinned_context": [],
+      "pr": {
+        "host": "github.com",
+        "number": 41,
+        "owner": "example",
+        "repo": "service"
+      },
+      "pr_status": "merged",
+      "project": "pj_01JBEXAMPLE00000000000001",
+      "ready": false,
+      "refs": {},
+      "reopens": [],
+      "repo": {
+        "host": "github.com",
+        "name": "service",
+        "owner": "example"
+      },
+      "runs": {
+        "run-r3": {
+          "evidence": {
+            "abstains": 0,
+            "confidence": "exact",
+            "coverage": "full",
+            "deviations": 0,
+            "event": "0c8f23e8afd96217a8f751fe9faae73dddde38f45ac2509c98e4a2cb905a4db1",
+            "passes": 1,
+            "record_digest": "b3:run-r3",
+            "sha": "sha-main-003",
+            "stage": "Build"
+          },
+          "first_seq": 57,
+          "gone": [],
+          "seen": [],
+          "sha": "sha-main-003"
+        }
+      },
+      "split_into": [],
+      "state": "done",
+      "title": "Redact Authorization header in request logger",
+      "unblock_count": 0
+    },
+    "tk_01JB000000000000000000019": {
+      "blocked_by": [],
+      "child_summaries": {},
+      "children": [],
+      "claimable": true,
+      "close_history": [],
+      "cluster_key": "ck:weak-password-policy/1",
+      "covers": [
+        "fp:c1",
+        "fp:c2"
+      ],
+      "created_by": "b6167fe507e58693832d9b76036ae811f8d466e4154598231da25d777adfee53",
+      "created_event": "df77308c4231c4aa9f20297281f01df4a21b24fe8667de9d7bdf9b872488c2a4",
+      "created_seq": 76,
+      "declaration_ref": "docs/changes/auth-hardening.md#am-39",
+      "dependency_blocked": false,
+      "depth": 2,
+      "done_blockers": [],
+      "edges": [
+        {
+          "edge": "split_from",
+          "event": "df77308c4231c4aa9f20297281f01df4a21b24fe8667de9d7bdf9b872488c2a4",
+          "to": "tk_01JB000000000000000000006"
+        }
+      ],
+      "event_count": 3,
+      "external_events": [],
+      "for": [],
+      "fp_scheme": "fp-v0",
+      "gate_history": [],
+      "gated": false,
+      "goals": [
+        {
+          "goal": "tk_01JB000000000000000000030",
+          "slug": "harden-login-against-account-takeover",
+          "state": "done",
+          "via": "tk_01JB000000000000000000001",
+          "weight": 80
+        }
+      ],
+      "id": "tk_01JB000000000000000000019",
+      "kind": "issue",
+      "labels": [],
+      "last_claim_end": {
+        "at": 1761332646,
+        "claim_event": "54cd2e49466f1a8b993cf2e4916df84ee1cc51391d0c21e8d1124e4cd421c410",
+        "holder": "6a484065dff7943f4a2f1af6276b594fbc3fd0ee73860a17bd3d9e95aa86db30",
+        "how": "expired",
+        "seq": 142
+      },
+      "last_seq": 142,
+      "linked_changes": [],
+      "notes": [],
+      "open_blockers": [],
+      "origin": {
+        "ref": "tk_01JB000000000000000000006",
+        "source": "split"
+      },
+      "parent": "tk_01JB000000000000000000001",
+      "pinned_context": [
+        {
+          "blob": null,
+          "by": "a9b864cba35032392b717fbbd0af60f6779ae4498b9a9bbf5cec3ee2b1bb8bd3",
+          "event": "503ee23e732b19a58805f9b0ca492de82f65990bd55eba96e92962dc55ec0fbf",
+          "node": "tk_01JB000000000000000000001",
+          "pin": true,
+          "text": "Never log tokens. Tests live in tests/auth/. Ask before touching the session store."
+        }
+      ],
+      "project": "pj_01JBEXAMPLE00000000000001",
+      "ready": true,
+      "refs": {},
+      "reopens": [],
+      "repo": {
+        "host": "github.com",
+        "name": "service",
+        "owner": "example"
+      },
+      "runs": {},
+      "severity": "medium",
+      "split_from": "tk_01JB000000000000000000006",
+      "split_into": [],
+      "state": "ready",
+      "title": "Weak password policy: length",
+      "unblock_count": 0
+    },
+    "tk_01JB000000000000000000020": {
+      "blocked_by": [],
+      "child_summaries": {},
+      "children": [],
+      "claim": {
+        "claim_event": "628e9b0632a7e2bd8717ff9fd887e3f00fe33be5bf7cb8c739d90517f3068ed4",
+        "holder": "b6167fe507e58693832d9b76036ae811f8d466e4154598231da25d777adfee53",
+        "intent": "fix",
+        "lease_s": 600,
+        "lease_until": 1761333761,
+        "on_sha": "sha-main-001",
+        "renewals": 0,
+        "taken_at": 1761333161
+      },
+      "claimable": false,
+      "close_history": [],
+      "cluster_key": "ck:weak-password-policy/2",
+      "covers": [
+        "fp:c3"
+      ],
+      "created_by": "b6167fe507e58693832d9b76036ae811f8d466e4154598231da25d777adfee53",
+      "created_event": "df77308c4231c4aa9f20297281f01df4a21b24fe8667de9d7bdf9b872488c2a4",
+      "created_seq": 76,
+      "declaration_ref": "docs/changes/auth-hardening.md#am-39",
+      "dependency_blocked": false,
+      "depth": 2,
+      "done_blockers": [],
+      "edges": [
+        {
+          "edge": "split_from",
+          "event": "df77308c4231c4aa9f20297281f01df4a21b24fe8667de9d7bdf9b872488c2a4",
+          "to": "tk_01JB000000000000000000006"
+        }
+      ],
+      "event_count": 2,
+      "external_events": [],
+      "for": [],
+      "fp_scheme": "fp-v0",
+      "gate_history": [],
+      "gated": false,
+      "goals": [
+        {
+          "goal": "tk_01JB000000000000000000030",
+          "slug": "harden-login-against-account-takeover",
+          "state": "done",
+          "via": "tk_01JB000000000000000000001",
+          "weight": 80
+        }
+      ],
+      "id": "tk_01JB000000000000000000020",
+      "kind": "issue",
+      "labels": [],
+      "last_seq": 213,
+      "linked_changes": [],
+      "notes": [],
+      "open_blockers": [],
+      "origin": {
+        "ref": "tk_01JB000000000000000000006",
+        "source": "split"
+      },
+      "parent": "tk_01JB000000000000000000001",
+      "pinned_context": [
+        {
+          "blob": null,
+          "by": "a9b864cba35032392b717fbbd0af60f6779ae4498b9a9bbf5cec3ee2b1bb8bd3",
+          "event": "503ee23e732b19a58805f9b0ca492de82f65990bd55eba96e92962dc55ec0fbf",
+          "node": "tk_01JB000000000000000000001",
+          "pin": true,
+          "text": "Never log tokens. Tests live in tests/auth/. Ask before touching the session store."
+        }
+      ],
+      "project": "pj_01JBEXAMPLE00000000000001",
+      "ready": true,
+      "refs": {},
+      "reopens": [],
+      "repo": {
+        "host": "github.com",
+        "name": "service",
+        "owner": "example"
+      },
+      "runs": {},
+      "severity": "low",
+      "split_from": "tk_01JB000000000000000000006",
+      "split_into": [],
+      "state": "ready",
+      "title": "Weak password policy: breach list",
+      "unblock_count": 0
+    },
+    "tk_01JB000000000000000000021": {
+      "base_sha": "sha-main-001",
+      "blocked_by": [],
+      "child_summaries": {},
+      "children": [],
+      "claimable": false,
+      "close_history": [],
+      "closed": {
+        "by": "5378bd8153ac13952abdc9d876039f5666e9c8f374be64f3a1b26cfec948a78d",
+        "event": "5d562223f9dbe03ffe91dc38aadbe1561f07a19956b9569bd0c2cb4aa4840ef1",
+        "mode": "cancel",
+        "outcome": "cancelled",
+        "reason": "github closed without merge",
+        "seq": 122
+      },
+      "closed_at": {
+        "at": 1761305503
+      },
+      "covers": [],
+      "created_by": "41a6e3e6821b0bf994169801964e1e7a8c7556a94f7daf806b0c4772fe9f60b9",
+      "created_event": "1c38a122a7c833d93861426b2cba4ced24ebb6280593c8b19989ca050902713f",
+      "created_seq": 119,
+      "dependency_blocked": false,
+      "depth": 1,
+      "done_blockers": [],
+      "edges": [],
+      "event_count": 5,
+      "external_events": [
+        {
+          "event": "opened",
+          "head_sha": "sha-pr57-001",
+          "ref": "https://github.com/example/service/pull/57",
+          "seq": 120,
+          "system": "github"
+        },
+        {
+          "event": "closed",
+          "head_sha": "sha-pr57-001",
+          "ref": "https://github.com/example/service/pull/57",
+          "seq": 121,
+          "system": "github"
+        }
+      ],
+      "external_state": {
+        "actor": "octocat",
+        "from": "open",
+        "seq": 123,
+        "system": "github",
+        "to": "closed"
+      },
+      "for": [
+        "tk_01JB000000000000000000014"
+      ],
+      "gate_history": [],
+      "gated": false,
+      "goals": [],
+      "head_sha": "sha-pr57-001",
+      "id": "tk_01JB000000000000000000021",
+      "kind": "change",
+      "labels": [],
+      "last_seq": 123,
+      "notes": [],
+      "open_blockers": [],
+      "origin": {
+        "ref": "agent-beta",
+        "source": "agent"
+      },
+      "pinned_context": [],
+      "pr": {
+        "host": "github.com",
+        "number": 57,
+        "owner": "example",
+        "repo": "service"
+      },
+      "pr_status": "closed",
+      "project": "pj_01JBEXAMPLE00000000000001",
+      "ready": false,
+      "refs": {},
+      "reopens": [],
+      "repo": {
+        "host": "github.com",
+        "name": "service",
+        "owner": "example"
+      },
+      "runs": {},
+      "split_into": [],
+      "state": "cancelled",
+      "title": "Attempt: TLS floor via nginx",
+      "unblock_count": 0
+    },
+    "tk_01JB000000000000000000022": {
+      "base_sha": "sha-main-001",
+      "blocked_by": [],
+      "child_summaries": {},
+      "children": [],
+      "claimable": true,
+      "close_history": [],
+      "covers": [],
+      "created_by": "41a6e3e6821b0bf994169801964e1e7a8c7556a94f7daf806b0c4772fe9f60b9",
+      "created_event": "a4334a3aed6058ca4d97d3c2a8745668342a0eb9ff6d3379fd31118a93d4bf2b",
+      "created_seq": 124,
+      "dependency_blocked": false,
+      "depth": 1,
+      "done_blockers": [],
+      "edges": [
+        {
+          "edge": "serves",
+          "event": "e0734885dbe00cc38b21010361188d8ae3cb4b3dc3b3d105838dd659ffffa189",
+          "to": "tk_01JB000000000000000000030"
+        }
+      ],
+      "event_count": 5,
+      "external_events": [
+        {
+          "event": "opened",
+          "head_sha": "sha-pr58-001",
+          "ref": "https://github.com/example/service/pull/58",
+          "seq": 125,
+          "system": "github"
+        },
+        {
+          "event": "merged",
+          "head_sha": "sha-pr58-001",
+          "merge_sha": "sha-main-020",
+          "ref": "https://github.com/example/service/pull/58",
+          "seq": 126,
+          "system": "github"
+        }
+      ],
+      "for": [
+        "tk_01JB000000000000000000014"
+      ],
+      "gate_history": [],
+      "gated": false,
+      "goals": [
+        {
+          "goal": "tk_01JB000000000000000000030",
+          "slug": "harden-login-against-account-takeover",
+          "state": "done",
+          "via": "tk_01JB000000000000000000022",
+          "weight": 80
+        }
+      ],
+      "head_sha": "sha-pr58-001",
+      "id": "tk_01JB000000000000000000022",
+      "kind": "change",
+      "labels": [],
+      "last_seq": 228,
+      "merge_sha": "sha-main-020",
+      "notes": [],
+      "open_blockers": [],
+      "origin": {
+        "ref": "agent-beta",
+        "source": "agent"
+      },
+      "pinned_context": [],
+      "pr": {
+        "host": "github.com",
+        "number": 58,
+        "owner": "example",
+        "repo": "service"
+      },
+      "pr_status": "merged",
+      "project": "pj_01JBEXAMPLE00000000000001",
+      "ready": true,
+      "refs": {},
+      "reopens": [],
+      "repo": {
+        "host": "github.com",
+        "name": "service",
+        "owner": "example"
+      },
+      "runs": {
+        "run-r12": {
+          "evidence": {
+            "abstains": 0,
+            "confidence": "exact",
+            "coverage": "full",
+            "deviations": 1,
+            "event": "9287d125dcbe7cd6d0483631b5ed082e0cac6d14fc025c5d02b2563efa6e8028",
+            "passes": 0,
+            "record_digest": "b3:run-r12",
+            "sha": "sha-main-020",
+            "stage": "Build"
+          },
+          "first_seq": 127,
+          "gone": [],
+          "seen": [],
+          "sha": "sha-main-020"
+        }
+      },
+      "split_into": [],
+      "state": "verifying",
+      "title": "Reject TLS < 1.2",
+      "unblock_count": 0
+    },
+    "tk_01JB000000000000000000023": {
+      "blocked_by": [],
+      "body": "Finding cluster `MFA bypass via recovery code` reported by run run-r13.",
+      "child_summaries": {},
+      "children": [],
+      "claimable": false,
+      "close_history": [],
+      "closed": {
+        "by": "5378bd8153ac13952abdc9d876039f5666e9c8f374be64f3a1b26cfec948a78d",
+        "event": "592b57d09b12522c53560654bcb27665a1dd90b8646c9b3ec1059942c486b403",
+        "mode": "evidence",
+        "outcome": "done",
+        "run_id": "run-r14",
+        "seq": 172
+      },
+      "closed_at": {
+        "at": 1761333120,
+        "sha": "sha-main-022"
+      },
+      "cluster_key": "ck:mfa-bypass-via-recovery-code",
+      "covers": [
+        "fp:o1"
+      ],
+      "created_by": "5378bd8153ac13952abdc9d876039f5666e9c8f374be64f3a1b26cfec948a78d",
+      "created_event": "2bdc541b6be6586d6e98651df2fef62ebcbb811925761ad04c575fe59953727c",
+      "created_seq": 143,
+      "declaration_ref": "docs/changes/auth-hardening.md#am-39",
+      "dependency_blocked": false,
+      "depth": 2,
+      "done_blockers": [],
+      "edges": [],
+      "event_count": 13,
+      "external_events": [],
+      "for": [],
+      "fp_scheme": "fp-v0",
+      "gate_history": [],
+      "gated": false,
+      "goals": [
+        {
+          "goal": "tk_01JB000000000000000000030",
+          "slug": "harden-login-against-account-takeover",
+          "state": "done",
+          "via": "tk_01JB000000000000000000001",
+          "weight": 80
+        }
+      ],
+      "id": "tk_01JB000000000000000000023",
+      "kind": "issue",
+      "labels": [],
+      "last_claim_end": {
+        "at": 1761333118,
+        "claim_event": "d0180e5e03d3f80f6297cee4ddf9d2a5fd014eae61b818b2aa7bf83f44bcc037",
+        "holder": "b6167fe507e58693832d9b76036ae811f8d466e4154598231da25d777adfee53",
+        "how": "released",
+        "reason": "done",
+        "seq": 169
+      },
+      "last_seen": {
+        "at": 1761333119,
+        "run_id": "run-r14",
+        "sha": "sha-main-022"
+      },
+      "last_seq": 172,
+      "linked_changes": [],
+      "notes": [
+        {
+          "by": "b6167fe507e58693832d9b76036ae811f8d466e4154598231da25d777adfee53",
+          "event": "2c0ceffa1f6886205edf574d5077d02383f602d85353bdca914e94e3dbd66133",
+          "layer": "working",
+          "pin": false,
+          "seq": 167,
+          "superseded": false,
+          "text": "second attempt on tk_01JB000000000000000000023"
+        }
+      ],
+      "open_blockers": [],
+      "opened_at": {
+        "at": 1761332646,
+        "run_id": "run-r13",
+        "sha": "sha-main-021"
+      },
+      "origin": {
+        "ref": "run-r13",
+        "source": "run"
+      },
+      "parent": "tk_01JB000000000000000000001",
+      "pinned_context": [
+        {
+          "blob": null,
+          "by": "a9b864cba35032392b717fbbd0af60f6779ae4498b9a9bbf5cec3ee2b1bb8bd3",
+          "event": "503ee23e732b19a58805f9b0ca492de82f65990bd55eba96e92962dc55ec0fbf",
+          "node": "tk_01JB000000000000000000001",
+          "pin": true,
+          "text": "Never log tokens. Tests live in tests/auth/. Ask before touching the session store."
+        }
+      ],
+      "project": "pj_01JBEXAMPLE00000000000001",
+      "ready": false,
+      "refs": {},
+      "reopens": [],
+      "repo": {
+        "host": "github.com",
+        "name": "service",
+        "owner": "example"
+      },
+      "runs": {
+        "run-r13": {
+          "first_seq": 144,
+          "fp_scheme": "fp-v0",
+          "gone": [],
+          "seen": [
+            "fp:o1"
+          ],
+          "sha": "sha-main-021"
+        },
+        "run-r14": {
+          "evidence": {
+            "abstains": 0,
+            "confidence": "exact",
+            "coverage": "full",
+            "deviations": 0,
+            "event": "b1a11120fd243d18badec0e6a560acd78446c1888cbd26377b99b16012c524d9",
+            "passes": 1,
+            "record_digest": "b3:run-r14",
+            "sha": "sha-main-022",
+            "stage": "Build"
+          },
+          "first_seq": 170,
+          "fp_scheme": "fp-v0",
+          "gone": [
+            "fp:o1"
+          ],
+          "seen": [],
+          "sha": "sha-main-022"
+        }
+      },
+      "severity": "critical",
+      "split_into": [],
+      "state": "done",
+      "title": "MFA bypass via recovery code",
+      "unblock_count": 0
+    },
+    "tk_01JB000000000000000000024": {
+      "blocked_by": [],
+      "body": "Finding cluster `OAuth state not validated` reported by run run-r13.",
+      "child_summaries": {},
+      "children": [],
+      "claimable": false,
+      "close_history": [],
+      "closed": {
+        "by": "5378bd8153ac13952abdc9d876039f5666e9c8f374be64f3a1b26cfec948a78d",
+        "event": "945a611606b5fb747a1b8786f27aba602651c89611ea1770ae71bad17e66368e",
+        "mode": "evidence",
+        "outcome": "done",
+        "run_id": "run-r20",
+        "seq": 242
+      },
+      "closed_at": {
+        "at": 1761336285,
+        "sha": "sha-main-030"
+      },
+      "cluster_key": "ck:oauth-state-not-validated",
+      "covers": [
+        "fp:p1",
+        "fp:p2"
+      ],
+      "created_by": "5378bd8153ac13952abdc9d876039f5666e9c8f374be64f3a1b26cfec948a78d",
+      "created_event": "c1ba54c075ae55c665ad2e2af45e94b33374b59234e7b7d95eb2e2985b0c81de",
+      "created_seq": 145,
+      "declaration_ref": "docs/changes/auth-hardening.md#am-39",
+      "dependency_blocked": false,
+      "depth": 2,
+      "done_blockers": [],
+      "edges": [
+        {
+          "edge": "serves",
+          "event": "26687f7d9c02405ce8d1b2d2f19344e6c4d1d61ccb340586aa4e9b05da13374d",
+          "to": "tk_01JB000000000000000000031"
+        }
+      ],
+      "event_count": 11,
+      "external_events": [],
+      "for": [],
+      "fp_scheme": "fp-v0",
+      "gate_history": [],
+      "gated": false,
+      "goals": [
+        {
+          "goal": "tk_01JB000000000000000000030",
+          "slug": "harden-login-against-account-takeover",
+          "state": "done",
+          "via": "tk_01JB000000000000000000001",
+          "weight": 80
+        },
+        {
+          "goal": "tk_01JB000000000000000000031",
+          "slug": "session-hygiene",
+          "state": "in_progress",
+          "via": "tk_01JB000000000000000000024",
+          "weight": 40
+        }
+      ],
+      "id": "tk_01JB000000000000000000024",
+      "kind": "issue",
+      "labels": [],
+      "last_claim_end": {
+        "at": 1761333014,
+        "claim_event": "7b89647a89753659e5f6d431d12ce4beba8e518a44bb4d27da1f4fd19b5131b1",
+        "holder": "b6167fe507e58693832d9b76036ae811f8d466e4154598231da25d777adfee53",
+        "how": "expired",
+        "seq": 161
+      },
+      "last_seen": {
+        "at": 1761336284,
+        "run_id": "run-r20",
+        "sha": "sha-main-030"
+      },
+      "last_seq": 242,
+      "linked_changes": [],
+      "notes": [
+        {
+          "by": "eb35d19ca44fe3577f61c424381c14037e14b35c41b010ae664b88bb60c5951a",
+          "event": "0e6d40d0ebad6cb7aea4d6c404713a5789fd3b96b285d5a87f31bc76b713f391",
+          "layer": "working",
+          "pin": false,
+          "seq": 217,
+          "superseded": false,
+          "text": "note 0 on tk_01JB000000000000000000024"
+        }
+      ],
+      "open_blockers": [],
+      "opened_at": {
+        "at": 1761332648,
+        "run_id": "run-r13",
+        "sha": "sha-main-021"
+      },
+      "origin": {
+        "ref": "run-r13",
+        "source": "run"
+      },
+      "parent": "tk_01JB000000000000000000001",
+      "pinned_context": [
+        {
+          "blob": null,
+          "by": "a9b864cba35032392b717fbbd0af60f6779ae4498b9a9bbf5cec3ee2b1bb8bd3",
+          "event": "503ee23e732b19a58805f9b0ca492de82f65990bd55eba96e92962dc55ec0fbf",
+          "node": "tk_01JB000000000000000000001",
+          "pin": true,
+          "text": "Never log tokens. Tests live in tests/auth/. Ask before touching the session store."
+        }
+      ],
+      "project": "pj_01JBEXAMPLE00000000000001",
+      "ready": false,
+      "refs": {},
+      "reopens": [],
+      "repo": {
+        "host": "github.com",
+        "name": "service",
+        "owner": "example"
+      },
+      "runs": {
+        "run-r13": {
+          "first_seq": 146,
+          "fp_scheme": "fp-v0",
+          "gone": [],
+          "seen": [
+            "fp:p1",
+            "fp:p2"
+          ],
+          "sha": "sha-main-021"
+        },
+        "run-r14": {
+          "evidence": {
+            "abstains": 0,
+            "confidence": "exact",
+            "coverage": "full",
+            "deviations": 2,
+            "event": "773675905845ebfb595777ff07023710f633ce9849617f5cd2818be5ce2b4343",
+            "passes": 0,
+            "record_digest": "b3:run-r14",
+            "sha": "sha-main-022",
+            "stage": "Build"
+          },
+          "first_seq": 181,
+          "fp_scheme": "fp-v0",
+          "gone": [],
+          "seen": [
+            "fp:p1",
+            "fp:p2"
+          ],
+          "sha": "sha-main-022"
+        },
+        "run-r20": {
+          "evidence": {
+            "abstains": 0,
+            "confidence": "exact",
+            "coverage": "full",
+            "deviations": 0,
+            "event": "f023332bb581946a0151cb227075f2055f580c06f3f47cafb11133fddc264086",
+            "passes": 2,
+            "record_digest": "b3:run-r20",
+            "sha": "sha-main-030",
+            "stage": "Build"
+          },
+          "first_seq": 240,
+          "fp_scheme": "fp-v0",
+          "gone": [
+            "fp:p1",
+            "fp:p2"
+          ],
+          "seen": [],
+          "sha": "sha-main-030"
+        }
+      },
+      "severity": "high",
+      "split_into": [],
+      "state": "done",
+      "title": "OAuth state not validated",
+      "unblock_count": 0
+    },
+    "tk_01JB000000000000000000025": {
+      "blocked_by": [],
+      "body": "Finding cluster `Session not rotated on privilege change` reported by run run-r13.",
+      "child_summaries": {},
+      "children": [],
+      "claimable": false,
+      "close_history": [],
+      "closed": {
+        "by": "5378bd8153ac13952abdc9d876039f5666e9c8f374be64f3a1b26cfec948a78d",
+        "event": "63b7647efbd8ad133d460140a57d0ad4b9bb420fd9b3955ac632b6dd690f1a26",
+        "mode": "evidence",
+        "outcome": "done",
+        "run_id": "run-r15",
+        "seq": 180
+      },
+      "closed_at": {
+        "at": 1761333127,
+        "sha": "sha-main-023"
+      },
+      "cluster_key": "ck:session-not-rotated-on-privilege-change",
+      "covers": [
+        "fp:q1"
+      ],
+      "created_by": "5378bd8153ac13952abdc9d876039f5666e9c8f374be64f3a1b26cfec948a78d",
+      "created_event": "e9a2e480f9d2b7a26c6545255ac38ffa6fc5a31c6d6289b649a3dc29988922a9",
+      "created_seq": 147,
+      "declaration_ref": "docs/changes/auth-hardening.md#am-39",
+      "dependency_blocked": false,
+      "depth": 2,
+      "done_blockers": [],
+      "edges": [],
+      "event_count": 13,
+      "external_events": [],
+      "for": [],
+      "fp_scheme": "fp-v0",
+      "gate_history": [],
+      "gated": false,
+      "goals": [
+        {
+          "goal": "tk_01JB000000000000000000030",
+          "slug": "harden-login-against-account-takeover",
+          "state": "done",
+          "via": "tk_01JB000000000000000000001",
+          "weight": 80
+        }
+      ],
+      "id": "tk_01JB000000000000000000025",
+      "kind": "issue",
+      "labels": [],
+      "last_claim_end": {
+        "at": 1761333125,
+        "claim_event": "11777b785675b922f8a07e5ba5290259e25347336f9b9b37e956b257a09c623e",
+        "holder": "41a6e3e6821b0bf994169801964e1e7a8c7556a94f7daf806b0c4772fe9f60b9",
+        "how": "released",
+        "reason": "done",
+        "seq": 177
+      },
+      "last_seen": {
+        "at": 1761333126,
+        "run_id": "run-r15",
+        "sha": "sha-main-023"
+      },
+      "last_seq": 180,
+      "linked_changes": [],
+      "notes": [
+        {
+          "by": "41a6e3e6821b0bf994169801964e1e7a8c7556a94f7daf806b0c4772fe9f60b9",
+          "event": "c20ffdb8e8bd12a9f02c0e0fe605d0127b6770e3dffedf2b222410451e077225",
+          "layer": "working",
+          "pin": false,
+          "seq": 175,
+          "superseded": false,
+          "text": "second attempt on tk_01JB000000000000000000025"
+        }
+      ],
+      "open_blockers": [],
+      "opened_at": {
+        "at": 1761332650,
+        "run_id": "run-r13",
+        "sha": "sha-main-021"
+      },
+      "origin": {
+        "ref": "run-r13",
+        "source": "run"
+      },
+      "parent": "tk_01JB000000000000000000001",
+      "pinned_context": [
+        {
+          "blob": null,
+          "by": "a9b864cba35032392b717fbbd0af60f6779ae4498b9a9bbf5cec3ee2b1bb8bd3",
+          "event": "503ee23e732b19a58805f9b0ca492de82f65990bd55eba96e92962dc55ec0fbf",
+          "node": "tk_01JB000000000000000000001",
+          "pin": true,
+          "text": "Never log tokens. Tests live in tests/auth/. Ask before touching the session store."
+        }
+      ],
+      "project": "pj_01JBEXAMPLE00000000000001",
+      "ready": false,
+      "refs": {},
+      "reopens": [],
+      "repo": {
+        "host": "github.com",
+        "name": "service",
+        "owner": "example"
+      },
+      "runs": {
+        "run-r13": {
+          "first_seq": 148,
+          "fp_scheme": "fp-v0",
+          "gone": [],
+          "seen": [
+            "fp:q1"
+          ],
+          "sha": "sha-main-021"
+        },
+        "run-r15": {
+          "evidence": {
+            "abstains": 0,
+            "confidence": "exact",
+            "coverage": "full",
+            "deviations": 0,
+            "event": "4e3a334587d6ef7248c2354464c013b194c02fc3e01bd28e88d51f7db296451b",
+            "passes": 1,
+            "record_digest": "b3:run-r15",
+            "sha": "sha-main-023",
+            "stage": "Build"
+          },
+          "first_seq": 178,
+          "fp_scheme": "fp-v0",
+          "gone": [
+            "fp:q1"
+          ],
+          "seen": [],
+          "sha": "sha-main-023"
+        }
+      },
+      "severity": "high",
+      "split_into": [],
+      "state": "done",
+      "title": "Session not rotated on privilege change",
+      "unblock_count": 0
+    },
+    "tk_01JB000000000000000000026": {
+      "blocked_by": [],
+      "body": "Finding cluster `Bcrypt cost too low` reported by run run-r13.",
+      "child_summaries": {},
+      "children": [],
+      "claimable": true,
+      "close_history": [],
+      "cluster_key": "ck:bcrypt-cost-too-low",
+      "covers": [
+        "fp:r1"
+      ],
+      "created_by": "5378bd8153ac13952abdc9d876039f5666e9c8f374be64f3a1b26cfec948a78d",
+      "created_event": "3a0bf64e06f9c007078557c68f63318112036d7ed682fc4db53e7ad8304505ee",
+      "created_seq": 149,
+      "declaration_ref": "docs/changes/auth-hardening.md#am-39",
+      "dependency_blocked": false,
+      "depth": 2,
+      "done_blockers": [],
+      "edges": [],
+      "event_count": 8,
+      "external_events": [],
+      "for": [],
+      "fp_scheme": "fp-v0",
+      "gate_history": [],
+      "gated": false,
+      "goals": [
+        {
+          "goal": "tk_01JB000000000000000000030",
+          "slug": "harden-login-against-account-takeover",
+          "state": "done",
+          "via": "tk_01JB000000000000000000001",
+          "weight": 80
+        }
+      ],
+      "id": "tk_01JB000000000000000000026",
+      "kind": "issue",
+      "labels": [],
+      "last_claim_end": {
+        "at": 1761333132,
+        "claim_event": "192ce0b3b9e59fcce407842707753da0ccfa8ade92480865a4a20193095f6355",
+        "holder": "b6167fe507e58693832d9b76036ae811f8d466e4154598231da25d777adfee53",
+        "how": "released",
+        "reason": "done",
+        "seq": 185
+      },
+      "last_seen": {
+        "at": 1761332653,
+        "run_id": "run-r13",
+        "sha": "sha-main-021"
+      },
+      "last_seq": 222,
+      "linked_changes": [],
+      "notes": [
+        {
+          "by": "41a6e3e6821b0bf994169801964e1e7a8c7556a94f7daf806b0c4772fe9f60b9",
+          "event": "f800e64276dd30e4dd95085e30282a6a818a0935cce01058cfe488175aca3824",
+          "layer": "working",
+          "pin": false,
+          "seq": 222,
+          "superseded": false,
+          "text": "note 5 on tk_01JB000000000000000000026"
+        }
+      ],
+      "open_blockers": [],
+      "opened_at": {
+        "at": 1761332652,
+        "run_id": "run-r13",
+        "sha": "sha-main-021"
+      },
+      "origin": {
+        "ref": "run-r13",
+        "source": "run"
+      },
+      "parent": "tk_01JB000000000000000000001",
+      "pinned_context": [
+        {
+          "blob": null,
+          "by": "a9b864cba35032392b717fbbd0af60f6779ae4498b9a9bbf5cec3ee2b1bb8bd3",
+          "event": "503ee23e732b19a58805f9b0ca492de82f65990bd55eba96e92962dc55ec0fbf",
+          "node": "tk_01JB000000000000000000001",
+          "pin": true,
+          "text": "Never log tokens. Tests live in tests/auth/. Ask before touching the session store."
+        }
+      ],
+      "priority": "p2",
+      "project": "pj_01JBEXAMPLE00000000000001",
+      "ready": true,
+      "refs": {},
+      "reopens": [],
+      "repo": {
+        "host": "github.com",
+        "name": "service",
+        "owner": "example"
+      },
+      "runs": {
+        "run-r13": {
+          "first_seq": 150,
+          "fp_scheme": "fp-v0",
+          "gone": [],
+          "seen": [
+            "fp:r1"
+          ],
+          "sha": "sha-main-021"
+        }
+      },
+      "severity": "high",
+      "split_into": [],
+      "state": "ready",
+      "title": "Bcrypt cost too low",
+      "unblock_count": 0
+    },
+    "tk_01JB000000000000000000027": {
+      "blocked_by": [
+        "tk_01JB000000000000000000013"
+      ],
+      "body": "Finding cluster `Login form autocomplete on` reported by run run-r13.",
+      "child_summaries": {},
+      "children": [],
+      "claimable": false,
+      "close_history": [],
+      "cluster_key": "ck:login-form-autocomplete-on",
+      "covers": [
+        "fp:s1"
+      ],
+      "created_by": "5378bd8153ac13952abdc9d876039f5666e9c8f374be64f3a1b26cfec948a78d",
+      "created_event": "820a2592c4ea9c4620e72de6de8ccbe9a8f7300dd6112b7fc9db6f4e77e179cb",
+      "created_seq": 151,
+      "declaration_ref": "docs/changes/auth-hardening.md#am-39",
+      "dependency_blocked": true,
+      "depth": 2,
+      "done_blockers": [],
+      "edges": [
+        {
+          "edge": "blocks",
+          "event": "ffbfb8a0c0992260a910886e3a6bc900a88806c4ec12fd4c4dc09a48e4a0f6a7",
+          "to": "tk_01JB000000000000000000014"
+        }
+      ],
+      "event_count": 9,
+      "external_events": [],
+      "external_state": {
+        "actor": "ux-lead",
+        "from": "open",
+        "reason": "not_planned",
+        "seq": 191,
+        "system": "github",
+        "to": "closed"
+      },
+      "for": [],
+      "fp_scheme": "fp-v0",
+      "gate": {
+        "kind": "human_input",
+        "opened_by": "41a6e3e6821b0bf994169801964e1e7a8c7556a94f7daf806b0c4772fe9f60b9",
+        "opened_seq": 190,
+        "ref": "claim:25b1c6b15f255b2275d1bb366dbdf8f5e4e94f73471cd5381d44e60595859d13"
+      },
+      "gate_history": [],
+      "gated": true,
+      "goals": [
+        {
+          "goal": "tk_01JB000000000000000000030",
+          "slug": "harden-login-against-account-takeover",
+          "state": "done",
+          "via": "tk_01JB000000000000000000001",
+          "weight": 80
+        }
+      ],
+      "id": "tk_01JB000000000000000000027",
+      "kind": "issue",
+      "labels": [],
+      "last_claim_end": {
+        "at": 1761333137,
+        "claim_event": "25b1c6b15f255b2275d1bb366dbdf8f5e4e94f73471cd5381d44e60595859d13",
+        "holder": "41a6e3e6821b0bf994169801964e1e7a8c7556a94f7daf806b0c4772fe9f60b9",
+        "how": "released",
+        "reason": "needs_input",
+        "seq": 190
+      },
+      "last_seen": {
+        "at": 1761332655,
+        "run_id": "run-r13",
+        "sha": "sha-main-021"
+      },
+      "last_seq": 233,
+      "linked_changes": [],
+      "notes": [
+        {
+          "by": "41a6e3e6821b0bf994169801964e1e7a8c7556a94f7daf806b0c4772fe9f60b9",
+          "event": "d5bd62710b4678efd5364775f3f270890dc6d18836562107d5a5361df2a2f5d5",
+          "layer": "pinned",
+          "pin": true,
+          "seq": 186,
+          "superseded": true,
+          "text": "Low priority; UX owns the login form."
+        },
+        {
+          "by": "41a6e3e6821b0bf994169801964e1e7a8c7556a94f7daf806b0c4772fe9f60b9",
+          "event": "d63c075094bb9103440e66fa9c2795e9ae2e9015819037ab968b59520c683645",
+          "layer": "pinned",
+          "pin": true,
+          "seq": 187,
+          "superseded": false,
+          "text": "Low priority; UX owns the login form. Do not touch before the redesign lands."
+        },
+        {
+          "by": "41a6e3e6821b0bf994169801964e1e7a8c7556a94f7daf806b0c4772fe9f60b9",
+          "event": "d4ce326638bb86c1a82e2155038c9506089c1fcdd68d77fd106ee0053315606a",
+          "layer": "working",
+          "pin": false,
+          "seq": 189,
+          "superseded": false,
+          "text": "Which form library will the redesign use? Blocked on UX."
+        }
+      ],
+      "open_blockers": [
+        "tk_01JB000000000000000000013"
+      ],
+      "opened_at": {
+        "at": 1761332654,
+        "run_id": "run-r13",
+        "sha": "sha-main-021"
+      },
+      "origin": {
+        "ref": "run-r13",
+        "source": "run"
+      },
+      "parent": "tk_01JB000000000000000000001",
+      "pinned_context": [
+        {
+          "blob": null,
+          "by": "41a6e3e6821b0bf994169801964e1e7a8c7556a94f7daf806b0c4772fe9f60b9",
+          "event": "d63c075094bb9103440e66fa9c2795e9ae2e9015819037ab968b59520c683645",
+          "node": "tk_01JB000000000000000000027",
+          "pin": true,
+          "text": "Low priority; UX owns the login form. Do not touch before the redesign lands."
+        },
+        {
+          "blob": null,
+          "by": "a9b864cba35032392b717fbbd0af60f6779ae4498b9a9bbf5cec3ee2b1bb8bd3",
+          "event": "503ee23e732b19a58805f9b0ca492de82f65990bd55eba96e92962dc55ec0fbf",
+          "node": "tk_01JB000000000000000000001",
+          "pin": true,
+          "text": "Never log tokens. Tests live in tests/auth/. Ask before touching the session store."
+        }
+      ],
+      "project": "pj_01JBEXAMPLE00000000000001",
+      "ready": false,
+      "refs": {},
+      "reopens": [],
+      "repo": {
+        "host": "github.com",
+        "name": "service",
+        "owner": "example"
+      },
+      "runs": {
+        "run-r13": {
+          "first_seq": 152,
+          "fp_scheme": "fp-v0",
+          "gone": [],
+          "seen": [
+            "fp:s1"
+          ],
+          "sha": "sha-main-021"
+        }
+      },
+      "severity": "low",
+      "split_into": [],
+      "state": "blocked",
+      "title": "Login form autocomplete on",
+      "unblock_count": 1
+    },
+    "tk_01JB000000000000000000028": {
+      "blocked_by": [],
+      "body": "Finding cluster `Refresh token never expires` reported by run run-r13.",
+      "child_summaries": {},
+      "children": [],
+      "claim": {
+        "claim_event": "642b440484928dac9c5fb89d0659872c17b92dd532c7d8d0e20cb224ed53de16",
+        "holder": "eb35d19ca44fe3577f61c424381c14037e14b35c41b010ae664b88bb60c5951a",
+        "intent": "fix",
+        "lease_s": 600,
+        "lease_until": 1761333759,
+        "on_sha": "sha-main-001",
+        "renewals": 0,
+        "taken_at": 1761333159
+      },
+      "claimable": false,
+      "close_history": [],
+      "cluster_key": "ck:refresh-token-never-expires",
+      "covers": [
+        "fp:t1"
+      ],
+      "created_by": "5378bd8153ac13952abdc9d876039f5666e9c8f374be64f3a1b26cfec948a78d",
+      "created_event": "13a5829c921538c6f6d610098671e7431c146e625467ead581f81a6d40d03689",
+      "created_seq": 153,
+      "declaration_ref": "docs/changes/auth-hardening.md#am-39",
+      "dependency_blocked": false,
+      "depth": 2,
+      "done_blockers": [],
+      "edges": [
+        {
+          "edge": "relates",
+          "event": "e8fffe1e02d96728eacc1e1867efe13d4c748b6a7cfb9507cb84e9030770a78e",
+          "to": "tk_01JB000000000000000000005"
+        }
+      ],
+      "event_count": 9,
+      "external_events": [],
+      "for": [],
+      "fp_scheme": "fp-v0",
+      "gate_history": [],
+      "gated": false,
+      "goals": [
+        {
+          "goal": "tk_01JB000000000000000000030",
+          "slug": "harden-login-against-account-takeover",
+          "state": "done",
+          "via": "tk_01JB000000000000000000001",
+          "weight": 80
+        }
+      ],
+      "id": "tk_01JB000000000000000000028",
+      "kind": "issue",
+      "labels": [],
+      "last_seen": {
+        "at": 1761332657,
+        "run_id": "run-r13",
+        "sha": "sha-main-021"
+      },
+      "last_seq": 216,
+      "linked_changes": [],
+      "notes": [
+        {
+          "by": "eb35d19ca44fe3577f61c424381c14037e14b35c41b010ae664b88bb60c5951a",
+          "event": "a6c7cd839e7b7a1bf8dbf495017c15aef1dfad952dc43d1ddad117fbbfebf9cb",
+          "layer": "working",
+          "pin": false,
+          "seq": 212,
+          "superseded": false,
+          "text": "new key, same backlog"
+        },
+        {
+          "by": "b6167fe507e58693832d9b76036ae811f8d466e4154598231da25d777adfee53",
+          "event": "ee25c26639b60880f627282696cd1e7d82ff3e1bb1669bffc9f371b87e78e962",
+          "layer": "working",
+          "pin": false,
+          "seq": 215,
+          "superseded": false,
+          "text": "envelope probe"
+        },
+        {
+          "by": "b6167fe507e58693832d9b76036ae811f8d466e4154598231da25d777adfee53",
+          "event": "bb2b32d3e61a4156202c179e43f09a4351f055114496d00a41adba8ca27072a0",
+          "layer": "working",
+          "pin": false,
+          "seq": 216,
+          "superseded": false,
+          "text": "naïve — \"quoted\" \\ back\tslash / 日本語 😀"
+        }
+      ],
+      "open_blockers": [],
+      "opened_at": {
+        "at": 1761332656,
+        "run_id": "run-r13",
+        "sha": "sha-main-021"
+      },
+      "origin": {
+        "ref": "run-r13",
+        "source": "run"
+      },
+      "parent": "tk_01JB000000000000000000001",
+      "pinned_context": [
+        {
+          "blob": null,
+          "by": "a9b864cba35032392b717fbbd0af60f6779ae4498b9a9bbf5cec3ee2b1bb8bd3",
+          "event": "503ee23e732b19a58805f9b0ca492de82f65990bd55eba96e92962dc55ec0fbf",
+          "node": "tk_01JB000000000000000000001",
+          "pin": true,
+          "text": "Never log tokens. Tests live in tests/auth/. Ask before touching the session store."
+        }
+      ],
+      "project": "pj_01JBEXAMPLE00000000000001",
+      "ready": true,
+      "refs": {},
+      "reopens": [],
+      "repo": {
+        "host": "github.com",
+        "name": "service",
+        "owner": "example"
+      },
+      "runs": {
+        "run-r13": {
+          "first_seq": 154,
+          "fp_scheme": "fp-v0",
+          "gone": [],
+          "seen": [
+            "fp:t1"
+          ],
+          "sha": "sha-main-021"
+        }
+      },
+      "severity": "high",
+      "split_into": [],
+      "state": "ready",
+      "title": "Refresh token never expires",
+      "unblock_count": 0
+    },
+    "tk_01JB000000000000000000029": {
+      "base_sha": "sha-main-021",
+      "blocked_by": [],
+      "child_summaries": {},
+      "children": [],
+      "claimable": false,
+      "close_history": [],
+      "closed": {
+        "by": "5378bd8153ac13952abdc9d876039f5666e9c8f374be64f3a1b26cfec948a78d",
+        "event": "7d9798411d264251472db0cc4d4c1270cbda9d1aad21e6b8b1fdbf96cdf71892",
+        "mode": "evidence",
+        "outcome": "done",
+        "run_id": "run-r16",
+        "seq": 207
+      },
+      "closed_at": {
+        "at": 1761333153,
+        "sha": "sha-main-024"
+      },
+      "covers": [],
+      "created_by": "6a484065dff7943f4a2f1af6276b594fbc3fd0ee73860a17bd3d9e95aa86db30",
+      "created_event": "1e57e91db590234a2b14885c7631ce6d6b8d826373f1efecc2d9d6acf5d58da9",
+      "created_seq": 197,
+      "dependency_blocked": false,
+      "depth": 1,
+      "done_blockers": [],
+      "edges": [],
+      "event_count": 7,
+      "external_events": [
+        {
+          "event": "opened",
+          "head_sha": "sha-pr61-001",
+          "ref": "https://github.com/example/service/pull/61",
+          "seq": 198,
+          "system": "github"
+        },
+        {
+          "event": "review_requested",
+          "head_sha": "sha-pr61-001",
+          "ref": "https://github.com/example/service/pull/61",
+          "seq": 199,
+          "system": "github"
+        },
+        {
+          "event": "synchronized",
+          "head_sha": "sha-pr61-002",
+          "ref": "https://github.com/example/service/pull/61",
+          "seq": 200,
+          "system": "github"
+        },
+        {
+          "event": "merged",
+          "head_sha": "sha-pr61-002",
+          "merge_sha": "sha-main-024",
+          "ref": "https://github.com/example/service/pull/61",
+          "seq": 205,
+          "system": "github"
+        }
+      ],
+      "for": [
+        "tk_01JB000000000000000000005"
+      ],
+      "gate_history": [],
+      "gated": false,
+      "goals": [],
+      "head_sha": "sha-pr61-002",
+      "id": "tk_01JB000000000000000000029",
+      "kind": "change",
+      "labels": [],
+      "last_seq": 207,
+      "merge_sha": "sha-main-024",
+      "notes": [],
+      "open_blockers": [],
+      "origin": {
+        "ref": "agent-gamma",
+        "source": "agent"
+      },
+      "pinned_context": [],
+      "pr": {
+        "host": "github.com",
+        "number": 61,
+        "owner": "example",
+        "repo": "service"
+      },
+      "pr_status": "merged",
+      "project": "pj_01JBEXAMPLE00000000000001",
+      "ready": false,
+      "refs": {},
+      "reopens": [],
+      "repo": {
+        "host": "github.com",
+        "name": "service",
+        "owner": "example"
+      },
+      "runs": {
+        "run-r16": {
+          "evidence": {
+            "abstains": 0,
+            "confidence": "exact",
+            "coverage": "full",
+            "deviations": 0,
+            "event": "c8d55605cccaab79ada4ed684e0dd84be20e6877841861c6743f507d8d9da8d7",
+            "passes": 1,
+            "record_digest": "b3:run-r16",
+            "sha": "sha-main-024",
+            "stage": "Build"
+          },
+          "first_seq": 206,
+          "gone": [],
+          "seen": [],
+          "sha": "sha-main-024"
+        }
+      },
+      "split_into": [],
+      "state": "done",
+      "title": "Rotate session id on login",
+      "unblock_count": 0
+    },
+    "tk_01JB000000000000000000030": {
+      "at_risk": false,
+      "blocked_by": [],
+      "body": "No account-takeover path through login, sessions or tokens by the end of the quarter.",
+      "child_summaries": {},
+      "children": [],
+      "claimable": false,
+      "close_history": [],
+      "closed": {
+        "by": "a9b864cba35032392b717fbbd0af60f6779ae4498b9a9bbf5cec3ee2b1bb8bd3",
+        "event": "a93e527c70124016c8f4f5c62ae381835d5e19ba1964176b896452e138fcf403",
+        "mode": "decision",
+        "outcome": "done",
+        "reason": "no critical finding open on production; the remaining work moves to the next quarter's goal",
+        "seq": 247
+      },
+      "closed_at": {
+        "at": 1761336293
+      },
+      "covers": [],
+      "created_by": "a9b864cba35032392b717fbbd0af60f6779ae4498b9a9bbf5cec3ee2b1bb8bd3",
+      "created_event": "8549c541be6409a29b8c38b73326437224fd7dd3ba2b9e75b2a4322372a3b287",
+      "created_seq": 223,
+      "dependency_blocked": false,
+      "depth": 1,
+      "done_blockers": [],
+      "edges": [],
+      "event_count": 6,
+      "external_events": [],
+      "for": [],
+      "gate_history": [],
+      "gated": false,
+      "horizon": {
+        "from": 1760728454,
+        "to": 1763147654
+      },
+      "horizon_elapsed_permille": 254,
+      "id": "tk_01JB000000000000000000030",
+      "kind": "goal",
+      "labels": [],
+      "last_seq": 248,
+      "measures": [
+        {
+          "direction": "at_most",
+          "name": "open_critical_findings",
+          "source": "evaluator:auth",
+          "target": 0,
+          "unit": "count"
+        }
+      ],
+      "measures_met": true,
+      "measures_status": [
+        {
+          "direction": "at_most",
+          "latest": {
+            "at": 1761336355,
+            "seq": 248,
+            "source_ref": "run-r22",
+            "value": 0
+          },
+          "met": true,
+          "name": "open_critical_findings",
+          "source": "evaluator:auth",
+          "target": 0,
+          "unit": "count"
+        }
+      ],
+      "notes": [
+        {
+          "by": "a9b864cba35032392b717fbbd0af60f6779ae4498b9a9bbf5cec3ee2b1bb8bd3",
+          "event": "b3c6021e4dc8ededd2c021311a51adfd1d58db57f3b5a36b9fa3caa73268b47c",
+          "layer": "pinned",
+          "pin": true,
+          "seq": 225,
+          "superseded": false,
+          "text": "Measured on production. A takeover path the evaluator finds again reopens the work, not the goal."
+        }
+      ],
+      "observations": {
+        "open_critical_findings": {
+          "at": 1761336355,
+          "event": "bf5fc8b592ec967541f5c27b638dcb9a27c9abea040191eff38ec1aedd864e1c",
+          "seq": 248,
+          "source_ref": "run-r22",
+          "value": 0
+        }
+      },
+      "open_blockers": [],
+      "origin": {
+        "ref": "goal-owner",
+        "source": "person"
+      },
+      "owner": "a9b864cba35032392b717fbbd0af60f6779ae4498b9a9bbf5cec3ee2b1bb8bd3",
+      "pinned_context": [
+        {
+          "blob": null,
+          "by": "a9b864cba35032392b717fbbd0af60f6779ae4498b9a9bbf5cec3ee2b1bb8bd3",
+          "event": "b3c6021e4dc8ededd2c021311a51adfd1d58db57f3b5a36b9fa3caa73268b47c",
+          "node": "tk_01JB000000000000000000030",
+          "pin": true,
+          "text": "Measured on production. A takeover path the evaluator finds again reopens the work, not the goal."
+        }
+      ],
+      "progress": {
+        "closed": 6,
+        "counted": 17,
+        "permille": 352
+      },
+      "project": "pj_01JBEXAMPLE00000000000001",
+      "ready": false,
+      "refs": {},
+      "reopens": [],
+      "repo": {
+        "host": "github.com",
+        "name": "service",
+        "owner": "example"
+      },
+      "runs": {},
+      "served_by": [
+        "tk_01JB000000000000000000001",
+        "tk_01JB000000000000000000017",
+        "tk_01JB000000000000000000022"
+      ],
+      "served_work": [
+        "tk_01JB000000000000000000004",
+        "tk_01JB000000000000000000005",
+        "tk_01JB000000000000000000009",
+        "tk_01JB000000000000000000011",
+        "tk_01JB000000000000000000012",
+        "tk_01JB000000000000000000013",
+        "tk_01JB000000000000000000016",
+        "tk_01JB000000000000000000017",
+        "tk_01JB000000000000000000019",
+        "tk_01JB000000000000000000020",
+        "tk_01JB000000000000000000022",
+        "tk_01JB000000000000000000023",
+        "tk_01JB000000000000000000024",
+        "tk_01JB000000000000000000025",
+        "tk_01JB000000000000000000026",
+        "tk_01JB000000000000000000027",
+        "tk_01JB000000000000000000028"
+      ],
+      "split_into": [],
+      "state": "done",
+      "title": "Harden login against account takeover",
+      "weight": 80
+    },
+    "tk_01JB000000000000000000031": {
+      "at_risk": true,
+      "blocked_by": [],
+      "body": "Sessions rotate and expire; no fixation path.",
+      "child_summaries": {},
+      "children": [],
+      "claimable": false,
+      "close_history": [],
+      "covers": [],
+      "created_by": "28aff74adb3f05e58f67bbee2aa9f33a8d598659b9ebced64abfde72a845751c",
+      "created_event": "3635e94338432094bb3dc9920a269cd390179fa2bb170ddba055ce3f104a0036",
+      "created_seq": 224,
+      "dependency_blocked": false,
+      "depth": 1,
+      "done_blockers": [],
+      "edges": [],
+      "event_count": 7,
+      "external_events": [],
+      "for": [],
+      "gate_history": [],
+      "gated": false,
+      "horizon": {
+        "from": 1761333255,
+        "to": 1761343255
+      },
+      "horizon_elapsed_permille": 971,
+      "id": "tk_01JB000000000000000000031",
+      "kind": "goal",
+      "labels": [],
+      "last_seq": 249,
+      "measures": [
+        {
+          "direction": "at_most",
+          "name": "session_findings_open",
+          "source": "evaluator:sessions",
+          "target": 0,
+          "unit": "count"
+        },
+        {
+          "name": "sessions_rotated_bp",
+          "source": "metrics:auth",
+          "target": 9900,
+          "unit": "basis_points"
+        }
+      ],
+      "measures_history": [
+        {
+          "by": "28aff74adb3f05e58f67bbee2aa9f33a8d598659b9ebced64abfde72a845751c",
+          "event": "5794822c082967192e80142e462c73e1fad4e760a2d7ac9f1713bc0901b01d45",
+          "reason": "baseline from the Q4 review",
+          "seq": 234
+        }
+      ],
+      "measures_met": false,
+      "measures_status": [
+        {
+          "direction": "at_most",
+          "latest": {
+            "at": 1761333277,
+            "seq": 236,
+            "source_ref": "run-r16",
+            "value": 1
+          },
+          "met": false,
+          "name": "session_findings_open",
+          "source": "evaluator:sessions",
+          "target": 0,
+          "unit": "count"
+        },
+        {
+          "direction": "at_least",
+          "latest": {
+            "at": 1761333278,
+            "seq": 237,
+            "source_ref": "metrics:auth/2026-10-24",
+            "value": 9200
+          },
+          "met": false,
+          "name": "sessions_rotated_bp",
+          "source": "metrics:auth",
+          "target": 9900,
+          "unit": "basis_points"
+        }
+      ],
+      "notes": [
+        {
+          "by": "28aff74adb3f05e58f67bbee2aa9f33a8d598659b9ebced64abfde72a845751c",
+          "event": "0c2bb6afdb55d8d5f1b6dc0d7b96458876d360822413b045c1ba9618e6502748",
+          "layer": "working",
+          "pin": false,
+          "seq": 249,
+          "superseded": false,
+          "text": "two of three served issues closed; the rotation work is the long pole"
+        }
+      ],
+      "observations": {
+        "session_findings_open": {
+          "at": 1761333277,
+          "event": "969f22e9fb150452b2daf0b5c08b7454a67946b3c1c89ebd94fb74e2633fdcf7",
+          "seq": 236,
+          "source_ref": "run-r16",
+          "value": 1
+        },
+        "sessions_rotated_bp": {
+          "at": 1761333278,
+          "event": "29e5252ccb3d3705e26d94de02c06c7e4a3f9cdea2f81930c6a9ee18884fa3a0",
+          "seq": 237,
+          "source_ref": "metrics:auth/2026-10-24",
+          "value": 9200
+        }
+      },
+      "open_blockers": [],
+      "origin": {
+        "ref": "steward",
+        "source": "person"
+      },
+      "owner": "28aff74adb3f05e58f67bbee2aa9f33a8d598659b9ebced64abfde72a845751c",
+      "pinned_context": [],
+      "progress": {
+        "closed": 2,
+        "counted": 3,
+        "permille": 666
+      },
+      "project": "pj_01JBEXAMPLE00000000000001",
+      "ready": false,
+      "refs": {},
+      "reopens": [],
+      "repo": {
+        "host": "github.com",
+        "name": "service",
+        "owner": "example"
+      },
+      "runs": {},
+      "served_by": [
+        "tk_01JB000000000000000000003",
+        "tk_01JB000000000000000000015",
+        "tk_01JB000000000000000000024"
+      ],
+      "served_work": [
+        "tk_01JB000000000000000000015",
+        "tk_01JB000000000000000000016",
+        "tk_01JB000000000000000000024"
+      ],
+      "split_into": [],
+      "state": "in_progress",
+      "title": "Session hygiene",
+      "weight": 40
+    },
+    "tk_01JB000000000000000000032": {
+      "blocked_by": [],
+      "body": "Finding cluster `Password reset token reuse` reported by run run-r23.",
+      "child_summaries": {},
+      "children": [],
+      "claimable": true,
+      "close_history": [],
+      "cluster_key": "ck:password-reset-token-reuse",
+      "covers": [
+        "fp:t1",
+        "fp:t2"
+      ],
+      "created_by": "5378bd8153ac13952abdc9d876039f5666e9c8f374be64f3a1b26cfec948a78d",
+      "created_event": "e7cb055c64f1cc194d00dcc6c1cbc818aa71fa7e1ea221c047472f6187739136",
+      "created_seq": 250,
+      "declaration_ref": "docs/changes/auth-hardening.md#am-39",
+      "dependency_blocked": false,
+      "depth": 1,
+      "done_blockers": [],
+      "edges": [],
+      "event_count": 7,
+      "external_events": [],
+      "for": [],
+      "fp_scheme": "fp-v0",
+      "gate_history": [],
+      "gated": false,
+      "goals": [],
+      "id": "tk_01JB000000000000000000032",
+      "kind": "issue",
+      "labels": [],
+      "last_claim_end": {
+        "at": 1761342398,
+        "claim_event": "fa4dc2224e752a995d3b8781c4b16005425fc756fa3afacdf14c94611f12f514",
+        "holder": "41a6e3e6821b0bf994169801964e1e7a8c7556a94f7daf806b0c4772fe9f60b9",
+        "how": "released",
+        "reason": "abandoned",
+        "seq": 256,
+        "session": {
+          "session_id": "sess-0002"
+        }
+      },
+      "last_seen": {
+        "at": 1761342388,
+        "run_id": "run-r23",
+        "sha": "sha-main-040"
+      },
+      "last_seq": 256,
+      "linked_changes": [],
+      "notes": [
+        {
+          "by": "41a6e3e6821b0bf994169801964e1e7a8c7556a94f7daf806b0c4772fe9f60b9",
+          "event": "c05f8de1981ae02edfa44b7060e33c5b7aa78a3f69a3cee1190f602897c1f94c",
+          "layer": "working",
+          "pin": false,
+          "seq": 255,
+          "session": {
+            "agent_cli": "cli-x",
+            "session_id": "sess-0002"
+          },
+          "superseded": false,
+          "text": "the token survives a password change; invalidate on reset"
+        }
+      ],
+      "open_blockers": [],
+      "opened_at": {
+        "at": 1761342387,
+        "run_id": "run-r23",
+        "sha": "sha-main-040"
+      },
+      "origin": {
+        "ref": "run-r23",
+        "source": "run"
+      },
+      "pinned_context": [],
+      "project": "pj_01JBEXAMPLE00000000000001",
+      "ready": true,
+      "refs": {},
+      "reopens": [],
+      "repo": {
+        "host": "github.com",
+        "name": "service",
+        "owner": "example"
+      },
+      "runs": {
+        "run-r23": {
+          "first_seq": 251,
+          "fp_scheme": "fp-v0",
+          "gone": [],
+          "seen": [
+            "fp:t1"
+          ],
+          "sha": "sha-main-040"
+        }
+      },
+      "severity": "high",
+      "split_into": [],
+      "state": "ready",
+      "title": "Password reset token reuse",
+      "unblock_count": 0
+    },
+    "tk_01JB000000000000000000033": {
+      "blocked_by": [],
+      "body": "Finding cluster `Recovery codes shown twice` reported by run run-r23.",
+      "child_summaries": {},
+      "children": [],
+      "claimable": false,
+      "close_history": [],
+      "cluster_key": "ck:recovery-codes-shown-twice",
+      "covers": [
+        "fp:u1"
+      ],
+      "created_by": "5378bd8153ac13952abdc9d876039f5666e9c8f374be64f3a1b26cfec948a78d",
+      "created_event": "a211c34847fd294b855bad52c1e08cbca8f521b8e88f326abbe68f7711ced023",
+      "created_seq": 257,
+      "declaration_ref": "docs/changes/auth-hardening.md#am-39",
+      "dependency_blocked": true,
+      "depth": 1,
+      "done_blockers": [],
+      "edges": [],
+      "event_count": 4,
+      "external_blockers": [
+        {
+          "id": "WG-5",
+          "system": "jira"
+        }
+      ],
+      "external_events": [],
+      "for": [],
+      "fp_scheme": "fp-v0",
+      "gate_history": [],
+      "gated": false,
+      "goals": [],
+      "id": "tk_01JB000000000000000000033",
+      "kind": "issue",
+      "labels": [],
+      "last_seen": {
+        "at": 1761342400,
+        "run_id": "run-r23",
+        "sha": "sha-main-040"
+      },
+      "last_seq": 260,
+      "linked_changes": [],
+      "notes": [],
+      "open_blockers": [],
+      "opened_at": {
+        "at": 1761342399,
+        "run_id": "run-r23",
+        "sha": "sha-main-040"
+      },
+      "origin": {
+        "ref": "run-r23",
+        "source": "run"
+      },
+      "pinned_context": [],
+      "project": "pj_01JBEXAMPLE00000000000001",
+      "ready": false,
+      "refs": {
+        "jira": {
+          "external_id": "WG-7",
+          "fields_owned": [],
+          "url": "https://tracker.example/browse/WG-7"
+        }
+      },
+      "reopens": [],
+      "repo": {
+        "host": "github.com",
+        "name": "service",
+        "owner": "example"
+      },
+      "runs": {
+        "run-r23": {
+          "first_seq": 258,
+          "fp_scheme": "fp-v0",
+          "gone": [],
+          "seen": [
+            "fp:u1"
+          ],
+          "sha": "sha-main-040"
+        }
+      },
+      "severity": "medium",
+      "split_into": [],
+      "state": "ready",
+      "title": "Recovery codes shown twice",
+      "unblock_count": 0
+    },
+    "tk_01JB000000000000000000034": {
+      "blocked_by": [],
+      "body": "A fixer agent for team-a, sponsored by person-c.",
+      "child_summaries": {},
+      "children": [],
+      "claimable": false,
+      "close_history": [],
+      "closed": {
+        "by": "28aff74adb3f05e58f67bbee2aa9f33a8d598659b9ebced64abfde72a845751c",
+        "event": "9941b5c6eb3da3a9cfcd0a0a99fc39cc788b87ae9e8f631ae8bdfd16188f3732",
+        "mode": "cancel",
+        "outcome": "cancelled",
+        "reason": "enrolment done",
+        "seq": 272
+      },
+      "closed_at": {
+        "at": 1761342482
+      },
+      "covers": [],
+      "created_by": "a6648d27d38c9d77632701eb7aba7c1573c877a94c24147a7377ebb6bf26aa4f",
+      "created_event": "fb87d42a0cceee72bff6b135625289d0c4638073495d0ad672753c6dee52a824",
+      "created_seq": 266,
+      "dependency_blocked": false,
+      "depth": 1,
+      "done_blockers": [],
+      "edges": [],
+      "event_count": 7,
+      "external_events": [],
+      "for": [],
+      "gate_history": [
+        {
+          "approvals": [
+            {
+              "by": "28aff74adb3f05e58f67bbee2aa9f33a8d598659b9ebced64abfde72a845751c",
+              "event": "365c864e6800ce60bb241b083b335deed5551e3dabf48a412156388c0815412a",
+              "seq": 269
+            }
+          ],
+          "cleared_by": "5378bd8153ac13952abdc9d876039f5666e9c8f374be64f3a1b26cfec948a78d",
+          "cleared_seq": 270,
+          "kind": "enrol_agent",
+          "opened_by": "a6648d27d38c9d77632701eb7aba7c1573c877a94c24147a7377ebb6bf26aa4f",
+          "opened_seq": 268,
+          "ref": "agent:c0e934d38ac52641321635533b23b22f564587d339b178e4908b0b4983e126c4"
+        }
+      ],
+      "gated": false,
+      "goals": [],
+      "id": "tk_01JB000000000000000000034",
+      "kind": "task",
+      "labels": [],
+      "last_seq": 272,
+      "notes": [],
+      "open_blockers": [],
+      "origin": {
+        "ref": "enrolment-request",
+        "source": "person"
+      },
+      "pinned_context": [],
+      "project": "pj_01JBEXAMPLE00000000000001",
+      "ready": false,
+      "refs": {},
+      "reopens": [],
+      "repo": {
+        "host": "github.com",
+        "name": "service",
+        "owner": "example"
+      },
+      "runs": {},
+      "split_into": [],
+      "state": "cancelled",
+      "title": "Enrol agent-epsilon",
+      "unblock_count": 0
+    },
+    "tk_01JB000000000000000000035": {
+      "blocked_by": [],
+      "body": "Finding cluster `Session cookie without SameSite` reported by run run-r30.",
+      "child_summaries": {},
+      "children": [],
+      "claim": {
+        "claim_event": "74e0048558ecee216884dbb6d377d8284d66a638bad9a1f2417bbbb2413e84b3",
+        "holder": "c0e934d38ac52641321635533b23b22f564587d339b178e4908b0b4983e126c4",
+        "intent": "fix",
+        "lease_s": 600,
+        "lease_until": 1761343112,
+        "on_sha": "sha-main-001",
+        "renewals": 0,
+        "taken_at": 1761342512
+      },
+      "claimable": false,
+      "close_history": [],
+      "cluster_key": "ck:session-cookie-without-samesite",
+      "covers": [
+        "fp:o1"
+      ],
+      "created_by": "5378bd8153ac13952abdc9d876039f5666e9c8f374be64f3a1b26cfec948a78d",
+      "created_event": "ffd0a6ceaa0239efa36ff630c148f357ba25d96ee1b320724b1469c323fa6eda",
+      "created_seq": 273,
+      "declaration_ref": "docs/changes/auth-hardening.md#am-39",
+      "dependency_blocked": false,
+      "depth": 1,
+      "done_blockers": [],
+      "edges": [],
+      "event_count": 13,
+      "external_events": [],
+      "for": [],
+      "fp_scheme": "fp-v0",
+      "gate_history": [
+        {
+          "approvals": [
+            {
+              "by": "28aff74adb3f05e58f67bbee2aa9f33a8d598659b9ebced64abfde72a845751c",
+              "event": "5ce05b3450c41ec187bee20286de1463d85e34c07195fba42b686b0eab1a2de5",
+              "seq": 288
+            }
+          ],
+          "cleared_by": "5378bd8153ac13952abdc9d876039f5666e9c8f374be64f3a1b26cfec948a78d",
+          "cleared_seq": 289,
+          "kind": "budget_override",
+          "opened_by": "5378bd8153ac13952abdc9d876039f5666e9c8f374be64f3a1b26cfec948a78d",
+          "opened_seq": 285,
+          "ref": "budget:agent-epsilon-cents:2025-10"
+        }
+      ],
+      "gated": false,
+      "goals": [],
+      "id": "tk_01JB000000000000000000035",
+      "kind": "issue",
+      "labels": [],
+      "last_claim_end": {
+        "at": 1761342497,
+        "claim_event": "c6423b89d00a474aa7b0070f92e991da939813b9b099e37f02964837e9385a6e",
+        "holder": "c0e934d38ac52641321635533b23b22f564587d339b178e4908b0b4983e126c4",
+        "how": "released",
+        "reason": "abandoned",
+        "seq": 287
+      },
+      "last_seen": {
+        "at": 1761342484,
+        "run_id": "run-r30",
+        "sha": "sha-main-050"
+      },
+      "last_seq": 299,
+      "linked_changes": [],
+      "notes": [
+        {
+          "by": "5378bd8153ac13952abdc9d876039f5666e9c8f374be64f3a1b26cfec948a78d",
+          "event": "00893240bb2e4480592fd9b8fc05677e5a40530a46099eefcc4eec0541f4a077",
+          "layer": "working",
+          "pin": false,
+          "seq": 282,
+          "superseded": false,
+          "text": "budget agent-epsilon-cents: 420 of 500 billed_cents in window 2025-10 (80% warning)"
+        }
+      ],
+      "open_blockers": [],
+      "opened_at": {
+        "at": 1761342483,
+        "run_id": "run-r30",
+        "sha": "sha-main-050"
+      },
+      "origin": {
+        "ref": "run-r30",
+        "source": "run"
+      },
+      "pinned_context": [],
+      "project": "pj_01JBEXAMPLE00000000000001",
+      "ready": true,
+      "refs": {},
+      "reopens": [],
+      "repo": {
+        "host": "github.com",
+        "name": "service",
+        "owner": "example"
+      },
+      "runs": {
+        "run-r30": {
+          "first_seq": 274,
+          "fp_scheme": "fp-v0",
+          "gone": [],
+          "seen": [
+            "fp:o1"
+          ],
+          "sha": "sha-main-050"
+        }
+      },
+      "severity": "medium",
+      "split_into": [],
+      "state": "ready",
+      "title": "Session cookie without SameSite",
+      "unblock_count": 0
+    },
+    "tk_01JB000000000000000000036": {
+      "blocked_by": [],
+      "body": "Finding cluster `Login form autocomplete on password` reported by run run-r30.",
+      "child_summaries": {},
+      "children": [],
+      "claimable": true,
+      "close_history": [],
+      "cluster_key": "ck:login-form-autocomplete-on-password",
+      "covers": [
+        "fp:o2"
+      ],
+      "created_by": "5378bd8153ac13952abdc9d876039f5666e9c8f374be64f3a1b26cfec948a78d",
+      "created_event": "2ea64b0ba0d103c0583d4a55634a8516b3ebdb610b59136bc655b3e24ea57ccc",
+      "created_seq": 275,
+      "declaration_ref": "docs/changes/auth-hardening.md#am-39",
+      "dependency_blocked": false,
+      "depth": 1,
+      "done_blockers": [],
+      "edges": [],
+      "event_count": 10,
+      "external_events": [],
+      "external_state": {
+        "actor": "person-c",
+        "external_status": "In Progress",
+        "from": "ready",
+        "seq": 302,
+        "source": {
+          "actor": "acct-5b10",
+          "delivered_at": 1761342638,
+          "id": "10931",
+          "system": "jira",
+          "url": "https://tracker.example/browse/WG-9",
+          "via": "webhook"
+        },
+        "system": "jira",
+        "to": "in_progress"
+      },
+      "for": [],
+      "fp_scheme": "fp-v0",
+      "gate_history": [
+        {
+          "approvals": [
+            {
+              "by": "a9b864cba35032392b717fbbd0af60f6779ae4498b9a9bbf5cec3ee2b1bb8bd3",
+              "event": "41c89f4b259bbb234f63a541c1b0d695cbfeda2ff7cd4c21e723ad6ba191e43a",
+              "seq": 293
+            },
+            {
+              "by": "a6648d27d38c9d77632701eb7aba7c1573c877a94c24147a7377ebb6bf26aa4f",
+              "event": "f2e41bd67e744242bc77b5fc8395814354d1094ef094cd77a26147411b3ce599",
+              "seq": 294
+            }
+          ],
+          "cleared_by": "5378bd8153ac13952abdc9d876039f5666e9c8f374be64f3a1b26cfec948a78d",
+          "cleared_seq": 295,
+          "kind": "decision",
+          "opened_by": "a9b864cba35032392b717fbbd0af60f6779ae4498b9a9bbf5cec3ee2b1bb8bd3",
+          "opened_seq": 292,
+          "ref": "DEC-7"
+        }
+      ],
+      "gated": false,
+      "goals": [],
+      "id": "tk_01JB000000000000000000036",
+      "kind": "issue",
+      "labels": [],
+      "last_seen": {
+        "at": 1761342486,
+        "run_id": "run-r30",
+        "sha": "sha-main-050"
+      },
+      "last_seq": 303,
+      "linked_changes": [
+        "tk_01JB000000000000000000037"
+      ],
+      "notes": [
+        {
+          "by": "b6167fe507e58693832d9b76036ae811f8d466e4154598231da25d777adfee53",
+          "event": "adb27eaf362e0c581f175e9333a55add8a1b470cba4afd56c680a67273b8547e",
+          "layer": "working",
+          "pin": false,
+          "seq": 301,
+          "superseded": false,
+          "text": "tagged by the client; the log ignores the tag"
+        }
+      ],
+      "open_blockers": [],
+      "opened_at": {
+        "at": 1761342485,
+        "run_id": "run-r30",
+        "sha": "sha-main-050"
+      },
+      "origin": {
+        "ref": "run-r30",
+        "source": "run"
+      },
+      "pinned_context": [],
+      "project": "pj_01JBEXAMPLE00000000000001",
+      "ready": true,
+      "refs": {
+        "jira": {
+          "external_id": "10009",
+          "fields_owned": [],
+          "synced": {
+            "direction": "in",
+            "external_version": "2026-10-25T16:01:00.000+0000",
+            "fields": [
+              "status"
+            ],
+            "seq": 303
+          },
+          "synced_in": {
+            "direction": "in",
+            "external_version": "2026-10-25T16:01:00.000+0000",
+            "fields": [
+              "status"
+            ],
+            "seq": 303
+          }
+        }
+      },
+      "reopens": [],
+      "repo": {
+        "host": "github.com",
+        "name": "service",
+        "owner": "example"
+      },
+      "runs": {
+        "run-r30": {
+          "first_seq": 276,
+          "fp_scheme": "fp-v0",
+          "gone": [],
+          "seen": [
+            "fp:o2"
+          ],
+          "sha": "sha-main-050"
+        }
+      },
+      "severity": "low",
+      "split_into": [],
+      "state": "ready",
+      "title": "Login form autocomplete on password",
+      "unblock_count": 0
+    },
+    "tk_01JB000000000000000000037": {
+      "base_sha": "sha-base-77",
+      "blocked_by": [],
+      "child_summaries": {},
+      "children": [],
+      "claimable": true,
+      "close_history": [],
+      "covers": [],
+      "created_by": "b6167fe507e58693832d9b76036ae811f8d466e4154598231da25d777adfee53",
+      "created_event": "fbe8927f1618d743cd5737555419f19f14171c4b8923c4602101c1ba9e732f2e",
+      "created_seq": 304,
+      "dependency_blocked": false,
+      "depth": 1,
+      "done_blockers": [],
+      "edges": [],
+      "event_count": 2,
+      "external_events": [
+        {
+          "event": "synchronized",
+          "external_status": "open",
+          "head_sha": "sha-pr77-002",
+          "ref": "https://github.com/example/service/pull/77",
+          "seq": 305,
+          "source": {
+            "actor": "octo-dev",
+            "delivered_at": 1761342641,
+            "id": "gh-delivery-77b",
+            "system": "github",
+            "url": "https://github.com/example/service/pull/77",
+            "via": "webhook"
+          },
+          "system": "github"
+        }
+      ],
+      "for": [
+        "tk_01JB000000000000000000036"
+      ],
+      "gate_history": [],
+      "gated": false,
+      "goals": [],
+      "head_sha": "sha-pr77-002",
+      "id": "tk_01JB000000000000000000037",
+      "kind": "change",
+      "labels": [],
+      "last_seq": 305,
+      "notes": [],
+      "open_blockers": [],
+      "origin": {
+        "ref": "agent-alpha",
+        "source": "agent"
+      },
+      "pinned_context": [],
+      "pr": {
+        "host": "github.com",
+        "number": 77,
+        "owner": "example",
+        "repo": "service"
+      },
+      "pr_status": "synchronized",
+      "project": "pj_01JBEXAMPLE00000000000001",
+      "ready": true,
+      "refs": {},
+      "reopens": [],
+      "repo": {
+        "host": "github.com",
+        "name": "service",
+        "owner": "example"
+      },
+      "runs": {},
+      "split_into": [],
+      "state": "in_review",
+      "title": "Carry provenance on external events",
+      "unblock_count": 0
+    },
+    "tk_01JB000000000000000000038": {
+      "blocked_by": [],
+      "body": "Finding cluster `Session cookie without SameSite` reported by run run-r24.",
+      "child_summaries": {},
+      "children": [],
+      "claimable": true,
+      "close_history": [],
+      "cluster_key": "ck:session-cookie-without-samesite",
+      "covers": [
+        "fp:v1"
+      ],
+      "created_by": "5378bd8153ac13952abdc9d876039f5666e9c8f374be64f3a1b26cfec948a78d",
+      "created_event": "7d682a7dd69649b640cfb5c4912b3b0928d4307339b7933a862b3ad6fc94a3da",
+      "created_seq": 306,
+      "declaration_ref": "docs/changes/auth-hardening.md#am-39",
+      "dependency_blocked": false,
+      "depth": 1,
+      "done_blockers": [],
+      "edges": [],
+      "event_count": 8,
+      "external_events": [],
+      "for": [],
+      "fp_scheme": "fp-v0",
+      "gate_history": [
+        {
+          "cleared_by": "a9b864cba35032392b717fbbd0af60f6779ae4498b9a9bbf5cec3ee2b1bb8bd3",
+          "cleared_seq": 312,
+          "kind": "human_input",
+          "opened_by": "b6167fe507e58693832d9b76036ae811f8d466e4154598231da25d777adfee53",
+          "opened_seq": 311,
+          "ref": "claim:d0c7ae514f1b29cad104741af53c6d3c37dc139e274d84522f23683ab81722a6"
+        }
+      ],
+      "gated": false,
+      "goals": [],
+      "id": "tk_01JB000000000000000000038",
+      "kind": "issue",
+      "labels": [],
+      "last_claim_end": {
+        "at": 1761342714,
+        "claim_event": "d0c7ae514f1b29cad104741af53c6d3c37dc139e274d84522f23683ab81722a6",
+        "holder": "b6167fe507e58693832d9b76036ae811f8d466e4154598231da25d777adfee53",
+        "how": "released",
+        "reason": "needs_input",
+        "seq": 311
+      },
+      "last_seen": {
+        "at": 1761342710,
+        "run_id": "run-r24",
+        "sha": "sha-main-041"
+      },
+      "last_seq": 313,
+      "linked_changes": [],
+      "notes": [],
+      "open_blockers": [],
+      "opened_at": {
+        "at": 1761342709,
+        "run_id": "run-r24",
+        "sha": "sha-main-041"
+      },
+      "origin": {
+        "ref": "run-r24",
+        "source": "run"
+      },
+      "pinned_context": [],
+      "project": "pj_01JBEXAMPLE00000000000001",
+      "ready": true,
+      "refs": {},
+      "reopens": [],
+      "repo": {
+        "host": "github.com",
+        "name": "service",
+        "owner": "example"
+      },
+      "runs": {
+        "run-r24": {
+          "first_seq": 307,
+          "fp_scheme": "fp-v0",
+          "gone": [],
+          "seen": [
+            "fp:v1"
+          ],
+          "sha": "sha-main-041"
+        }
+      },
+      "severity": "medium",
+      "split_into": [],
+      "state": "ready",
+      "title": "Session cookie without SameSite",
+      "unblock_count": 0
+    },
+    "tk_01JB000000000000000000039": {
+      "blocked_by": [],
+      "body": "Finding cluster `Logout keeps the refresh token` reported by run run-r24.",
+      "child_summaries": {},
+      "children": [],
+      "claimable": true,
+      "close_history": [],
+      "cluster_key": "ck:logout-keeps-the-refresh-token",
+      "covers": [
+        "fp:v2"
+      ],
+      "created_by": "5378bd8153ac13952abdc9d876039f5666e9c8f374be64f3a1b26cfec948a78d",
+      "created_event": "a4e51c62618a809aa67e33082662e620c8f6b928d2dfe021245aeafa59db57d6",
+      "created_seq": 314,
+      "declaration_ref": "docs/changes/auth-hardening.md#am-39",
+      "dependency_blocked": false,
+      "depth": 1,
+      "done_blockers": [],
+      "edges": [],
+      "event_count": 7,
+      "external_events": [],
+      "for": [],
+      "fp_scheme": "fp-v0",
+      "gate_history": [
+        {
+          "cleared_by": "28aff74adb3f05e58f67bbee2aa9f33a8d598659b9ebced64abfde72a845751c",
+          "cleared_seq": 319,
+          "kind": "human_input",
+          "opened_by": "b6167fe507e58693832d9b76036ae811f8d466e4154598231da25d777adfee53",
+          "opened_seq": 317,
+          "ref": "job:job-0042/needs_input"
+        }
+      ],
+      "gated": false,
+      "goals": [],
+      "id": "tk_01JB000000000000000000039",
+      "kind": "issue",
+      "labels": [],
+      "last_claim_end": {
+        "at": 1761342721,
+        "claim_event": "eaf27b9d6bc09af3de97dd12d9c3a8bb1b809dcc2b878d63ac6ca64f9106fcbf",
+        "holder": "b6167fe507e58693832d9b76036ae811f8d466e4154598231da25d777adfee53",
+        "how": "released",
+        "reason": "needs_input",
+        "seq": 318
+      },
+      "last_seen": {
+        "at": 1761342718,
+        "run_id": "run-r24",
+        "sha": "sha-main-041"
+      },
+      "last_seq": 320,
+      "linked_changes": [],
+      "notes": [],
+      "open_blockers": [],
+      "opened_at": {
+        "at": 1761342717,
+        "run_id": "run-r24",
+        "sha": "sha-main-041"
+      },
+      "origin": {
+        "ref": "run-r24",
+        "source": "run"
+      },
+      "pinned_context": [],
+      "project": "pj_01JBEXAMPLE00000000000001",
+      "ready": true,
+      "refs": {},
+      "reopens": [],
+      "repo": {
+        "host": "github.com",
+        "name": "service",
+        "owner": "example"
+      },
+      "runs": {
+        "run-r24": {
+          "first_seq": 315,
+          "fp_scheme": "fp-v0",
+          "gone": [],
+          "seen": [
+            "fp:v2"
+          ],
+          "sha": "sha-main-041"
+        }
+      },
+      "severity": "high",
+      "split_into": [],
+      "state": "ready",
+      "title": "Logout keeps the refresh token",
+      "unblock_count": 0
+    },
+    "tk_01JB000000000000000000040": {
+      "blocked_by": [],
+      "body": "Finding cluster `Password hint shows its length` reported by run run-r24.",
+      "child_summaries": {},
+      "children": [],
+      "claimable": true,
+      "close_history": [],
+      "cluster_key": "ck:password-hint-shows-its-length",
+      "covers": [
+        "fp:v3"
+      ],
+      "created_by": "5378bd8153ac13952abdc9d876039f5666e9c8f374be64f3a1b26cfec948a78d",
+      "created_event": "e0c9a6f3fbec47f57c5097494b48e036f7e57b7b5269d3301128f5f9d875bfed",
+      "created_seq": 321,
+      "declaration_ref": "docs/changes/auth-hardening.md#am-39",
+      "dependency_blocked": false,
+      "depth": 1,
+      "done_blockers": [],
+      "edges": [],
+      "event_count": 8,
+      "external_events": [],
+      "for": [],
+      "fp_scheme": "fp-v0",
+      "gate_history": [
+        {
+          "cleared_by": "b6167fe507e58693832d9b76036ae811f8d466e4154598231da25d777adfee53",
+          "cleared_seq": 326,
+          "kind": "approval",
+          "opened_by": "b6167fe507e58693832d9b76036ae811f8d466e4154598231da25d777adfee53",
+          "opened_seq": 325,
+          "ref": "job:job-0043/review"
+        }
+      ],
+      "gated": false,
+      "goals": [],
+      "id": "tk_01JB000000000000000000040",
+      "kind": "issue",
+      "labels": [],
+      "last_claim_end": {
+        "at": 1761342734,
+        "claim_event": "16459f59dceced98dd61910c87f78e7cdeae49711a9975db61c5f2f49889cc5d",
+        "holder": "b6167fe507e58693832d9b76036ae811f8d466e4154598231da25d777adfee53",
+        "how": "released",
+        "reason": "abandoned",
+        "seq": 328
+      },
+      "last_seen": {
+        "at": 1761342726,
+        "run_id": "run-r24",
+        "sha": "sha-main-041"
+      },
+      "last_seq": 328,
+      "linked_changes": [],
+      "notes": [],
+      "open_blockers": [],
+      "opened_at": {
+        "at": 1761342725,
+        "run_id": "run-r24",
+        "sha": "sha-main-041"
+      },
+      "origin": {
+        "ref": "run-r24",
+        "source": "run"
+      },
+      "pinned_context": [],
+      "project": "pj_01JBEXAMPLE00000000000001",
+      "ready": true,
+      "refs": {},
+      "reopens": [],
+      "repo": {
+        "host": "github.com",
+        "name": "service",
+        "owner": "example"
+      },
+      "runs": {
+        "run-r24": {
+          "first_seq": 322,
+          "fp_scheme": "fp-v0",
+          "gone": [],
+          "seen": [
+            "fp:v3"
+          ],
+          "sha": "sha-main-041"
+        }
+      },
+      "severity": "low",
+      "split_into": [],
+      "state": "ready",
+      "title": "Password hint shows its length",
+      "unblock_count": 0
+    },
+    "tk_01JB000000000000000000041": {
+      "blocked_by": [],
+      "body": "Finding cluster `Lockout counter resets on a new session` reported by run run-r24.",
+      "child_summaries": {},
+      "children": [],
+      "claimable": true,
+      "close_history": [],
+      "cluster_key": "ck:lockout-counter-resets-on-a-new-session",
+      "covers": [
+        "fp:v4"
+      ],
+      "created_by": "5378bd8153ac13952abdc9d876039f5666e9c8f374be64f3a1b26cfec948a78d",
+      "created_event": "d7eaf48113c9db4126ec80fb8dcf0164bd5634de41f0ff8fdbd7c2e3df917975",
+      "created_seq": 329,
+      "declaration_ref": "docs/changes/auth-hardening.md#am-39",
+      "dependency_blocked": false,
+      "depth": 1,
+      "done_blockers": [],
+      "edges": [],
+      "event_count": 10,
+      "external_events": [],
+      "for": [],
+      "fp_scheme": "fp-v0",
+      "gate_history": [
+        {
+          "cleared_by": "a9b864cba35032392b717fbbd0af60f6779ae4498b9a9bbf5cec3ee2b1bb8bd3",
+          "cleared_seq": 333,
+          "kind": "human_input",
+          "opened_by": "b6167fe507e58693832d9b76036ae811f8d466e4154598231da25d777adfee53",
+          "opened_seq": 332,
+          "ref": "INPUT-31"
+        },
+        {
+          "cleared_by": "28aff74adb3f05e58f67bbee2aa9f33a8d598659b9ebced64abfde72a845751c",
+          "cleared_seq": 336,
+          "kind": "approval",
+          "opened_by": "a9b864cba35032392b717fbbd0af60f6779ae4498b9a9bbf5cec3ee2b1bb8bd3",
+          "opened_seq": 335,
+          "ref": "job:job-0044/review"
+        }
+      ],
+      "gated": false,
+      "goals": [],
+      "id": "tk_01JB000000000000000000041",
+      "kind": "issue",
+      "labels": [],
+      "last_claim_end": {
+        "at": 1761342746,
+        "claim_event": "7bb34e5d099b183d3379a42d341195716e85c46b5cf6bc475e22243b898c0713",
+        "holder": "b6167fe507e58693832d9b76036ae811f8d466e4154598231da25d777adfee53",
+        "how": "released",
+        "reason": "done",
+        "seq": 338
+      },
+      "last_seen": {
+        "at": 1761342736,
+        "run_id": "run-r24",
+        "sha": "sha-main-041"
+      },
+      "last_seq": 338,
+      "linked_changes": [],
+      "notes": [],
+      "open_blockers": [],
+      "opened_at": {
+        "at": 1761342735,
+        "run_id": "run-r24",
+        "sha": "sha-main-041"
+      },
+      "origin": {
+        "ref": "run-r24",
+        "source": "run"
+      },
+      "pinned_context": [],
+      "project": "pj_01JBEXAMPLE00000000000001",
+      "ready": true,
+      "refs": {},
+      "reopens": [],
+      "repo": {
+        "host": "github.com",
+        "name": "service",
+        "owner": "example"
+      },
+      "runs": {
+        "run-r24": {
+          "first_seq": 330,
+          "fp_scheme": "fp-v0",
+          "gone": [],
+          "seen": [
+            "fp:v4"
+          ],
+          "sha": "sha-main-041"
+        }
+      },
+      "severity": "medium",
+      "split_into": [],
+      "state": "ready",
+      "title": "Lockout counter resets on a new session",
+      "unblock_count": 0
+    },
+    "tk_01JB000000000000000000042": {
+      "blocked_by": [],
+      "body": "Finding cluster `Remember-me token never rotates` reported by run run-r25.",
+      "child_summaries": {},
+      "children": [],
+      "claimable": true,
+      "close_history": [],
+      "cluster_key": "ck:remember-me-token-never-rotates",
+      "covers": [
+        "fp:v5"
+      ],
+      "created_by": "5378bd8153ac13952abdc9d876039f5666e9c8f374be64f3a1b26cfec948a78d",
+      "created_event": "c0f9b884a6c57556baeee86e399926ed7d92e202cd87b218c052e2f169ec5877",
+      "created_seq": 339,
+      "declaration_ref": "docs/changes/auth-hardening.md#am-39",
+      "dependency_blocked": false,
+      "depth": 1,
+      "done_blockers": [],
+      "edges": [],
+      "event_count": 9,
+      "external_events": [],
+      "for": [],
+      "fp_scheme": "fp-v0",
+      "gate_history": [
+        {
+          "cleared_by": "b6167fe507e58693832d9b76036ae811f8d466e4154598231da25d777adfee53",
+          "cleared_seq": 345,
+          "kind": "approval",
+          "opened_by": "b6167fe507e58693832d9b76036ae811f8d466e4154598231da25d777adfee53",
+          "opened_seq": 344,
+          "ref": "job:job-0045/review"
+        }
+      ],
+      "gated": false,
+      "goals": [],
+      "id": "tk_01JB000000000000000000042",
+      "kind": "issue",
+      "labels": [],
+      "last_claim_end": {
+        "at": 1761342816,
+        "claim_event": "b967d555b40e3fca29898713e447c92ae827d5a58ff30ca887aa2998720a6ebe",
+        "holder": "b6167fe507e58693832d9b76036ae811f8d466e4154598231da25d777adfee53",
+        "how": "released",
+        "reason": "done",
+        "seq": 347
+      },
+      "last_seen": {
+        "at": 1761342808,
+        "run_id": "run-r25",
+        "sha": "sha-main-042"
+      },
+      "last_seq": 347,
+      "linked_changes": [],
+      "notes": [],
+      "open_blockers": [],
+      "opened_at": {
+        "at": 1761342807,
+        "run_id": "run-r25",
+        "sha": "sha-main-042"
+      },
+      "origin": {
+        "ref": "run-r25",
+        "source": "run"
+      },
+      "pinned_context": [],
+      "project": "pj_01JBEXAMPLE00000000000001",
+      "ready": true,
+      "refs": {},
+      "reopens": [],
+      "repo": {
+        "host": "github.com",
+        "name": "service",
+        "owner": "example"
+      },
+      "runs": {
+        "run-r25": {
+          "first_seq": 340,
+          "fp_scheme": "fp-v0",
+          "gone": [],
+          "seen": [
+            "fp:v5"
+          ],
+          "sha": "sha-main-042"
+        }
+      },
+      "severity": "medium",
+      "split_into": [],
+      "state": "verifying",
+      "title": "Remember-me token never rotates",
+      "unblock_count": 0
+    },
+    "tk_01JB000000000000000000043": {
+      "blocked_by": [],
+      "body": "Finding cluster `Email change skips re-authentication` reported by run run-r25.",
+      "child_summaries": {},
+      "children": [],
+      "claimable": true,
+      "close_history": [],
+      "cluster_key": "ck:email-change-skips-re-authentication",
+      "covers": [
+        "fp:v6"
+      ],
+      "created_by": "5378bd8153ac13952abdc9d876039f5666e9c8f374be64f3a1b26cfec948a78d",
+      "created_event": "c283a449c1851b0041a8e9a15c2cc76ae676e0e835445a9883002b22981ff906",
+      "created_seq": 348,
+      "declaration_ref": "docs/changes/auth-hardening.md#am-39",
+      "dependency_blocked": false,
+      "depth": 1,
+      "done_blockers": [],
+      "edges": [],
+      "event_count": 9,
+      "external_events": [],
+      "for": [],
+      "fp_scheme": "fp-v0",
+      "gate_history": [
+        {
+          "cleared_by": "a9b864cba35032392b717fbbd0af60f6779ae4498b9a9bbf5cec3ee2b1bb8bd3",
+          "cleared_seq": 354,
+          "kind": "human_input",
+          "opened_by": "b6167fe507e58693832d9b76036ae811f8d466e4154598231da25d777adfee53",
+          "opened_seq": 353,
+          "ref": "job:job-0046/ask:fix"
+        }
+      ],
+      "gated": false,
+      "goals": [],
+      "id": "tk_01JB000000000000000000043",
+      "kind": "issue",
+      "labels": [],
+      "last_claim_end": {
+        "at": 1761342826,
+        "claim_event": "c4e9186c6ee2e9d595bb102077d3fd6727b552c666b0184ae7a6444088c7886b",
+        "holder": "b6167fe507e58693832d9b76036ae811f8d466e4154598231da25d777adfee53",
+        "how": "released",
+        "reason": "done",
+        "seq": 356
+      },
+      "last_seen": {
+        "at": 1761342818,
+        "run_id": "run-r25",
+        "sha": "sha-main-042"
+      },
+      "last_seq": 356,
+      "linked_changes": [],
+      "notes": [],
+      "open_blockers": [],
+      "opened_at": {
+        "at": 1761342817,
+        "run_id": "run-r25",
+        "sha": "sha-main-042"
+      },
+      "origin": {
+        "ref": "run-r25",
+        "source": "run"
+      },
+      "pinned_context": [],
+      "project": "pj_01JBEXAMPLE00000000000001",
+      "ready": true,
+      "refs": {},
+      "reopens": [],
+      "repo": {
+        "host": "github.com",
+        "name": "service",
+        "owner": "example"
+      },
+      "runs": {
+        "run-r25": {
+          "first_seq": 349,
+          "fp_scheme": "fp-v0",
+          "gone": [],
+          "seen": [
+            "fp:v6"
+          ],
+          "sha": "sha-main-042"
+        }
+      },
+      "severity": "high",
+      "split_into": [],
+      "state": "in_review",
+      "title": "Email change skips re-authentication",
+      "unblock_count": 0
+    },
+    "tk_01JB000000000000000000044": {
+      "blocked_by": [],
+      "body": "Finding cluster `Audit log drops events under load` reported by run run-r26.",
+      "child_summaries": {},
+      "children": [],
+      "claimable": false,
+      "close_history": [],
+      "cluster_key": "ck:audit-log-drops-events-under-load",
+      "covers": [
+        "fp:v7"
+      ],
+      "created_by": "5378bd8153ac13952abdc9d876039f5666e9c8f374be64f3a1b26cfec948a78d",
+      "created_event": "ef4ba7ec13aa6410bc359b295eacd4077967baa51cd7c0b512d33f240c6f4123",
+      "created_seq": 357,
+      "declaration_ref": "docs/changes/auth-hardening.md#am-39",
+      "dependency_blocked": false,
+      "depth": 1,
+      "done_blockers": [],
+      "edges": [],
+      "event_count": 5,
+      "external_events": [],
+      "for": [],
+      "fp_scheme": "fp-v0",
+      "gate_history": [],
+      "gated": false,
+      "goals": [],
+      "id": "tk_01JB000000000000000000044",
+      "kind": "issue",
+      "labels": [],
+      "last_claim_end": {
+        "at": 1761342891,
+        "claim_event": "738d3815a588d52d23abae0141adeccfe5f4fa301b7e5304240a9ab39a0362b1",
+        "holder": "41a6e3e6821b0bf994169801964e1e7a8c7556a94f7daf806b0c4772fe9f60b9",
+        "how": "released",
+        "reason": "blocked",
+        "seq": 361
+      },
+      "last_seen": {
+        "at": 1761342888,
+        "run_id": "run-r26",
+        "sha": "sha-main-043"
+      },
+      "last_seq": 361,
+      "linked_changes": [],
+      "notes": [],
+      "open_blockers": [],
+      "opened_at": {
+        "at": 1761342887,
+        "run_id": "run-r26",
+        "sha": "sha-main-043"
+      },
+      "origin": {
+        "ref": "run-r26",
+        "source": "run"
+      },
+      "pinned_context": [],
+      "project": "pj_01JBEXAMPLE00000000000001",
+      "ready": false,
+      "refs": {},
+      "reopens": [],
+      "repo": {
+        "host": "github.com",
+        "name": "service",
+        "owner": "example"
+      },
+      "runs": {
+        "run-r26": {
+          "first_seq": 358,
+          "fp_scheme": "fp-v0",
+          "gone": [],
+          "seen": [
+            "fp:v7"
+          ],
+          "sha": "sha-main-043"
+        }
+      },
+      "severity": "high",
+      "split_into": [],
+      "state": "blocked",
+      "title": "Audit log drops events under load",
+      "unblock_count": 0
+    },
+    "tk_01JB000000000000000000045": {
+      "blocked_by": [],
+      "body": "Finding cluster `Rate limiter ignores proxy headers` reported by run run-r26.",
+      "child_summaries": {},
+      "children": [],
+      "claimable": true,
+      "close_history": [],
+      "cluster_key": "ck:rate-limiter-ignores-proxy-headers",
+      "covers": [
+        "fp:v8"
+      ],
+      "created_by": "5378bd8153ac13952abdc9d876039f5666e9c8f374be64f3a1b26cfec948a78d",
+      "created_event": "ed622286dbc7591938d29e6d5cdbe6f7ed1a3aac9567069ca76686afbf96deb6",
+      "created_seq": 362,
+      "declaration_ref": "docs/changes/auth-hardening.md#am-39",
+      "dependency_blocked": false,
+      "depth": 1,
+      "done_blockers": [],
+      "edges": [],
+      "event_count": 7,
+      "external_events": [],
+      "for": [],
+      "fp_scheme": "fp-v0",
+      "gate_history": [],
+      "gated": false,
+      "goals": [],
+      "id": "tk_01JB000000000000000000045",
+      "kind": "issue",
+      "labels": [],
+      "last_claim_end": {
+        "at": 1761342899,
+        "claim_event": "b2a180248d195724f73173c2300c91d316f5102696b01bae49c130d28c248216",
+        "holder": "eb35d19ca44fe3577f61c424381c14037e14b35c41b010ae664b88bb60c5951a",
+        "how": "released",
+        "reason": "done",
+        "seq": 368
+      },
+      "last_seen": {
+        "at": 1761342894,
+        "run_id": "run-r26",
+        "sha": "sha-main-043"
+      },
+      "last_seq": 368,
+      "linked_changes": [],
+      "notes": [],
+      "open_blockers": [],
+      "opened_at": {
+        "at": 1761342893,
+        "run_id": "run-r26",
+        "sha": "sha-main-043"
+      },
+      "origin": {
+        "ref": "run-r26",
+        "source": "run"
+      },
+      "pinned_context": [],
+      "project": "pj_01JBEXAMPLE00000000000001",
+      "ready": true,
+      "refs": {},
+      "reopens": [],
+      "repo": {
+        "host": "github.com",
+        "name": "service",
+        "owner": "example"
+      },
+      "runs": {
+        "run-r26": {
+          "first_seq": 363,
+          "fp_scheme": "fp-v0",
+          "gone": [],
+          "seen": [
+            "fp:v8"
+          ],
+          "sha": "sha-main-043"
+        }
+      },
+      "severity": "medium",
+      "split_into": [],
+      "state": "ready",
+      "title": "Rate limiter ignores proxy headers",
+      "unblock_count": 0
+    },
+    "tk_01JB000000000000000000046": {
+      "blocked_by": [],
+      "body": "Finding cluster `Export job leaks temp files` reported by run run-r26.",
+      "child_summaries": {},
+      "children": [],
+      "claimable": false,
+      "close_history": [],
+      "cluster_key": "ck:export-job-leaks-temp-files",
+      "covers": [
+        "fp:v9"
+      ],
+      "created_by": "5378bd8153ac13952abdc9d876039f5666e9c8f374be64f3a1b26cfec948a78d",
+      "created_event": "8cbc864314141fbe193517edf47fbd6fa6cbcc9df8a991fa25030313a9ff3c5c",
+      "created_seq": 369,
+      "declaration_ref": "docs/changes/auth-hardening.md#am-39",
+      "dependency_blocked": false,
+      "depth": 1,
+      "done_blockers": [],
+      "edges": [],
+      "event_count": 5,
+      "external_events": [],
+      "for": [],
+      "fp_scheme": "fp-v0",
+      "gate_history": [],
+      "gated": false,
+      "goals": [],
+      "id": "tk_01JB000000000000000000046",
+      "kind": "issue",
+      "labels": [],
+      "last_claim_end": {
+        "at": 1761342904,
+        "claim_event": "6888254875f63209b6d1393e5970a0fcccb4af3603f12390c38025748307d8be",
+        "holder": "41a6e3e6821b0bf994169801964e1e7a8c7556a94f7daf806b0c4772fe9f60b9",
+        "how": "released",
+        "reason": "blocked",
+        "seq": 373
+      },
+      "last_seen": {
+        "at": 1761342901,
+        "run_id": "run-r26",
+        "sha": "sha-main-043"
+      },
+      "last_seq": 373,
+      "linked_changes": [],
+      "notes": [],
+      "open_blockers": [],
+      "opened_at": {
+        "at": 1761342900,
+        "run_id": "run-r26",
+        "sha": "sha-main-043"
+      },
+      "origin": {
+        "ref": "run-r26",
+        "source": "run"
+      },
+      "pinned_context": [],
+      "project": "pj_01JBEXAMPLE00000000000001",
+      "ready": false,
+      "refs": {},
+      "reopens": [],
+      "repo": {
+        "host": "github.com",
+        "name": "service",
+        "owner": "example"
+      },
+      "runs": {
+        "run-r26": {
+          "first_seq": 370,
+          "fp_scheme": "fp-v0",
+          "gone": [],
+          "seen": [
+            "fp:v9"
+          ],
+          "sha": "sha-main-043"
+        }
+      },
+      "severity": "low",
+      "split_into": [],
+      "state": "blocked",
+      "title": "Export job leaks temp files",
+      "unblock_count": 0
+    },
+    "tk_01JB000000000000000000048": {
+      "blocked_by": [],
+      "child_summaries": {},
+      "children": [],
+      "claimable": true,
+      "close_history": [],
+      "covers": [],
+      "created_by": "a9b864cba35032392b717fbbd0af60f6779ae4498b9a9bbf5cec3ee2b1bb8bd3",
+      "created_event": "836e369ff071519d9904214a391675cd4489826fa57d8b9fe4eeea54d787e4e7",
+      "created_seq": 377,
+      "dependency_blocked": false,
+      "depth": 1,
+      "done_blockers": [],
+      "edges": [],
+      "event_count": 1,
+      "external_events": [],
+      "for": [],
+      "gate_history": [],
+      "gated": false,
+      "goals": [],
+      "id": "tk_01JB000000000000000000048",
+      "kind": "issue",
+      "labels": [],
+      "last_seq": 377,
+      "linked_changes": [
+        "tk_01JB000000000000000000049"
+      ],
+      "notes": [],
+      "open_blockers": [],
+      "origin": {
+        "ref": "triage",
+        "source": "person"
+      },
+      "pinned_context": [],
+      "project": "pj_01JBEXAMPLE00000000000001",
+      "ready": true,
+      "refs": {},
+      "reopens": [],
+      "repo": {
+        "host": "github.com",
+        "name": "service",
+        "owner": "example"
+      },
+      "runs": {},
+      "severity": "medium",
+      "split_into": [],
+      "state": "ready",
+      "title": "Login page loses the return URL",
+      "unblock_count": 0
+    },
+    "tk_01JB000000000000000000049": {
+      "blocked_by": [],
+      "child_summaries": {},
+      "children": [],
+      "claimable": true,
+      "close_history": [],
+      "covers": [],
+      "created_by": "b6167fe507e58693832d9b76036ae811f8d466e4154598231da25d777adfee53",
+      "created_event": "a4606f9441dfd145e10131ec161c7b24abf8b7db76209163d00b54a5b8a15efb",
+      "created_seq": 378,
+      "dependency_blocked": false,
+      "depth": 1,
+      "done_blockers": [],
+      "edges": [],
+      "event_count": 3,
+      "external_events": [
+        {
+          "event": "opened",
+          "head_sha": "sha-pr90-001",
+          "ref": "https://github.com/example/service/pull/90",
+          "seq": 380,
+          "system": "github"
+        }
+      ],
+      "for": [
+        "tk_01JB000000000000000000048"
+      ],
+      "gate_history": [],
+      "gated": false,
+      "goals": [],
+      "head_sha": "sha-pr90-001",
+      "id": "tk_01JB000000000000000000049",
+      "kind": "change",
+      "labels": [],
+      "last_seq": 380,
+      "notes": [],
+      "open_blockers": [],
+      "origin": {
+        "ref": "agent-alpha",
+        "source": "agent"
+      },
+      "pinned_context": [],
+      "pr": {
+        "host": "github.com",
+        "number": 90,
+        "owner": "example",
+        "repo": "service"
+      },
+      "pr_status": "opened",
+      "project": "pj_01JBEXAMPLE00000000000001",
+      "ready": true,
+      "refs": {
+        "github": {
+          "external_id": "example/service#90",
+          "fields_owned": [],
+          "url": "https://github.com/example/service/pull/90"
+        }
+      },
+      "reopens": [],
+      "repo": {
+        "host": "github.com",
+        "name": "service",
+        "owner": "example"
+      },
+      "runs": {},
+      "split_into": [],
+      "state": "in_review",
+      "title": "Keep the return URL through the login redirect",
+      "unblock_count": 0
+    }
+  },
+  "project": {
+    "created_by": "28aff74adb3f05e58f67bbee2aa9f33a8d598659b9ebced64abfde72a845751c",
+    "created_seq": 1,
+    "default_branch": "main",
+    "id": "pj_01JBEXAMPLE00000000000001",
+    "name": "example-service",
+    "org": {
+      "budgets": {
+        "agent-epsilon-cents": {
+          "active": true,
+          "amount": 500,
+          "by": "28aff74adb3f05e58f67bbee2aa9f33a8d598659b9ebced64abfde72a845751c",
+          "event": "66410f596f10fc8eca188d8d86a9b9bcd8ff4ede6781a2f0cd21259efc3d3471",
+          "hard_stop": true,
+          "id": "agent-epsilon-cents",
+          "metric": "billed_cents",
+          "scope": {
+            "id": "c0e934d38ac52641321635533b23b22f564587d339b178e4908b0b4983e126c4",
+            "kind": "agent"
+          },
+          "seq": 277,
+          "unpriced": "block",
+          "version": 1,
+          "warn_percent": 80,
+          "window": "calendar_month_utc"
+        },
+        "team-b-tokens": {
+          "active": true,
+          "amount": 20000,
+          "by": "28aff74adb3f05e58f67bbee2aa9f33a8d598659b9ebced64abfde72a845751c",
+          "event": "9c7b845bb811bce26f69ae10d4ad1a937c936d9828a3db67eb0deea5556d8342",
+          "hard_stop": false,
+          "id": "team-b-tokens",
+          "metric": "tokens",
+          "scope": {
+            "id": "team-b",
+            "kind": "team"
+          },
+          "seq": 278,
+          "unpriced": "block",
+          "version": 1,
+          "window": "lifetime"
+        }
+      },
+      "costs": {
+        "agent:41a6e3e6821b0bf994169801964e1e7a8c7556a94f7daf806b0c4772fe9f60b9": {
+          "tokens": {
+            "2025-10": 1500,
+            "lifetime": 1500
+          },
+          "unpriced": {
+            "2025-10": 1,
+            "lifetime": 1
+          }
+        },
+        "agent:c0e934d38ac52641321635533b23b22f564587d339b178e4908b0b4983e126c4": {
+          "billed_cents": {
+            "2025-10": 520,
+            "lifetime": 520
+          }
+        },
+        "project:pj_01JBEXAMPLE00000000000001": {
+          "billed_cents": {
+            "2025-10": 520,
+            "lifetime": 520
+          },
+          "tokens": {
+            "2025-10": 1500,
+            "lifetime": 1500
+          },
+          "unpriced": {
+            "2025-10": 1,
+            "lifetime": 1
+          }
+        },
+        "session:sess-e1": {
+          "billed_cents": {
+            "2025-10": 520,
+            "lifetime": 520
+          }
+        },
+        "team:team-a": {
+          "billed_cents": {
+            "2025-10": 520,
+            "lifetime": 520
+          }
+        },
+        "team:team-b": {
+          "tokens": {
+            "2025-10": 1500,
+            "lifetime": 1500
+          },
+          "unpriced": {
+            "2025-10": 1,
+            "lifetime": 1
+          }
+        }
+      },
+      "incidents": [
+        {
+          "amount": 500,
+          "budget": "agent-epsilon-cents",
+          "cost": "6fd1750fcc8b01b8833fbeed09f4ea76a8bdae9e50c5e540390b4e4bb914f7fd",
+          "event": "0f16737a31017e56a10031bdf96f6f4a25a60e42830f3840768ec5fd659e4f11",
+          "metric": "billed_cents",
+          "node": "tk_01JB000000000000000000035",
+          "scope": {
+            "id": "c0e934d38ac52641321635533b23b22f564587d339b178e4908b0b4983e126c4",
+            "kind": "agent"
+          },
+          "seq": 284,
+          "spent": 520,
+          "window": "2025-10"
+        }
+      ],
+      "policy_event": "4dcdf6b5bfb03c256ba21ccd7a921a4a8b53f6cb8df4f50908ac38cccd3e602f",
+      "policy_seq": 300,
+      "profiles": {
+        "41a6e3e6821b0bf994169801964e1e7a8c7556a94f7daf806b0c4772fe9f60b9": {
+          "by": "28aff74adb3f05e58f67bbee2aa9f33a8d598659b9ebced64abfde72a845751c",
+          "event": "7de69f4291367ceb1dad47509e3c9ec7144801b66dbb2d60d224c619c470f6b6",
+          "flags": {
+            "assign_work": false,
+            "create_skills": false,
+            "enrol_agents": false
+          },
+          "kind": "agent",
+          "lifecycle": "active",
+          "org": "org-a",
+          "role": "triage",
+          "seq": 265,
+          "sponsor": "a9b864cba35032392b717fbbd0af60f6779ae4498b9a9bbf5cec3ee2b1bb8bd3",
+          "teams": [
+            "team-b"
+          ],
+          "trust": "review",
+          "version": 1
+        },
+        "a6648d27d38c9d77632701eb7aba7c1573c877a94c24147a7377ebb6bf26aa4f": {
+          "by": "28aff74adb3f05e58f67bbee2aa9f33a8d598659b9ebced64abfde72a845751c",
+          "event": "b189b960e6a58441d1d1ddca8273381b1cbabaa8f5061347610172735677c768",
+          "kind": "person",
+          "lifecycle": "retired",
+          "member_id": "m-person-c",
+          "org": "org-a",
+          "seq": 297,
+          "teams": [
+            "team-a"
+          ],
+          "version": 2
+        },
+        "a9b864cba35032392b717fbbd0af60f6779ae4498b9a9bbf5cec3ee2b1bb8bd3": {
+          "by": "28aff74adb3f05e58f67bbee2aa9f33a8d598659b9ebced64abfde72a845751c",
+          "event": "84a7396a37a255973367903fc490511e4a03c821d7a9bec2b28d22f1eb0c2504",
+          "kind": "person",
+          "lifecycle": "active",
+          "member_id": "m-reviewer-b",
+          "org": "org-a",
+          "seq": 262,
+          "teams": [
+            "team-a"
+          ],
+          "version": 1
+        },
+        "b6167fe507e58693832d9b76036ae811f8d466e4154598231da25d777adfee53": {
+          "by": "28aff74adb3f05e58f67bbee2aa9f33a8d598659b9ebced64abfde72a845751c",
+          "event": "bb9ee48c9a1f924042d8fe7a8c5a96bcef7eddbdb0820bba2118735aa3bd157d",
+          "flags": {
+            "assign_work": false,
+            "create_skills": false,
+            "enrol_agents": false
+          },
+          "kind": "agent",
+          "lifecycle": "active",
+          "org": "org-a",
+          "role": "fixer",
+          "seq": 264,
+          "sponsor": "a9b864cba35032392b717fbbd0af60f6779ae4498b9a9bbf5cec3ee2b1bb8bd3",
+          "teams": [
+            "team-a"
+          ],
+          "trust": "standard",
+          "version": 1
+        },
+        "c0e934d38ac52641321635533b23b22f564587d339b178e4908b0b4983e126c4": {
+          "by": "28aff74adb3f05e58f67bbee2aa9f33a8d598659b9ebced64abfde72a845751c",
+          "enrolled": {
+            "actor": {
+              "label": "agent-epsilon",
+              "limits": {
+                "events_per_min": 600,
+                "open_claims": 3
+              },
+              "owner": "a6648d27d38c9d77632701eb7aba7c1573c877a94c24147a7377ebb6bf26aa4f",
+              "role": "agent",
+              "stage": "nonprod"
+            },
+            "by": "a6648d27d38c9d77632701eb7aba7c1573c877a94c24147a7377ebb6bf26aa4f",
+            "event": "b00954aa53bf9229518c4783df0f672c56098effba585de9e80be2d3c813e32e",
+            "node": "tk_01JB000000000000000000034",
+            "seq": 271
+          },
+          "event": "8efc523fc96fa14bf502d0fdd7f7094cf182be3ae80f1360e2cd97162e56d40f",
+          "flags": {
+            "assign_work": false,
+            "create_skills": false,
+            "enrol_agents": false
+          },
+          "kind": "agent",
+          "lifecycle": "active",
+          "org": "org-a",
+          "role": "fixer",
+          "seq": 298,
+          "sponsor": "a9b864cba35032392b717fbbd0af60f6779ae4498b9a9bbf5cec3ee2b1bb8bd3",
+          "teams": [
+            "team-a"
+          ],
+          "trust": "standard",
+          "version": 2
+        }
+      },
+      "rules": {
+        "team-b-no-claims": {
+          "actions": [
+            "claim.taken"
+          ],
+          "active": false,
+          "by": "28aff74adb3f05e58f67bbee2aa9f33a8d598659b9ebced64abfde72a845751c",
+          "effect": "forbid",
+          "event": "4dcdf6b5bfb03c256ba21ccd7a921a4a8b53f6cb8df4f50908ac38cccd3e602f",
+          "id": "team-b-no-claims",
+          "reason": "team-b back on rotation",
+          "scope": {
+            "id": "team-b",
+            "kind": "team"
+          },
+          "seq": 300,
+          "version": 2
+        }
+      }
+    },
+    "policy_history": [
+      {
+        "effective_from_seq": 1,
+        "effective_seq": 1,
+        "has_actors": false,
+        "policy_ref": "sha256:17118ed339acb194cdc08111f4f1050f986fde0d085f7965216f346e17544fa8",
+        "seq": 1
+      },
+      {
+        "effective_from_seq": 2,
+        "effective_seq": 3,
+        "has_actors": true,
+        "policy_ref": "sha256:17118ed339acb194cdc08111f4f1050f986fde0d085f7965216f346e17544fa8",
+        "seq": 2
+      },
+      {
+        "effective_seq": 211,
+        "has_actors": true,
+        "params": {
+          "default_lease_s": 600
+        },
+        "policy_ref": "sha256:32be19f02a0e17e2b2c1dfe4e7d47c6857b26601072d0669dbd511705df135ce",
+        "seq": 210
+      },
+      {
+        "effective_seq": 262,
+        "has_actors": true,
+        "policy_ref": "sha256:8549f652e806bbfd36366edeb86520252b883b009035a64bc809202f3feee44a",
+        "seq": 261
+      },
+      {
+        "effective_seq": 375,
+        "has_actors": true,
+        "policy_ref": "sha256:d614d36d5abd67122d34abca721fd944037508451146cee5e80d61cf1dcd61d6",
+        "seq": 374
+      }
+    ],
+    "policy_ref": "sha256:d614d36d5abd67122d34abca721fd944037508451146cee5e80d61cf1dcd61d6",
+    "repo": {
+      "host": "github.com",
+      "name": "service",
+      "owner": "example"
+    },
+    "repos": [
+      {
+        "default_branch": "main",
+        "host": "github.com",
+        "name": "service",
+        "owner": "example",
+        "state": "active"
+      },
+      {
+        "default_branch": "main",
+        "host": "github.com",
+        "name": "web",
+        "owner": "example",
+        "state": "archived"
+      }
+    ]
+  },
+  "schema": "ticket-events/0.2 folded-state",
+  "skipped": [
+    {
+      "reason": "unknown event type `note.reacted`",
+      "seq": 214,
+      "x": "note.reacted"
+    }
+  ]
+}

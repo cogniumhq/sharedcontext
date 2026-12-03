@@ -1,0 +1,339 @@
+{
+  "event_count": 17,
+  "folded_at": 1761300014,
+  "folded_to_seq": 17,
+  "node_count": 1,
+  "nodes": {
+    "tk_01JB000000000000000000001": {
+      "blocked_by": [],
+      "body": "Finding cluster `rl` reported by run run-0.",
+      "child_summaries": {},
+      "children": [],
+      "claimable": true,
+      "close_history": [
+        {
+          "by": "5378bd8153ac13952abdc9d876039f5666e9c8f374be64f3a1b26cfec948a78d",
+          "event": "470f70950f8cee8b18f95d578ffce8c407abebd261731f16d1eb07299560edfd",
+          "mode": "evidence",
+          "outcome": "done",
+          "run_id": "d2",
+          "seq": 10
+        }
+      ],
+      "cluster_key": "ck:rl",
+      "covers": [
+        "fp:r1"
+      ],
+      "created_by": "5378bd8153ac13952abdc9d876039f5666e9c8f374be64f3a1b26cfec948a78d",
+      "created_event": "29e220d7524c6e1798da55044d4bfd45e9068e774aab2b24c8347ac64fbda969",
+      "created_seq": 2,
+      "declaration_ref": "docs/changes/auth-hardening.md#am-39",
+      "dependency_blocked": false,
+      "depth": 1,
+      "done_blockers": [],
+      "edges": [],
+      "event_count": 16,
+      "external_events": [],
+      "for": [],
+      "fp_scheme": "fp-v0",
+      "gate_history": [],
+      "gated": false,
+      "goals": [],
+      "id": "tk_01JB000000000000000000001",
+      "kind": "issue",
+      "labels": [],
+      "last_seen": {
+        "at": 1761300013,
+        "run_id": "l13b",
+        "sha": "0000000000000000000000000000000000000000"
+      },
+      "last_seq": 17,
+      "lines": {
+        "1.1": {
+          "ref": "refs/heads/release/1.1",
+          "run_id": "l11",
+          "seq": 12,
+          "sha": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "stage": "Build",
+          "status": "affected"
+        },
+        "1.2": {
+          "previous": "fixed",
+          "ref": "refs/heads/release/1.2",
+          "run_id": "l1",
+          "seq": 5,
+          "sha": "6666666666666666666666666666666666666666",
+          "stage": "Build",
+          "status": "lost_on_default",
+          "tag": "refs/tags/v1.2.4-rc.1",
+          "tag_kind": "rc"
+        },
+        "1.3": {
+          "previous": "fixed",
+          "ref": "refs/heads/release/1.3",
+          "run_id": "l13b",
+          "seq": 17,
+          "sha": "0000000000000000000000000000000000000000",
+          "stage": "Build",
+          "status": "affected"
+        }
+      },
+      "linked_changes": [],
+      "notes": [],
+      "open_blockers": [],
+      "opened_at": {
+        "at": 1761300001,
+        "run_id": "run-0",
+        "sha": "0000000"
+      },
+      "origin": {
+        "ref": "run-0",
+        "source": "run"
+      },
+      "pinned_context": [],
+      "project": "pj_01JBEXAMPLE00000000000001",
+      "ready": true,
+      "refs": {},
+      "reopens": [
+        {
+          "cause": "regression",
+          "event": "05f67c86e4881aa8f36f4bb8af8770cc82af21dadb922ac04a1e3103b9e0598b",
+          "run_id": "l13b",
+          "seen": [
+            "fp:r1"
+          ],
+          "seq": 16
+        }
+      ],
+      "repo": {
+        "host": "github.com",
+        "name": "service",
+        "owner": "example"
+      },
+      "runs": {
+        "d1": {
+          "evidence": {
+            "abstains": 0,
+            "confidence": "exact",
+            "coverage": "full",
+            "deviations": 0,
+            "event": "a21b46992c6d7b858f7576f513c9ebfe62d70a07c6da414373889120f109edca",
+            "passes": 0,
+            "record_digest": "sha256:abababababababababababababababababababababababababababababababab",
+            "sha": "9999999999999999999999999999999999999999",
+            "stage": "Build"
+          },
+          "first_seq": 6,
+          "fp_scheme": "fp-v0",
+          "gone": [],
+          "seen": [
+            "fp:r1"
+          ],
+          "sha": "9999999999999999999999999999999999999999",
+          "vcs": {
+            "contains": [
+              {
+                "by": "ancestry",
+                "line": "1.2",
+                "sha": "6666666666666666666666666666666666666666"
+              }
+            ],
+            "default_branch": "main",
+            "default_head": "dddddddddddddddddddddddddddddddddddddddd",
+            "merge_base": "9999999999999999999999999999999999999999",
+            "on_default": true,
+            "ref": "refs/heads/main"
+          }
+        },
+        "d2": {
+          "evidence": {
+            "abstains": 0,
+            "confidence": "exact",
+            "coverage": "full",
+            "deviations": 0,
+            "event": "ac17f728b04d23253174f334d209163e447a79d697a436aa2f13d06ba92b0159",
+            "passes": 0,
+            "record_digest": "sha256:abababababababababababababababababababababababababababababababab",
+            "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "stage": "Build"
+          },
+          "first_seq": 8,
+          "fp_scheme": "fp-v0",
+          "gone": [
+            "fp:r1"
+          ],
+          "seen": [],
+          "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "vcs": {
+            "contains": [
+              {
+                "by": "patch_id",
+                "line": "1.2",
+                "sha": "6666666666666666666666666666666666666666"
+              }
+            ],
+            "default_branch": "main",
+            "default_head": "dddddddddddddddddddddddddddddddddddddddd",
+            "merge_base": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "on_default": true,
+            "ref": "refs/heads/main"
+          }
+        },
+        "l1": {
+          "evidence": {
+            "abstains": 0,
+            "confidence": "exact",
+            "coverage": "full",
+            "deviations": 0,
+            "event": "01779fd07eefaf03b1691c6d1ae46cbe32ed995859a03643150d36737fd9d434",
+            "passes": 0,
+            "record_digest": "sha256:abababababababababababababababababababababababababababababababab",
+            "sha": "6666666666666666666666666666666666666666",
+            "stage": "Build"
+          },
+          "first_seq": 4,
+          "fp_scheme": "fp-v0",
+          "gone": [
+            "fp:r1"
+          ],
+          "seen": [],
+          "sha": "6666666666666666666666666666666666666666",
+          "vcs": {
+            "default_branch": "main",
+            "default_head": "dddddddddddddddddddddddddddddddddddddddd",
+            "line": "1.2",
+            "merge_base": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "on_default": false,
+            "ref": "refs/heads/release/1.2",
+            "tag": "refs/tags/v1.2.4-rc.1",
+            "tag_kind": "rc"
+          }
+        },
+        "l11": {
+          "evidence": {
+            "abstains": 0,
+            "confidence": "exact",
+            "coverage": "full",
+            "deviations": 0,
+            "event": "1f12c6d9f273636d39ad2d57fe06ea8e42f198df5ea0b9db41fa2ea2294ee03c",
+            "passes": 0,
+            "record_digest": "sha256:abababababababababababababababababababababababababababababababab",
+            "sha": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+            "stage": "Build"
+          },
+          "first_seq": 11,
+          "fp_scheme": "fp-v0",
+          "gone": [],
+          "seen": [
+            "fp:r1"
+          ],
+          "sha": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "vcs": {
+            "default_branch": "main",
+            "default_head": "dddddddddddddddddddddddddddddddddddddddd",
+            "line": "1.1",
+            "merge_base": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "on_default": false,
+            "ref": "refs/heads/release/1.1"
+          }
+        },
+        "l13": {
+          "evidence": {
+            "abstains": 0,
+            "confidence": "exact",
+            "coverage": "full",
+            "deviations": 0,
+            "event": "0803f124070ce7bb98a597cd8f7b5667159cc6697235342bf68da7ffb1f967fa",
+            "passes": 0,
+            "record_digest": "sha256:abababababababababababababababababababababababababababababababab",
+            "sha": "ffffffffffffffffffffffffffffffffffffffff",
+            "stage": "Deploy"
+          },
+          "first_seq": 13,
+          "fp_scheme": "fp-v0",
+          "gone": [
+            "fp:r1"
+          ],
+          "seen": [],
+          "sha": "ffffffffffffffffffffffffffffffffffffffff",
+          "vcs": {
+            "default_branch": "main",
+            "default_head": "dddddddddddddddddddddddddddddddddddddddd",
+            "line": "1.3",
+            "merge_base": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "on_default": false,
+            "ref": "refs/heads/release/1.3",
+            "tag": "refs/tags/v1.3.0",
+            "tag_kind": "release"
+          }
+        },
+        "l13b": {
+          "evidence": {
+            "abstains": 0,
+            "confidence": "exact",
+            "coverage": "full",
+            "deviations": 0,
+            "event": "54dc008b708f2c93b4ba23534dc7b1065edb162001014f85d2e5f7334688eaa8",
+            "passes": 0,
+            "record_digest": "sha256:abababababababababababababababababababababababababababababababab",
+            "sha": "0000000000000000000000000000000000000000",
+            "stage": "Build"
+          },
+          "first_seq": 15,
+          "fp_scheme": "fp-v0",
+          "gone": [],
+          "seen": [
+            "fp:r1"
+          ],
+          "sha": "0000000000000000000000000000000000000000",
+          "vcs": {
+            "default_branch": "main",
+            "default_head": "dddddddddddddddddddddddddddddddddddddddd",
+            "line": "1.3",
+            "merge_base": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "on_default": false,
+            "ref": "refs/heads/release/1.3"
+          }
+        },
+        "run-0": {
+          "first_seq": 3,
+          "fp_scheme": "fp-v0",
+          "gone": [],
+          "seen": [
+            "fp:r1"
+          ],
+          "sha": "0000000"
+        }
+      },
+      "severity": "high",
+      "split_into": [],
+      "state": "ready",
+      "title": "rl",
+      "unblock_count": 0
+    }
+  },
+  "project": {
+    "created_by": "28aff74adb3f05e58f67bbee2aa9f33a8d598659b9ebced64abfde72a845751c",
+    "created_seq": 1,
+    "default_branch": "main",
+    "id": "pj_01JBEXAMPLE00000000000001",
+    "name": "p",
+    "policy_history": [],
+    "repo": {
+      "host": "github.com",
+      "name": "service",
+      "owner": "example"
+    },
+    "repos": [
+      {
+        "default_branch": "main",
+        "host": "github.com",
+        "name": "service",
+        "owner": "example",
+        "state": "active"
+      }
+    ]
+  },
+  "schema": "ticket-events/0.2 folded-state",
+  "skipped": []
+}

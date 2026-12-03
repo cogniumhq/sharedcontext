@@ -1,0 +1,178 @@
+{
+  "version": "0.2",
+  "kind": 7411,
+  "schema_major": "1",
+  "states": ["backlog", "ready", "in_progress", "blocked", "in_review", "verifying", "done", "cancelled"],
+  "initial_state": {
+    "epic": "backlog",
+    "issue": "ready",
+    "task": "backlog",
+    "subtask": "backlog",
+    "change": "backlog",
+    "goal": "in_progress"
+  },
+  "transitions": [
+    { "id": "T01", "kind": "*", "from": "backlog", "to": "ready", "roles": ["agent", "person", "steward", "system"] },
+    { "id": "T02", "kind": "*", "from": "ready", "to": "backlog", "roles": ["person", "steward"] },
+    { "id": "T03", "kind": "*", "from": "ready", "to": "in_progress", "roles": ["agent", "person", "steward"], "claimant_only": true },
+    { "id": "T04", "kind": "*", "from": "in_progress", "to": "blocked", "roles": ["agent", "person", "steward"], "claimant_only": true },
+    { "id": "T05", "kind": "*", "from": "ready", "to": "blocked", "roles": ["agent", "person", "steward", "system"] },
+    { "id": "T06", "kind": "*", "from": "blocked", "to": "ready", "roles": ["agent", "person", "steward", "system"] },
+    { "id": "T07", "kind": "*", "from": "blocked", "to": "in_progress", "roles": ["agent", "person", "steward"], "claimant_only": true },
+    { "id": "T08", "kind": "*", "from": "in_progress", "to": "in_review", "roles": ["agent", "person", "steward"], "claimant_only": true },
+    { "id": "T09", "kind": "*", "from": "in_review", "to": "in_progress", "roles": ["person", "steward"] },
+    { "id": "T10", "kind": "*", "from": "in_review", "to": "verifying", "roles": ["person", "steward", "system"] },
+    { "id": "T11", "kind": "*", "from": "verifying", "to": "in_progress", "roles": ["person", "steward", "system"] },
+    { "id": "T12", "kind": "*", "from": "in_progress", "to": "verifying", "roles": ["agent", "person", "steward"], "claimant_only": true },
+    { "id": "T13", "kind": "*", "from": "verifying", "to": "ready", "roles": ["person", "steward", "system"] },
+    { "id": "T14", "kind": "*", "from": "in_review", "to": "ready", "roles": ["person", "steward"] },
+    { "id": "T15", "kind": "*", "from": "in_review", "to": "blocked", "roles": ["agent", "person", "steward", "system"] },
+    { "id": "T16", "kind": "*", "from": "in_progress", "to": "ready", "roles": ["agent", "person", "steward"], "claimant_only": true },
+    { "id": "T17", "kind": "*", "from": "verifying", "to": "blocked", "roles": ["agent", "person", "steward"], "claimant_only": true },
+    { "id": "T18", "kind": "*", "from": "backlog", "to": "blocked", "roles": ["agent", "person", "steward"], "claimant_only": true },
+    { "id": "T19", "kind": "*", "from": "blocked", "to": "verifying", "roles": ["agent", "person", "steward"], "claimant_only": true },
+    { "id": "T20", "kind": "*", "from": "blocked", "to": "in_review", "roles": ["agent", "person", "steward"], "claimant_only": true },
+    { "id": "C01", "kind": "change", "from": "backlog", "to": "in_review", "roles": ["agent", "person", "steward", "adapter", "system"] },
+    { "id": "C02", "kind": "change", "from": "in_review", "to": "verifying", "roles": ["person", "steward", "adapter", "system"] },
+    { "id": "C03", "kind": "change", "from": "verifying", "to": "in_review", "roles": ["person", "steward", "system"] },
+    { "id": "C04", "kind": "change", "from": "blocked", "to": "in_review", "roles": ["agent", "person", "steward", "adapter", "system"] },
+    { "id": "G01", "kind": "goal", "from": "in_progress", "to": "backlog", "roles": ["person", "steward"], "owner_only": true },
+    { "id": "G02", "kind": "goal", "from": "backlog", "to": "in_progress", "roles": ["person", "steward"], "owner_only": true }
+  ],
+  "claim": {
+    "default_lease_s": 1800,
+    "max_lease_s": 3600,
+    "max_hold_s": 28800,
+    "max_renewals": null,
+    "sweep_s": 60,
+    "handoff_grace_s": 300,
+    "claimable_states": ["ready", "in_review", "verifying"],
+    "lapse": {
+      "release_reasons": ["abandoned"],
+      "from_to": { "in_progress": "ready" }
+    }
+  },
+  "gates": {
+    "kinds": ["approval", "human_input", "timer", "external_run", "enrol_agent", "budget_override", "decision"]
+  },
+  "external": {
+    "state_changed_mode": "evaluate",
+    "done_states": ["closed", "done", "resolved", "merged", "implemented"],
+    "change_event_states": {
+      "opened": "in_review",
+      "synchronized": "in_review",
+      "review_requested": "in_review",
+      "approved": "in_review",
+      "merged": "verifying"
+    },
+    "cancel_on": ["closed"]
+  },
+  "close": {
+    "issue": {
+      "stages": ["Build", "Deploy"],
+      "coverage": ["full"],
+      "confidence": ["exact", "bounded"],
+      "require_linked_changes_done": true
+    },
+    "change": {
+      "require_merged": true,
+      "require_evidence_on_head_or_merge_sha": true,
+      "forbid_verdicts": ["deviation"]
+    },
+    "cancel_roles": ["agent", "person", "steward", "system"],
+    "override_roles": ["steward"],
+    "unverified_roles": ["system"],
+    "task_done_roles": ["agent", "person", "steward"]
+  },
+  "goals": {
+    "weight_min": 0,
+    "weight_max": 100,
+    "at_risk_margin_permille": 200,
+    "goal_close_requires_measures_met": false,
+    "owner_roles": ["person", "steward"],
+    "manage_roles": ["steward"]
+  },
+  "org": {
+    "approvals": {
+      "budget_override": { "n": 1, "roles": ["steward"] },
+      "decision": { "n": 2, "roles": ["person", "steward"] },
+      "enrol_agent": { "n": 1, "roles": ["steward"] }
+    },
+    "paused_forbids": ["actor.enrolled", "claim.renewed", "claim.taken"],
+    "review_forbids": ["node.closed:override"]
+  },
+  "who": {
+    "project.created": ["steward"],
+    "project.policy_set": ["steward"],
+    "node.created": ["agent", "person", "steward", "system", "adapter"],
+    "node.updated": ["agent", "person", "steward", "system", "adapter"],
+    "node.moved": ["agent", "person", "steward"],
+    "node.linked": ["agent", "person", "steward", "system"],
+    "node.unlinked": ["agent", "person", "steward", "system"],
+    "node.split": ["agent", "person", "steward"],
+    "node.merged": ["agent", "person", "steward"],
+    "node.closed": ["agent", "person", "steward", "system"],
+    "node.reopened": ["system", "steward"],
+    "note.added": ["agent", "person", "steward", "system"],
+    "context.pinned": ["agent", "person", "steward"],
+    "claim.taken": ["agent", "person", "steward"],
+    "claim.renewed": ["agent", "person", "steward"],
+    "claim.released": ["agent", "person", "steward"],
+    "claim.expired": ["system"],
+    "state.transitioned": ["agent", "person", "steward", "system"],
+    "gate.cleared": ["adapter", "person", "steward", "system"],
+    "evidence.attached": ["system"],
+    "findings.seen": ["system"],
+    "ref.set": ["adapter", "steward"],
+    "adapter.synced": ["adapter"],
+    "change.external_event": ["adapter"],
+    "external.state_changed": ["adapter"],
+    "goal.measures_set": ["person", "steward"],
+    "measure.observed": ["system"],
+    "actor.enrolled": ["agent", "person", "steward"],
+    "project.profile_set": ["steward"],
+    "project.budget_set": ["steward"],
+    "project.rule_set": ["steward"],
+    "project.budget_incident": ["system"],
+    "cost.recorded": ["system"],
+    "gate.approved": ["person", "steward"]
+  },
+  "allowed_on_closed": ["node.reopened", "note.added:summary", "ref.set", "adapter.synced", "findings.seen", "evidence.attached", "change.external_event", "external.state_changed", "node.linked:serves", "node.unlinked:serves", "measure.observed", "cost.recorded"],
+  "field_ownership": {
+    "title": "native",
+    "body": "native",
+    "labels": "github",
+    "severity": "native",
+    "priority": "native",
+    "kind": "native",
+    "declaration_ref": "native",
+    "disposition": "steward",
+    "weight": "goal",
+    "horizon": "goal",
+    "owner": "steward",
+    "state": "never",
+    "claims": "never",
+    "covers": "never",
+    "covers_add": "system",
+    "evidence": "never"
+  },
+  "owner_roles": {
+    "native": ["agent", "person", "steward"],
+    "github": ["adapter", "steward"],
+    "steward": ["steward"],
+    "goal": ["person", "steward"],
+    "system": ["system"],
+    "never": []
+  },
+  "actors": {
+    "28aff74adb3f05e58f67bbee2aa9f33a8d598659b9ebced64abfde72a845751c": { "role": "steward", "label": "steward-a", "stage": "prod", "limits": { "events_per_min": 600, "open_claims": 3 } },
+    "5378bd8153ac13952abdc9d876039f5666e9c8f374be64f3a1b26cfec948a78d": { "role": "system", "label": "ticket-service", "stage": "prod", "limits": { "events_per_min": 100000, "open_claims": 0 }, "owner": "28aff74adb3f05e58f67bbee2aa9f33a8d598659b9ebced64abfde72a845751c" },
+    "a9b864cba35032392b717fbbd0af60f6779ae4498b9a9bbf5cec3ee2b1bb8bd3": { "role": "person", "label": "reviewer-b", "stage": "prod", "limits": { "events_per_min": 600, "open_claims": 3 } },
+    "f5a630a19e6e3ab597e4c0506d11a4b7d9265b628e07e05cd8dc371677ba43cb": { "role": "adapter", "label": "github-adapter", "stage": "prod", "limits": { "events_per_min": 6000, "open_claims": 0 }, "owner": "28aff74adb3f05e58f67bbee2aa9f33a8d598659b9ebced64abfde72a845751c" },
+    "b6167fe507e58693832d9b76036ae811f8d466e4154598231da25d777adfee53": { "role": "agent", "label": "agent-alpha", "stage": "nonprod", "limits": { "events_per_min": 600, "open_claims": 3 }, "owner": "a9b864cba35032392b717fbbd0af60f6779ae4498b9a9bbf5cec3ee2b1bb8bd3" },
+    "41a6e3e6821b0bf994169801964e1e7a8c7556a94f7daf806b0c4772fe9f60b9": { "role": "agent", "label": "agent-beta", "stage": "nonprod", "limits": { "events_per_min": 600, "open_claims": 3 }, "owner": "a9b864cba35032392b717fbbd0af60f6779ae4498b9a9bbf5cec3ee2b1bb8bd3" },
+    "6a484065dff7943f4a2f1af6276b594fbc3fd0ee73860a17bd3d9e95aa86db30": { "role": "agent", "label": "agent-gamma", "stage": "nonprod", "limits": { "events_per_min": 600, "open_claims": 3 }, "owner": "28aff74adb3f05e58f67bbee2aa9f33a8d598659b9ebced64abfde72a845751c" },
+    "0c5376e0549e020346da5d2259aa1908da842d301891c5a31ced2d488cf14d6a": { "role": "agent", "label": "agent-chatty", "stage": "shadow", "limits": { "events_per_min": 2, "open_claims": 1 }, "owner": "28aff74adb3f05e58f67bbee2aa9f33a8d598659b9ebced64abfde72a845751c" },
+    "7270d05480f5f988902acc6fcf7d203ecec50adb0042264a6323f539056061c0": { "role": "agent", "label": "agent-expiring", "stage": "shadow", "limits": { "events_per_min": 600, "open_claims": 3 }, "owner": "28aff74adb3f05e58f67bbee2aa9f33a8d598659b9ebced64abfde72a845751c", "expires_at": 1761303600 }
+  }
+}

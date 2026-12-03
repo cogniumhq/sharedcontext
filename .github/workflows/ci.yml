@@ -1,0 +1,194 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# A newer push to a pull request cancels the older run; runs on `main` all finish.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  # No debug info in CI builds: the feature variants of the test binaries otherwise fill the
+  # runner's disk. Panic locations do not need it.
+  CARGO_PROFILE_DEV_DEBUG: 0
+
+jobs:
+  rust:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: bash
+    steps:
+      # The build and its feature variants need more disk than the hosted machine leaves free:
+      # remove the preinstalled SDKs this build does not use
+      - name: free disk
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost
+          df -h /
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: stable Rust
+        run: |
+          rustup update stable --no-self-update
+          rustup default stable
+          rustc --version
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      # node and tools-node/node_modules let a Rust test run the nostr-tools cross-check
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: tools-node/package-lock.json
+      - run: npm ci
+        working-directory: tools-node
+      # The crate lists its test targets (autotests = false): an undeclared test file would never run
+      - name: every test file is a declared test target
+        run: node scripts/test-targets-check.mjs
+      # RustSec advisories, licences, bans and sources (deny.toml). Fetches the advisory database
+      # each run, so a new advisory against a locked crate fails CI even when nothing changed here.
+      - name: cargo deny
+        run: |
+          cargo install cargo-deny --version 0.20.2 --locked
+          cargo deny --locked check
+      # dev-tools: the crash and scale tests run the store's harness binaries (off by default, so
+      # `cargo install sharedcontext` leaves them out)
+      - run: cargo test --workspace --locked --features sharedcontext/dev-tools
+      # Each module builds alone: no features (signed, work, directory), each module's feature,
+      # and the service with the S3 ship target
+      - name: feature matrix (check)
+        run: |
+          for f in "" store retention parquet mcp github service s3 "service,s3" dev-tools "store,dev-tools"; do
+            echo "== features: ${f:-none}"
+            cargo check -p sharedcontext --locked --all-targets --no-default-features ${f:+--features $f}
+          done
+      # The default build refuses a part's section it has no part for, and the test-only steward
+      # key file signer: the binary itself, run on such configs, exits non-zero
+      - name: default build refusals
+        run: cargo test -p sharedcontext --test service_default_build --locked
+      # The directory loop's test-only steward key file signer (off by default)
+      - run: cargo test -p sharedcontext --features dev-signer --lib --test 'service_*' --locked
+      # The conformance suite: what every composed binary shows (the contract's tools, the
+      # fixture log replayed to the same node views, a write served), against the reference
+      # composition. A binary that composes its own service runs the same suite in its CI.
+      - name: conformance
+        run: cargo test -p sharedcontext --features conformance --test service_conformance --locked
+      # The S3 ship target's config rules, in the lib tests
+      - name: s3 build (lib tests)
+        run: cargo test -p sharedcontext --features s3 --lib --locked
+      # agent-loop drives the stdio server: build it first (agent-loop builds sharedcontext without
+      # the binaries)
+      - name: agent-loop against ticket-mcp
+        run: |
+          cargo build -p sharedcontext --bin ticket-mcp --locked
+          cargo run -p agent-loop --locked
+
+  # The minimum supported Rust version: the crate's `rust-version`, read from its manifest
+  msrv:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    container: rust:1-bookworm
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: cargo check on the MSRV
+        run: |
+          msrv="$(sed -n 's/^rust-version = "\(.*\)"$/\1/p' crates/sharedcontext/Cargo.toml)"
+          test -n "$msrv"
+          rustup toolchain install "$msrv" --profile minimal --no-self-update
+          cargo "+$msrv" check -p sharedcontext --all-features --locked
+
+  # The API docs as docs.rs builds them (nightly, `--cfg docsrs`, the features of
+  # [package.metadata.docs.rs]); a rustdoc warning (a broken or private intra-doc link) fails
+  docs:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    container: rust:1-bookworm
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: cargo doc (nightly, docsrs)
+        env:
+          RUSTDOCFLAGS: --cfg docsrs -D warnings
+        run: |
+          rustup toolchain install nightly --profile minimal --no-self-update
+          features="$(sed -n '/^\[package.metadata.docs.rs\]/,/^\[/s/^features = \[\(.*\)\]$/\1/p' crates/sharedcontext/Cargo.toml | tr -d '" ')"
+          test -n "$features"
+          cargo +nightly doc -p sharedcontext --features "$features" --no-deps --locked
+
+  node:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    container:
+      image: node:22-bookworm
+    defaults:
+      run:
+        shell: bash
+        working-directory: tools-node
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: npm ci
+      - run: npm test
+      # The npm package `sharedcontext` (js/): its schemas and licence texts are the contract's and
+      # the root's, byte for byte; it builds, its tests pass (agreement with the Rust core on the
+      # fixture log), and it packs
+      - name: npm package — schemas and licences equal their sources
+        working-directory: .
+        run: |
+          src=tools-node/contracts/sharedcontext-1 pkg=js/schemas/sharedcontext-1
+          diff <(cd "$src" && find . -name '*.schema.json' | sort) <(cd "$pkg" && find . -name '*.schema.json' | sort)
+          (cd "$src" && find . -name '*.schema.json') | while read -r f; do cmp "$src/$f" "$pkg/$f"; done
+          cmp LICENSE-MIT js/LICENSE-MIT
+          cmp LICENSE-APACHE js/LICENSE-APACHE
+      - name: npm package — build, test, pack
+        working-directory: js
+        run: |
+          npm ci
+          npm run build
+          npm test
+          npm pack --dry-run
+
+  # Secret scan of the tree, with gitleaks' default rules and the allowlist in .gitleaks.toml. The
+  # release archive is checked against the release's own checksums file.
+  secrets:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: gitleaks
+        env:
+          VERSION: 8.28.0
+        run: |
+          set -euo pipefail
+          base="https://github.com/gitleaks/gitleaks/releases/download/v${VERSION}"
+          tgz="gitleaks_${VERSION}_linux_x64.tar.gz"
+          curl -fsSLO "$base/$tgz"
+          curl -fsSLO "$base/gitleaks_${VERSION}_checksums.txt"
+          grep " $tgz\$" "gitleaks_${VERSION}_checksums.txt" | sha256sum -c -
+          tar xzf "$tgz" gitleaks
+          rm -f "$tgz" "gitleaks_${VERSION}_checksums.txt"
+          ./gitleaks dir . --config .gitleaks.toml --redact --no-banner --verbose

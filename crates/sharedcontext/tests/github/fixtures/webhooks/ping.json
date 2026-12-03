@@ -1,0 +1,32 @@
+{
+  "zen": "Keep it logically awesome.",
+  "hook_id": 1,
+  "hook": {
+    "type": "App",
+    "id": 1,
+    "events": [
+      "issues",
+      "pull_request",
+      "pull_request_review"
+    ]
+  },
+  "repository": {
+    "id": 1296269,
+    "node_id": "MDEwOlJlcG9zaXRvcnkxMjk2MjY5",
+    "name": "service",
+    "full_name": "example/service",
+    "private": false,
+    "owner": {
+      "login": "example",
+      "id": 1,
+      "type": "Organization"
+    },
+    "html_url": "https://github.com/example/service",
+    "default_branch": "main"
+  },
+  "sender": {
+    "login": "octocat",
+    "id": 583231,
+    "type": "User"
+  }
+}

@@ -1,0 +1,575 @@
+[package]
+name = "sharedcontext"
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+# The minimum supported Rust version (fjall needs 1.90); CI checks the crate on it (job `msrv`).
+rust-version = "1.90"
+description = "A signed, append-only log of work items, its fold and policy, a fjall store, the MCP tools and the store-backed service, with GitHub sync, the directory port and plug points for the binary that composes it"
+repository = "https://github.com/cogniumhq/sharedcontext"
+homepage = "https://github.com/cogniumhq/sharedcontext"
+readme = "README.md"
+keywords = ["nostr", "event-sourcing", "agents", "mcp", "work-tracking"]
+categories = ["database", "development-tools", "cryptography"]
+autotests = false
+autobins = false
+autoexamples = false
+
+# One module per part: signed (the signed log), work (the fold and policy), store, retention, mcp
+# (the tools and the stdio server `ticket-mcp`), github (the GitHub adapter), directory (the
+# directory port and rules) and service (the tenant server).
+[features]
+# The modules beyond `signed`, `work` and `directory` (always built) each have a feature, so a
+# crate that only signs, folds or checks events does not build the store or the service. The
+# default builds the reference service and the archive tier with its Parquet segments, so a plain
+# `cargo test` covers both.
+default = ["service", "parquet"]
+# the log on disk (fjall), shipping and restore
+store = ["dep:fjall", "dep:flate2", "dep:object_store", "dep:bytes", "dep:futures"]
+# the archive tier
+retention = ["store", "dep:tokio", "dep:tempfile"]
+# the archive tier's Parquet segments
+parquet = ["retention", "dep:parquet", "dep:arrow-array", "dep:arrow-schema"]
+# the MCP tools over the store, and the stdio server `ticket-mcp`
+mcp = ["store", "dep:rmcp", "dep:schemars", "dep:anyhow", "dep:tokio", "dep:tempfile"]
+# the GitHub projection and its webhook intake
+github = ["dep:reqwest", "dep:jsonwebtoken", "dep:hmac", "dep:base64", "dep:tokio"]
+# the tenant service (`/mcp`, sweeper, shipping, health, metrics), its binaries and the steward tool
+service = ["store", "mcp", "github", "dep:hyper", "dep:hyper-util", "dep:http-body-util", "dep:tower-service", "dep:tokio-util", "dep:jsonwebtoken", "dep:ureq", "dep:url"]
+# the `s3` ship target (object_store's `aws` feature). Off by default: a service built without it
+# ships only to a `local` directory and refuses a `ship.target.kind` of `s3`. It needs only the
+# store, so a store-only build can ship to S3; the service's `s3` target needs `service` too.
+s3 = ["store", "object_store/aws"]
+# the directory loop's `steward_key_file` signer, for tests. Off by default: a build without it
+# holds no steward key and refuses a config whose `directory.signer` is `steward_key_file`.
+dev-signer = ["service"]
+# the conformance suite (module `service::conformance`)
+conformance = ["service"]
+# the development and benchmark binaries (fixture generator and checker, sign and fold benchmarks,
+# the store's crash, latency and memory harnesses). Off by default, so `cargo install sharedcontext`
+# installs only the reference server, the stdio server, the steward tool and the store check.
+dev-tools = []
+# Test-only API: the store's raw keyspaces and fjall database (`FjallStore::keyspaces`/`db`), which
+# bypass every check of the log. Off by default; this crate's tests enable it (the dev-dependency
+# on itself below), as do the benchmarks.
+test-util = []
+
+[package.metadata.docs.rs]
+# every feature but the test-only `dev-signer` and `test-util`
+features = ["service", "parquet", "s3", "conformance"]
+
+[lib]
+name = "sharedcontext"
+path = "src/lib.rs"
+
+[[bin]]
+name = "bench-sign"
+path = "src/bin/bench-sign.rs"
+required-features = ["dev-tools"]
+doc = false
+
+[[bin]]
+name = "gen-fixture"
+path = "src/bin/gen-fixture.rs"
+required-features = ["dev-tools"]
+doc = false
+
+[[bin]]
+name = "bench-fold"
+path = "src/bin/bench-fold.rs"
+required-features = ["dev-tools"]
+doc = false
+
+[[bin]]
+name = "verify-fixture"
+path = "src/bin/verify-fixture.rs"
+required-features = ["dev-tools"]
+doc = false
+
+[[bin]]
+name = "sharedcontext-store-crashwriter"
+path = "src/bin/sharedcontext-store-crashwriter.rs"
+required-features = ["store", "dev-tools"]
+doc = false
+
+[[bin]]
+name = "sharedcontext-store-check"
+path = "src/bin/sharedcontext-store-check.rs"
+required-features = ["store"]
+doc = false
+
+[[bin]]
+name = "sharedcontext-store-latency"
+path = "src/bin/sharedcontext-store-latency.rs"
+required-features = ["store", "dev-tools"]
+doc = false
+
+[[bin]]
+name = "sharedcontext-store-membound"
+path = "src/bin/sharedcontext-store-membound.rs"
+required-features = ["store", "dev-tools"]
+doc = false
+
+[[bin]]
+name = "ticket-mcp"
+path = "src/bin/ticket-mcp.rs"
+required-features = ["mcp"]
+
+[[bin]]
+name = "sharedcontext-service"
+path = "src/bin/sharedcontext-service.rs"
+required-features = ["service"]
+
+[[bin]]
+name = "sharedcontext-steward"
+path = "src/bin/sharedcontext-steward.rs"
+required-features = ["service"]
+
+[[example]]
+name = "retention_bench"
+path = "examples/retention_bench.rs"
+required-features = ["parquet"]
+
+[[example]]
+name = "store_fjall_drop_hang"
+path = "examples/store_fjall_drop_hang.rs"
+required-features = ["store"]
+
+[[example]]
+name = "store_service"
+path = "examples/store_service.rs"
+required-features = ["store"]
+
+[[test]]
+name = "signed_identity"
+path = "tests/signed/identity.rs"
+
+[[test]]
+name = "work_acceptance"
+path = "tests/work/acceptance.rs"
+
+[[test]]
+name = "work_context"
+path = "tests/work/context.rs"
+
+[[test]]
+name = "work_core_rules"
+path = "tests/work/core_rules.rs"
+
+[[test]]
+name = "work_directory_rules"
+path = "tests/work/directory_rules.rs"
+
+[[test]]
+name = "work_evaluator"
+path = "tests/work/evaluator.rs"
+
+[[test]]
+name = "work_execution"
+path = "tests/work/execution.rs"
+
+[[test]]
+name = "work_fix_waits"
+path = "tests/work/fix_waits.rs"
+
+[[test]]
+name = "work_goals"
+path = "tests/work/goals.rs"
+
+[[test]]
+name = "work_join_keys"
+path = "tests/work/join_keys.rs"
+
+[[test]]
+name = "work_lineage"
+path = "tests/work/lineage.rs"
+
+[[test]]
+name = "work_unknown_fields"
+path = "tests/work/unknown_fields.rs"
+
+[[test]]
+name = "work_multi_repo"
+path = "tests/work/multi_repo.rs"
+
+[[test]]
+name = "work_needs_input_gates"
+path = "tests/work/needs_input_gates.rs"
+
+[[test]]
+name = "work_nested_fields"
+path = "tests/work/nested_fields.rs"
+
+[[test]]
+name = "work_node_fields"
+path = "tests/work/node_fields.rs"
+
+[[test]]
+name = "work_org"
+path = "tests/work/org.rs"
+
+[[test]]
+name = "work_past_skew"
+path = "tests/work/past_skew.rs"
+
+[[test]]
+name = "work_policy_strict"
+path = "tests/work/policy_strict.rs"
+
+[[test]]
+name = "work_provenance"
+path = "tests/work/provenance.rs"
+
+[[test]]
+name = "work_release_lines"
+path = "tests/work/release_lines.rs"
+
+[[test]]
+name = "work_released_blocked"
+path = "tests/work/released_blocked.rs"
+
+[[test]]
+name = "work_state_source"
+path = "tests/work/state_source.rs"
+
+[[test]]
+name = "store_archived_close"
+path = "tests/store/archived_close.rs"
+required-features = ["store"]
+
+[[test]]
+name = "store_check_policy"
+path = "tests/store/check_policy.rs"
+required-features = ["store"]
+
+[[test]]
+name = "store_claim_next"
+path = "tests/store/claim_next.rs"
+required-features = ["store"]
+
+[[test]]
+name = "store_context_store"
+path = "tests/store/context_store.rs"
+required-features = ["store"]
+
+[[test]]
+name = "store_cost_totals"
+path = "tests/store/cost_totals.rs"
+required-features = ["store"]
+
+[[test]]
+name = "store_crash"
+path = "tests/store/crash.rs"
+required-features = ["store", "dev-tools"]
+
+[[test]]
+name = "store_evaluator_counts"
+path = "tests/store/evaluator_counts.rs"
+required-features = ["store"]
+
+[[test]]
+name = "store_execution_reads"
+path = "tests/store/execution_reads.rs"
+required-features = ["store"]
+
+[[test]]
+name = "store_fixture_replay"
+path = "tests/store/fixture_replay.rs"
+required-features = ["store"]
+
+[[test]]
+name = "store_idem_retention"
+path = "tests/store/idem_retention.rs"
+required-features = ["store"]
+
+[[test]]
+name = "store_join_keys"
+path = "tests/store/join_keys.rs"
+required-features = ["store"]
+
+[[test]]
+name = "store_lineage_store"
+path = "tests/store/lineage_store.rs"
+required-features = ["store"]
+
+[[test]]
+name = "store_mcp_reads"
+path = "tests/store/mcp_reads.rs"
+required-features = ["store"]
+
+[[test]]
+name = "store_multi_repo_migration"
+path = "tests/store/multi_repo_migration.rs"
+required-features = ["store"]
+
+[[test]]
+name = "store_multi_repo_rebuild"
+path = "tests/store/multi_repo_rebuild.rs"
+required-features = ["store"]
+
+[[test]]
+name = "store_past_skew"
+path = "tests/store/past_skew.rs"
+required-features = ["store"]
+
+[[test]]
+name = "store_reject_buffer"
+path = "tests/store/reject_buffer.rs"
+required-features = ["store"]
+
+[[test]]
+name = "store_scale"
+path = "tests/store/scale.rs"
+required-features = ["store", "dev-tools"]
+
+[[test]]
+name = "store_ship"
+path = "tests/store/ship.rs"
+required-features = ["store"]
+
+[[test]]
+name = "store_shutdown"
+path = "tests/store/shutdown.rs"
+required-features = ["store"]
+
+[[test]]
+name = "store_store"
+path = "tests/store/store.rs"
+required-features = ["store"]
+
+[[test]]
+name = "store_tombstone_writer"
+path = "tests/store/tombstone_writer.rs"
+required-features = ["store"]
+
+[[test]]
+name = "retention_archive"
+path = "tests/retention/archive.rs"
+required-features = ["retention"]
+
+[[test]]
+name = "retention_crash"
+path = "tests/retention/crash.rs"
+required-features = ["retention"]
+
+[[test]]
+name = "retention_primitives"
+path = "tests/retention/primitives.rs"
+required-features = ["retention"]
+
+[[test]]
+name = "retention_rebuild"
+path = "tests/retention/rebuild.rs"
+required-features = ["retention"]
+
+[[test]]
+name = "retention_replay"
+path = "tests/retention/replay.rs"
+required-features = ["retention"]
+
+[[test]]
+name = "retention_store_checks"
+path = "tests/retention/store_checks.rs"
+required-features = ["retention"]
+
+[[test]]
+name = "mcp_changes"
+path = "tests/mcp/changes.rs"
+required-features = ["mcp"]
+
+[[test]]
+name = "mcp_execution_tools"
+path = "tests/mcp/execution_tools.rs"
+required-features = ["mcp"]
+
+[[test]]
+name = "mcp_store_tools"
+path = "tests/mcp/store_tools.rs"
+required-features = ["mcp"]
+
+[[test]]
+name = "github_app_auth"
+path = "tests/github/app_auth.rs"
+required-features = ["github"]
+
+[[test]]
+name = "github_body_sections"
+path = "tests/github/body_sections.rs"
+required-features = ["github"]
+
+[[test]]
+name = "github_golden_render"
+path = "tests/github/golden_render.rs"
+required-features = ["github"]
+
+[[test]]
+name = "github_inbound"
+path = "tests/github/inbound.rs"
+required-features = ["github"]
+
+[[test]]
+name = "github_multi_repo"
+path = "tests/github/multi_repo.rs"
+required-features = ["github"]
+
+[[test]]
+name = "github_outbound"
+path = "tests/github/outbound.rs"
+required-features = ["github"]
+
+[[test]]
+name = "github_reconcile"
+path = "tests/github/reconcile.rs"
+required-features = ["github"]
+
+[[test]]
+name = "directory_directory"
+path = "tests/directory/directory.rs"
+
+[[test]]
+name = "directory_people"
+path = "tests/directory/people.rs"
+
+[[test]]
+name = "service_auth"
+path = "tests/service/auth.rs"
+required-features = ["service"]
+
+[[test]]
+name = "service_bin_smoke"
+path = "tests/service/bin_smoke.rs"
+required-features = ["service"]
+
+[[test]]
+name = "service_bootstrap"
+path = "tests/service/bootstrap.rs"
+required-features = ["service"]
+
+[[test]]
+name = "service_config_no_echo"
+path = "tests/service/config_no_echo.rs"
+required-features = ["service"]
+
+[[test]]
+# No `required-features`: `--test 'service_*'` selects this target, and a required feature would
+# make that an error without `conformance`. Without the feature the file holds no test; CI runs it
+# with the feature in its own step.
+name = "service_conformance"
+path = "tests/service/conformance.rs"
+
+[[test]]
+name = "service_cors"
+path = "tests/service/cors.rs"
+required-features = ["service"]
+
+[[test]]
+name = "service_default_build"
+path = "tests/service/default_build.rs"
+required-features = ["service"]
+
+[[test]]
+name = "service_directory"
+path = "tests/service/directory.rs"
+required-features = ["service"]
+
+[[test]]
+name = "service_health"
+path = "tests/service/health.rs"
+required-features = ["service"]
+
+[[test]]
+name = "service_instance"
+path = "tests/service/instance.rs"
+required-features = ["service"]
+
+[[test]]
+name = "service_observability"
+path = "tests/service/observability.rs"
+required-features = ["service"]
+
+[[test]]
+name = "service_part"
+path = "tests/service/part.rs"
+required-features = ["service"]
+
+[[test]]
+name = "service_production"
+path = "tests/service/production.rs"
+required-features = ["service"]
+
+[[test]]
+name = "service_projection"
+path = "tests/service/projection.rs"
+required-features = ["service"]
+
+[[test]]
+name = "service_ship"
+path = "tests/service/ship.rs"
+required-features = ["service"]
+
+[[test]]
+name = "service_steward"
+path = "tests/service/steward.rs"
+required-features = ["service"]
+
+[[test]]
+name = "service_tenant"
+path = "tests/service/tenant.rs"
+required-features = ["service"]
+
+[[test]]
+name = "service_tools"
+path = "tests/service/tools.rs"
+required-features = ["service"]
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+hex.workspace = true
+thiserror.workspace = true
+# signed
+nostr = { version = "0.45", default-features = false, features = ["std", "os-rng"] }
+secp256k1 = { version = "0.30", default-features = false, features = ["std"] }
+# work
+serde_ignored = "0.1"
+# store, retention
+fjall = { version = "3.1.13", optional = true }
+flate2 = { version = "1.1", default-features = false, features = ["rust_backend"], optional = true }
+object_store = { version = "0.14", default-features = false, features = ["fs"], optional = true }
+bytes = { version = "1", optional = true }
+futures = { version = "0.3", optional = true }
+parquet = { version = "60", default-features = false, features = ["arrow", "zstd"], optional = true }
+arrow-array = { version = "60", default-features = false, optional = true }
+arrow-schema = { version = "60", default-features = false, optional = true }
+# mcp, service
+tokio = { version = "1", features = ["full"], optional = true }
+rmcp = { version = "3.9", features = ["server", "transport-io", "macros", "transport-streamable-http-server"], optional = true }
+schemars = { version = "1", optional = true }
+anyhow = { version = "1", optional = true }
+tempfile = { version = "3", optional = true }
+tokio-util = { version = "0.7", optional = true }
+hyper = { version = "1", features = ["server", "http1"], optional = true }
+hyper-util = { version = "0.1", features = ["tokio"], optional = true }
+http-body-util = { version = "0.1", optional = true }
+tower-service = { version = "0.3", optional = true }
+# MCP auth: RS256 verification of the directory's exchanged tokens against its JWKS; the
+# GitHub App's JWT
+jsonwebtoken = { version = "9.3", default-features = false, optional = true }
+# the JWKS fetch and the conformance suite's client
+ureq = { version = "2", default-features = false, features = ["tls"], optional = true }
+url = { version = "2", optional = true }
+# github
+hmac = { version = "0.12", optional = true }
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"], optional = true }
+base64 = { version = "0.22", optional = true }
+
+[dev-dependencies]
+# the crate itself with its test-only API, for its tests
+sharedcontext = { path = ".", default-features = false, features = ["test-util"] }
+tempfile = "3"
+# the GitHub fake
+wiremock = "0.6"
+tokio = { version = "1", features = ["full", "test-util"] }
+# MCP auth tests only: an RSA key pair per test run, signed with another implementation
+aws-lc-rs = "1.18"

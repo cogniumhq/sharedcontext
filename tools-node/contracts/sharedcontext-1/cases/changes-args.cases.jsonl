@@ -1,0 +1,8 @@
+{"_fixture": "sharedcontext/1 change feed cases, the tool's arguments (changes@1)", "contract": "sharedcontext/1", "schema": "mcp-tools.schema.json", "line_format": "{label, schema: a $defs name, expect: valid | invalid, cf?, why?, value}", "shape_only": "cursor order, exclusivity, at-least-once delivery, next_cursor = the last position scanned, and a filtered page still moving the cursor are store-state rules: the shape cannot decide them; the code's tests do (crates/sharedcontext/tests/mcp/changes.rs)", "note": "the change feed's cases, split by the file that holds each shape: the arguments in mcp-tools.schema.json (changes-args.cases.jsonl), the page, change and refusal in changes.schema.json (changes.cases.jsonl). No case has an older answer: the feed adds a read and changes no event, so a 1.0 log is unaffected"}
+{"label":"args: from the start","schema":"ChangesArgs","expect":"valid","value":{}}
+{"label":"args: after a cursor, a limit, two kinds","schema":"ChangesArgs","expect":"valid","value":{"after":"41","limit":100,"kinds":["claim.taken","node.closed"]}}
+{"label": "args: after null", "schema": "ChangesArgs", "expect": "valid", "value": {"after": null, "limit": null}}
+{"label":"args: limit over 1000","schema":"ChangesArgs","expect":"invalid","value":{"after":"0","limit":1001}}
+{"label": "args: limit 0", "schema": "ChangesArgs", "expect": "invalid", "value": {"limit": 0}}
+{"label":"args: a cursor with a slash","schema":"ChangesArgs","expect":"invalid","why":"cursors are URL-safe so the GET binding needs no escaping","value":{"after":"jobs/41"}}
+{"label": "args: an unknown field", "schema": "ChangesArgs", "expect": "invalid", "value": {"after_seq": 4}}

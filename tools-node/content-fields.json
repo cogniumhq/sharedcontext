@@ -1,0 +1,271 @@
+{
+  "_note": "Top-level content fields per event type (unknown top-level fields are refused at the log, unknown tags ignored), and the keys of the `source` provenance object (refused inside `source` with invalid_value). The TypeScript copy of sharedcontext::work::types::content_fields and provenance_fields; cargo test (tests/work/unknown_fields.rs) fails when the two differ.",
+  "source_fields": [
+    "actor",
+    "delivered_at",
+    "id",
+    "system",
+    "url",
+    "via"
+  ],
+  "types": {
+    "actor.enrolled": [
+      "expires_at",
+      "label",
+      "limits",
+      "profile",
+      "pubkey",
+      "sponsor",
+      "stage"
+    ],
+    "adapter.synced": [
+      "direction",
+      "external_id",
+      "external_version",
+      "fields",
+      "source",
+      "system"
+    ],
+    "change.external_event": [
+      "at",
+      "event",
+      "external_status",
+      "head_sha",
+      "merge_sha",
+      "pr",
+      "ref",
+      "repo",
+      "source",
+      "system"
+    ],
+    "claim.expired": [
+      "claim",
+      "lease_until",
+      "swept_at"
+    ],
+    "claim.released": [
+      "reason",
+      "session",
+      "to"
+    ],
+    "claim.renewed": [
+      "lease_s",
+      "progress",
+      "session"
+    ],
+    "claim.taken": [
+      "intent",
+      "lease_s",
+      "on_sha",
+      "session"
+    ],
+    "context.pinned": [
+      "blob",
+      "session",
+      "supersedes",
+      "text"
+    ],
+    "cost.recorded": [
+      "agent",
+      "amount",
+      "biller",
+      "billing_type",
+      "goal",
+      "idempotency_key",
+      "job",
+      "node",
+      "provider",
+      "session",
+      "unit",
+      "unpriced"
+    ],
+    "evidence.attached": [
+      "confidence",
+      "coverage",
+      "record_digest",
+      "run_id",
+      "sha",
+      "stage",
+      "verdicts"
+    ],
+    "external.state_changed": [
+      "actor",
+      "at",
+      "external_status",
+      "from",
+      "reason",
+      "ref",
+      "source",
+      "system",
+      "to"
+    ],
+    "findings.seen": [
+      "fp_scheme",
+      "gone",
+      "run_id",
+      "seen",
+      "sha"
+    ],
+    "gate.approved": [
+      "reason",
+      "ref"
+    ],
+    "gate.cleared": [
+      "reason",
+      "ref"
+    ],
+    "goal.measures_set": [
+      "measures",
+      "reason"
+    ],
+    "measure.observed": [
+      "at",
+      "measure",
+      "source_ref",
+      "value"
+    ],
+    "node.closed": [
+      "cancel",
+      "closed_at",
+      "evidence",
+      "outcome",
+      "override",
+      "reason",
+      "unverified"
+    ],
+    "node.created": [
+      "base_sha",
+      "body",
+      "cluster_key",
+      "covers",
+      "declaration_ref",
+      "for",
+      "fp_scheme",
+      "head_sha",
+      "horizon",
+      "kind",
+      "labels",
+      "measures",
+      "opened_at",
+      "origin",
+      "owner",
+      "parent",
+      "pr",
+      "priority",
+      "repo",
+      "severity",
+      "title",
+      "weight"
+    ],
+    "node.linked": [
+      "edge",
+      "to"
+    ],
+    "node.merged": [
+      "into"
+    ],
+    "node.moved": [
+      "parent"
+    ],
+    "node.reopened": [
+      "cause",
+      "evidence",
+      "reason"
+    ],
+    "node.split": [
+      "into"
+    ],
+    "node.unlinked": [
+      "edge",
+      "to"
+    ],
+    "node.updated": [
+      "patch",
+      "reason"
+    ],
+    "note.added": [
+      "blob",
+      "layer",
+      "session",
+      "supersedes",
+      "text"
+    ],
+    "project.budget_incident": [
+      "amount",
+      "budget",
+      "cost",
+      "metric",
+      "node",
+      "scope",
+      "spent",
+      "unpriced",
+      "window"
+    ],
+    "project.budget_set": [
+      "active",
+      "amount",
+      "hard_stop",
+      "id",
+      "metric",
+      "reason",
+      "scope",
+      "unpriced",
+      "warn_percent",
+      "window"
+    ],
+    "project.created": [
+      "default_branch",
+      "name",
+      "policy_ref",
+      "repo",
+      "repos"
+    ],
+    "project.policy_set": [
+      "actors",
+      "effective_from_seq",
+      "params",
+      "policy_ref"
+    ],
+    "project.profile_set": [
+      "flags",
+      "kind",
+      "lifecycle",
+      "member_id",
+      "org",
+      "pubkey",
+      "reason",
+      "role",
+      "sponsor",
+      "teams",
+      "trust"
+    ],
+    "project.repo_set": [
+      "default_branch",
+      "repo",
+      "state"
+    ],
+    "project.rule_set": [
+      "actions",
+      "active",
+      "effect",
+      "id",
+      "reason",
+      "scope"
+    ],
+    "ref.set": [
+      "blocked_by",
+      "external_id",
+      "fields_owned",
+      "repo",
+      "system",
+      "url"
+    ],
+    "state.transitioned": [
+      "by_rule",
+      "from",
+      "gate",
+      "reason",
+      "to"
+    ]
+  }
+}

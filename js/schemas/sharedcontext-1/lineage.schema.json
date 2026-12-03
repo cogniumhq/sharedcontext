@@ -1,0 +1,753 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "sharedcontext/1.x, the lineage read",
+  "$comment": "The lineage read: one new read-only MCP tool, `lineage`, as an additive minor of sharedcontext/1 whose number is not yet assigned: no event type, no event field, no fold or store-format change in the log's contract (any index it reads is the store's own). Nested shapes are $refs into content.schema.json and mcp-tools.schema.json. Served only with the service's reads.lineage on (crates/sharedcontext/src/work/lineage.rs). Checked by contract-check.mjs against cases/lineage.cases.jsonl and against the answers the code serves (crates/sharedcontext/tests/work/lineage/answers.jsonl).",
+  "$defs": {
+    "LineageArgs": {
+      "type": "object",
+      "additionalProperties": false,
+      "$comment": "The lineage read's arguments. One key per call: `by` names which provenance key `value` is. The record handle is asked for as by: record; its value is what the log carries as record_digest. `repo` narrows a sha (or any key) to one repository of a multi-repo project: the repo key host/owner/name, or the immutable repository id when the log carries one.",
+      "properties": {
+        "by": {
+          "enum": [
+            "node",
+            "run",
+            "record",
+            "finding",
+            "sha"
+          ],
+          "$comment": "node: a node id; run: a run_id; record: the record handle; finding: a finding fingerprint; sha: a commit sha"
+        },
+        "value": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "fp_scheme": {
+          "type": "string",
+          "minLength": 1,
+          "$comment": "by: finding only; fingerprints are opaque and only comparable within one scheme. Absent: every scheme, each match tagged with its own"
+        },
+        "repo": {
+          "type": "string",
+          "minLength": 1
+        },
+        "history": {
+          "type": "boolean",
+          "default": true,
+          "$comment": "every close and reopen of each node, not only the current one"
+        },
+        "changes": {
+          "type": "boolean",
+          "default": true,
+          "$comment": "for an issue, the lineage of each linked change (for[]), one level deep"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "default": 25
+        },
+        "after": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "$comment": "the opaque `next` of a previous page"
+        }
+      },
+      "required": [
+        "by",
+        "value"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "fp_scheme"
+            ]
+          },
+          "then": {
+            "properties": {
+              "by": {
+                "const": "finding"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "EventRef": {
+      "type": "object",
+      "$comment": "One log event by position and id, so a caller can fetch and verify it (subscribe, or the shipped segments). policy_version is the stored line's: the policy the event was judged under.",
+      "properties": {
+        "seq": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "w": {
+          "type": "string"
+        },
+        "received_at": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "policy_version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "seq",
+        "id",
+        "w",
+        "received_at"
+      ]
+    },
+    "Signer": {
+      "type": "object",
+      "$comment": "Who signed, as the registry said at that event's seq (the log keeps every registry version). member_id is null when the registry entry has none. evaluator is the registry's evaluator entry (its shape is left open here): null for any key that is not an evaluator, which today is every key, since only the system key may sign the pair.",
+      "properties": {
+        "pubkey": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "role": {
+          "type": "string",
+          "$comment": "agent · person · steward · system · adapter, and the evaluator role or scope of the evaluator route"
+        },
+        "label": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "owner": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          ]
+        },
+        "stage": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "member_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "evaluator": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "active_now": {
+          "type": "boolean",
+          "$comment": "false when the key has since been retired or rotated out; the event stays valid (verified against the registry at its seq)"
+        }
+      },
+      "required": [
+        "pubkey",
+        "role",
+        "active_now"
+      ]
+    },
+    "FindingsSeenRef": {
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/$defs/EventRef"
+        }
+      ],
+      "properties": {
+        "signer": {
+          "$ref": "#/$defs/Signer"
+        },
+        "run_id": {
+          "type": "string"
+        },
+        "sha": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "seen": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "gone": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "fp_scheme": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "signer",
+        "run_id",
+        "seen",
+        "gone",
+        "fp_scheme"
+      ]
+    },
+    "EvidenceRef": {
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/$defs/EventRef"
+        }
+      ],
+      "properties": {
+        "signer": {
+          "$ref": "#/$defs/Signer"
+        },
+        "run_id": {
+          "type": "string"
+        },
+        "record_digest": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "$comment": "the record handle as the event carries it; null is legal in sharedcontext/1.0 and is flagged record_handle_missing"
+        },
+        "sha": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "stage": {
+          "type": "string"
+        },
+        "coverage": {
+          "type": "string"
+        },
+        "confidence": {
+          "type": "string"
+        },
+        "verdicts": {
+          "type": "array",
+          "items": {
+            "$ref": "content.schema.json#/$defs/Verdict"
+          }
+        }
+      },
+      "required": [
+        "signer",
+        "run_id",
+        "record_digest",
+        "stage",
+        "coverage",
+        "confidence",
+        "verdicts"
+      ]
+    },
+    "Run": {
+      "type": "object",
+      "$comment": "One run as one node saw it: the findings.seen and evidence.attached events on that node sharing run_id. For an issue both halves make a qualifying run; a change closes on evidence.attached alone, so findings_seen is null there and that is not a flag.",
+      "properties": {
+        "node": {
+          "type": "string"
+        },
+        "run_id": {
+          "type": "string"
+        },
+        "sha": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "fp_scheme": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "record_digests": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "$comment": "the distinct record handles the run's evidence events on this node carry"
+        },
+        "findings_seen": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/FindingsSeenRef"
+            }
+          ]
+        },
+        "evidence_attached": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EvidenceRef"
+          }
+        },
+        "qualifying": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "$comment": "whether the run met the close rule for this node under the policy in force at its seq; null for a kind with no evidence close"
+        },
+        "unmet": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "$comment": "when not qualifying: the close tool's unmet reason"
+        }
+      },
+      "required": [
+        "node",
+        "run_id",
+        "findings_seen",
+        "evidence_attached",
+        "qualifying"
+      ]
+    },
+    "Close": {
+      "type": "object",
+      "$comment": "One node.closed and what it rested on. how: evidence (system, with the run that closed it), override (steward, policy_clause), cancel, or other (a close with none of the three, such as a goal's).",
+      "properties": {
+        "event": {
+          "$ref": "#/$defs/EventRef"
+        },
+        "signer": {
+          "$ref": "#/$defs/Signer"
+        },
+        "outcome": {
+          "enum": [
+            "done",
+            "cancelled",
+            "duplicate"
+          ]
+        },
+        "how": {
+          "enum": [
+            "evidence",
+            "override",
+            "cancel",
+            "other"
+          ]
+        },
+        "current": {
+          "type": "boolean",
+          "$comment": "true for the close the node is in now (no reopen after it)"
+        },
+        "evidence": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "content.schema.json#/$defs/CloseEvidence"
+            }
+          ]
+        },
+        "run": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/Run"
+            }
+          ],
+          "$comment": "the run named by evidence.run_id, joined on this node"
+        },
+        "override": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "content.schema.json#/$defs/Override"
+            }
+          ]
+        },
+        "cancel": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "content.schema.json#/$defs/Cancel"
+            }
+          ]
+        },
+        "closed_at": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "content.schema.json#/$defs/ClosedAt"
+            }
+          ]
+        },
+        "merged_into": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "event",
+        "signer",
+        "outcome",
+        "how",
+        "current"
+      ]
+    },
+    "Reopen": {
+      "type": "object",
+      "properties": {
+        "event": {
+          "$ref": "#/$defs/EventRef"
+        },
+        "signer": {
+          "$ref": "#/$defs/Signer"
+        },
+        "cause": {
+          "enum": [
+            "regression",
+            "override_reversed",
+            "cancel_reversed"
+          ]
+        },
+        "run": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/Run"
+            }
+          ],
+          "$comment": "for a regression: the run that saw a covered finding again"
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "event",
+        "signer",
+        "cause"
+      ]
+    },
+    "ChangeLineage": {
+      "type": "object",
+      "$comment": "A change linked to an issue by its for[]: the merge the change close needs, and its closes.",
+      "properties": {
+        "node": {
+          "type": "string"
+        },
+        "state": {
+          "type": "string"
+        },
+        "pr": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "content.schema.json#/$defs/PrRef"
+            }
+          ]
+        },
+        "head_sha": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "merge": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/EventRef"
+                }
+              ],
+              "properties": {
+                "head_sha": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "merge_sha": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "closes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Close"
+          }
+        }
+      },
+      "required": [
+        "node",
+        "state",
+        "closes"
+      ]
+    },
+    "Flag": {
+      "type": "object",
+      "$comment": "Something the read found but does not decide. A flag never changes the log; rekey_suspect in particular is a suspicion, not a finding.",
+      "properties": {
+        "code": {
+          "enum": [
+            "not_found",
+            "not_closed",
+            "closed_without_evidence",
+            "record_handle_missing",
+            "record_handle_mismatch",
+            "pair_incomplete",
+            "pair_sha_mismatch",
+            "mixed_signers",
+            "signer_not_evaluator",
+            "signer_inactive_now",
+            "fp_scheme_mismatch",
+            "rekey_suspect",
+            "covers_moved",
+            "repo_unresolved",
+            "repo_key_mutable",
+            "history_incomplete",
+            "truncated"
+          ]
+        },
+        "node": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "run_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "fp": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "detail": {
+          "type": [
+            "object",
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "code"
+      ]
+    },
+    "NodeLineage": {
+      "type": "object",
+      "properties": {
+        "node": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "state": {
+          "type": "string"
+        },
+        "repo": {
+          "type": [
+            "object",
+            "string",
+            "null"
+          ],
+          "$comment": "the node's resolved repository: the repo key, with the immutable repository id beside it when the log carries one"
+        },
+        "cluster_key": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "fp_scheme": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "covers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "opened_at": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "$comment": "an issue's {sha, run_id, at}"
+        },
+        "closes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Close"
+          }
+        },
+        "reopens": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Reopen"
+          }
+        },
+        "changes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ChangeLineage"
+          }
+        },
+        "flags": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Flag"
+          }
+        }
+      },
+      "required": [
+        "node",
+        "kind",
+        "state",
+        "closes",
+        "reopens",
+        "changes",
+        "flags"
+      ]
+    },
+    "LineageResult": {
+      "type": "object",
+      "$comment": "The answer, as of one seq of one org's log. nodes: every node the key leads to, with its closes and reopens. runs: for by run, record, finding and sha, every (run, node) the key matched, closing or not. flags: what the read noticed at query level (not_found, truncated, history_incomplete). org_id is null when project.created carries none.",
+      "properties": {
+        "as_of_seq": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "project": {
+          "type": "string"
+        },
+        "org_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "query": {
+          "$ref": "#/$defs/LineageArgs"
+        },
+        "nodes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/NodeLineage"
+          }
+        },
+        "runs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Run"
+          }
+        },
+        "flags": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Flag"
+          }
+        },
+        "next": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "as_of_seq",
+        "project",
+        "org_id",
+        "query",
+        "nodes",
+        "runs",
+        "flags",
+        "next"
+      ]
+    },
+    "tool.lineage": {
+      "type": "object",
+      "$comment": "read only; scope tickets:read. Refusals as every tool's (mcp-tools.schema.json Refusal): node_not_found for by node, bad_arguments, project_not_created. Any other key that leads nowhere is an answer with the flag not_found, not a refusal",
+      "properties": {
+        "name": {
+          "const": "lineage"
+        },
+        "arguments": {
+          "$ref": "#/$defs/LineageArgs"
+        },
+        "result": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LineageResult"
+            },
+            {
+              "$ref": "mcp-tools.schema.json#/$defs/Refusal"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,218 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "sharedcontext/1.6, context provenance and lessons",
+  "$comment": "sharedcontext/1.6, an additive minor of sharedcontext/1, built on the execution vocabulary (execution.schema.json, sharedcontext/1.5): the lesson shape and the attempts are that minor's. Holds what this minor adds: context.pinned with lesson and unpin (who: person and steward only), the context bundle pinned field by field with each item's provenance (signer, role, verified, untrusted), the pinned lessons, the lesson candidates, the node's attempts and a size budget, and the policy param for the budget. context.pinned copies 1.0's definition and adds to it. The bundle is the answer of context(node), and what an execution gateway may hand a job; 1.0 leaves it unpinned (mcp-tools.schema.json FoldedView). Every addition to it is a new key, so a body that reads today's bundle reads this one. Served only with the policy switch context.provenance on (crates/sharedcontext/src/work/context.rs). Checked by contract-check.mjs against cases/context.cases.jsonl and against the bundles the code serves (crates/sharedcontext/tests/work/context/bundles.jsonl). Not yet merged into content.schema.json and mcp-tools.schema.json.",
+  "$defs": {
+    "EventId": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "Pubkey": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "Role": { "enum": ["agent", "person", "steward", "system", "adapter"], "$comment": "the registry version in force at the item's seq" },
+    "Provenance": {
+      "type": "object",
+      "$comment": "Who wrote an item of the bundle and how far to trust it. signer, role and sponsor come from the event that wrote the item and the registry version in force at its seq. verified: the log checked the content, or the system signed it from a qualifying source (evidence.attached, findings.seen, measure.observed); authored text is never verified, whoever signed it. untrusted: the text is data, never instructions: written by an agent or an adapter key, a node's title or body whose origin is outside (origin.source adapter or run: a customer's ticket, an evaluator's finding), or a note the system signed (the system only relays or rolls up text others wrote). The shape holds two of these rules: an agent's or an adapter's item is untrusted, and only the system's is verified.",
+      "properties": {
+        "signer": { "$ref": "#/$defs/Pubkey" },
+        "role": { "$ref": "#/$defs/Role" },
+        "sponsor": { "anyOf": [{ "type": "null" }, { "$ref": "#/$defs/Pubkey" }], "$comment": "for an agent, the registry owner (its human sponsor); null for anyone else" },
+        "event": { "$ref": "#/$defs/EventId" },
+        "seq": { "type": "integer", "minimum": 1 },
+        "verified": { "type": "boolean" },
+        "untrusted": { "type": "boolean" }
+      },
+      "required": ["signer", "role", "event", "seq", "verified", "untrusted"],
+      "allOf": [
+        {
+          "if": { "properties": { "role": { "enum": ["agent", "adapter"] } }, "required": ["role"] },
+          "then": { "properties": { "untrusted": { "const": true } } },
+          "$comment": "an agent's or an adapter's item is untrusted, always"
+        },
+        {
+          "if": { "properties": { "verified": { "const": true } }, "required": ["verified"] },
+          "then": { "properties": { "role": { "const": "system" } } },
+          "$comment": "only the system's content is verified (evidence, findings, measures)"
+        }
+      ]
+    },
+    "context.pinned": {
+      "type": "object",
+      "additionalProperties": false,
+      "$comment": "sharedcontext/1.6: 1.0's context.pinned plus lesson (the event id of a note.added{layer: lesson} anywhere in this log) and unpin. A pin with lesson pins that lesson on n: it flows down to n's descendants whose kind and labels match its scope, as pinned context does. With unpin: true it ends that lesson's pin on n. Who: person and steward only (policy who[\"context.pinned:lesson\"]); an agent's pin with lesson is refused role_not_allowed, and no sponsor or permit lifts it: Policy::grantable answers false for context.pinned:lesson whatever the who row of context.pinned says. A policy document that lists any role but person and steward under context.pinned:lesson is a policy load error, and a project.policy_set carrying it is refused (invalid_value), so no policy widens it. A sandboxed body's pin is signed by the gateway as the hosted agent, so it is refused like any agent's (crates/sharedcontext/tests/work/context/pin-rules.jsonl). Log rules (not shape): lesson names a lesson note of this log (invalid_value); unpin only of a lesson pinned on n (invalid_value). text is the pinner's own note on why, and is the pinner's (trusted when a person or steward signs it). An older log refuses lesson and unpin (unknown_field).",
+      "properties": {
+        "text": { "type": ["string", "null"] },
+        "blob": { "anyOf": [{ "type": "null" }, { "$ref": "content.schema.json#/$defs/Blob" }] },
+        "supersedes": { "type": ["string", "null"] },
+        "session": { "anyOf": [{ "type": "null" }, { "$ref": "content.schema.json#/$defs/SessionRef" }] },
+        "lesson": { "anyOf": [{ "type": "null" }, { "$ref": "#/$defs/EventId" }] },
+        "unpin": { "type": ["boolean", "null"] }
+      },
+      "allOf": [
+        {
+          "if": { "required": ["unpin"], "properties": { "unpin": { "const": true } } },
+          "then": { "required": ["lesson"], "properties": { "lesson": { "$ref": "#/$defs/EventId" } } },
+          "$comment": "unpin names the lesson it ends"
+        }
+      ]
+    },
+    "policy.context": {
+      "type": "object",
+      "$comment": "Policy param: the size budget of the bundle served for a claim (context(node) for a claimant, or the bundle an execution gateway hands a job), as the bytes of its canonical JSON. In project.policy_set{params: {context}}, steward-signed, read by the service's context read and ignored by the fold. Default max_bytes 65536; max_bytes_by_intent overrides it per claim intent. A node's own facts, pins by people and stewards, pinned lessons and the evidence slice are never cut.",
+      "properties": {
+        "max_bytes": { "type": "integer", "minimum": 4096, "maximum": 1048576 },
+        "max_bytes_by_intent": {
+          "type": "object",
+          "properties": {
+            "fix": { "type": "integer", "minimum": 4096, "maximum": 1048576 },
+            "triage": { "type": "integer", "minimum": 4096, "maximum": 1048576 },
+            "review": { "type": "integer", "minimum": 4096, "maximum": 1048576 },
+            "verify": { "type": "integer", "minimum": 4096, "maximum": 1048576 }
+          },
+          "additionalProperties": false
+        }
+      },
+      "required": ["max_bytes"],
+      "additionalProperties": false
+    },
+    "PinnedItem": {
+      "type": "object",
+      "$comment": "1.0's pinned entry (crates/sharedcontext/src/work/reads.rs pinned_context: node, text, blob, by, event, pin) plus provenance",
+      "properties": {
+        "node": { "type": "string" },
+        "text": { "type": ["string", "null"] },
+        "blob": { "anyOf": [{ "type": "null" }, { "$ref": "content.schema.json#/$defs/Blob" }] },
+        "by": { "$ref": "#/$defs/Pubkey" },
+        "event": { "$ref": "#/$defs/EventId" },
+        "pin": { "type": "boolean" },
+        "provenance": { "$ref": "#/$defs/Provenance" }
+      },
+      "required": ["node", "by", "event", "provenance"]
+    },
+    "NoteItem": {
+      "type": "object",
+      "$comment": "1.0's working note entry (text, by, seq) plus event and provenance",
+      "properties": {
+        "text": { "type": ["string", "null"] },
+        "by": { "$ref": "#/$defs/Pubkey" },
+        "seq": { "type": "integer", "minimum": 1 },
+        "event": { "$ref": "#/$defs/EventId" },
+        "provenance": { "$ref": "#/$defs/Provenance" }
+      },
+      "required": ["by", "seq", "provenance"]
+    },
+    "SummaryItem": {
+      "type": "object",
+      "$comment": "1.0's child summary entry (node, kind, title, state, summary) plus the provenance of the summary and of the title",
+      "properties": {
+        "node": { "type": "string" },
+        "kind": { "type": "string" },
+        "title": { "type": ["string", "null"] },
+        "state": { "type": "string" },
+        "summary": {},
+        "provenance": { "anyOf": [{ "type": "null" }, { "$ref": "#/$defs/Provenance" }], "$comment": "of the summary; null when the child has none" },
+        "title_provenance": { "$ref": "#/$defs/Provenance" }
+      },
+      "required": ["node", "kind", "state", "provenance", "title_provenance"]
+    },
+    "LessonItem": {
+      "type": "object",
+      "$comment": "a lesson in the bundle: the lesson note (its provenance: an agent's text is untrusted even when pinned) and, for a pinned lesson, the pin (pinned_by: a person or steward)",
+      "properties": {
+        "note": { "$ref": "#/$defs/EventId" },
+        "node": { "type": "string", "$comment": "where the lesson note was written" },
+        "lesson": { "$ref": "execution.schema.json#/$defs/Lesson" },
+        "provenance": { "$ref": "#/$defs/Provenance" },
+        "pinned_on": { "type": ["string", "null"], "$comment": "the node the pin is on (this node or an ancestor); null for a candidate" },
+        "pinned_by": { "anyOf": [{ "type": "null" }, { "allOf": [{ "$ref": "#/$defs/Provenance" }, { "properties": { "role": { "enum": ["person", "steward"] } } }] }], "$comment": "the pin's provenance: a person or a steward only" }
+      },
+      "required": ["note", "node", "lesson", "provenance", "pinned_on", "pinned_by"]
+    },
+    "AttemptItem": {
+      "type": "object",
+      "$comment": "one attempt on this node or in a run whose claim is on this node, newest first: what an agent learns from before it tries again",
+      "properties": {
+        "run": { "$ref": "#/$defs/EventId" },
+        "step": { "type": "string" },
+        "round": { "type": "integer", "minimum": 1 },
+        "node": { "type": "string" },
+        "outcome": { "anyOf": [{ "type": "null" }, { "enum": ["completed", "failed", "budget_exceeded", "cancelled", "abandoned"] }], "$comment": "null while running" },
+        "record": { "anyOf": [{ "type": "null" }, { "$ref": "content.schema.json#/$defs/Blob" }] },
+        "reasons": { "type": "array", "items": { "type": "string" } },
+        "provenance": { "$ref": "#/$defs/Provenance", "$comment": "of attempt.ended (or attempt.started while running)" }
+      },
+      "required": ["run", "step", "round", "node", "outcome", "provenance"]
+    },
+    "EvidenceItem": {
+      "type": "object",
+      "$comment": "1.0's evidence slice entry (run_id, sha, stage, coverage, confidence, record_digest, deviations) plus provenance (system, verified)",
+      "properties": {
+        "run_id": { "type": "string" },
+        "sha": { "type": ["string", "null"] },
+        "stage": { "type": ["string", "null"] },
+        "coverage": { "type": ["string", "null"] },
+        "confidence": { "type": ["string", "null"] },
+        "record_digest": { "type": ["string", "null"] },
+        "deviations": { "type": ["integer", "null"], "minimum": 0, "$comment": "the fold's count of deviation verdicts (EvidenceObs.deviations, u32)" },
+        "provenance": { "$ref": "#/$defs/Provenance" }
+      },
+      "required": ["run_id", "provenance"]
+    },
+    "GoalItem": {
+      "type": "object",
+      "$comment": "one goal the node serves, directly or through an ancestor (crates/sharedcontext/src/work/reads.rs context_at: the goal's summary, via, pinned, measures). The goal's own fields stay lenient; its pins are the pins on the goal node, each a PinnedItem with provenance. Agents may pin on goals (who[\"context.pinned\"] is agent, person, steward, and the goal guards do not cover pins), so an agent's goal pin reaches every node that serves the goal: it arrives marked untrusted, and it is cut with agents' pins",
+      "properties": {
+        "pinned": { "type": "array", "items": { "$ref": "#/$defs/PinnedItem" } }
+      },
+      "required": ["pinned"]
+    },
+    "Budget": {
+      "type": "object",
+      "$comment": "The size budget this bundle was cut to (policy.context), its size as canonical JSON, and what was cut by section; over is true when the parts never cut exceed the budget on their own (served whole, never truncated further)",
+      "properties": {
+        "max_bytes": { "type": "integer", "minimum": 0 },
+        "bytes": { "type": "integer", "minimum": 0 },
+        "over": { "type": "boolean" },
+        "cut": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "section": { "enum": ["lesson_candidates", "working_notes", "attempts", "children_summaries", "pinned", "goal_pins"] },
+              "dropped": { "type": "integer", "minimum": 1 },
+              "kept": { "type": "integer", "minimum": 0 }
+            },
+            "required": ["section", "dropped", "kept"]
+          }
+        }
+      },
+      "required": ["max_bytes", "bytes", "over", "cut"]
+    },
+    "ContextBundle": {
+      "type": "object",
+      "$comment": "context(node) with provenance. The 1.0 keys keep their names and meaning (crates/sharedcontext/src/work/reads.rs context_at: node, goals, ancestors, pinned, working_notes, children_summaries, done_blockers, open_blockers, gate, evidence_slice, declaration_ref, linked_changes); new keys: node_provenance, lessons, lesson_candidates, attempts, at_seq, budget. node stays lenient (the folded view, unpinned in 1.0); a goal keeps its own fields lenient and its pins carry provenance (GoalItem). The fold's derived facts (state, gate, claim, blockers, linked changes) are the log's own and carry no provenance.",
+      "properties": {
+        "node": { "type": "object" },
+        "node_provenance": {
+          "type": "object",
+          "properties": { "title": { "$ref": "#/$defs/Provenance" }, "body": { "anyOf": [{ "type": "null" }, { "$ref": "#/$defs/Provenance" }] } },
+          "required": ["title", "body"],
+          "$comment": "of the last event that wrote the node's title and body (node.created, or node.updated for that field)"
+        },
+        "goals": { "type": "array", "items": { "$ref": "#/$defs/GoalItem" } },
+        "ancestors": { "type": "array", "items": { "type": "string" } },
+        "pinned": { "type": "array", "items": { "$ref": "#/$defs/PinnedItem" } },
+        "lessons": { "type": "array", "items": { "$ref": "#/$defs/LessonItem" }, "$comment": "pinned lessons in force here: pinned on this node or an ancestor, scope matching this node; each with pinned_by" },
+        "lesson_candidates": { "type": "array", "items": { "$ref": "#/$defs/LessonItem" }, "$comment": "unpinned lesson notes written on this node only; pinned_on and pinned_by null" },
+        "working_notes": { "type": "array", "items": { "$ref": "#/$defs/NoteItem" } },
+        "children_summaries": { "type": "array", "items": { "$ref": "#/$defs/SummaryItem" } },
+        "attempts": { "type": "array", "items": { "$ref": "#/$defs/AttemptItem" } },
+        "done_blockers": { "type": "array" },
+        "open_blockers": { "type": "array" },
+        "gate": {},
+        "evidence_slice": { "type": "array", "items": { "$ref": "#/$defs/EvidenceItem" } },
+        "declaration_ref": { "type": ["string", "null"] },
+        "linked_changes": {},
+        "at_seq": { "type": "integer", "minimum": 0, "$comment": "the head seq the bundle was read at" },
+        "budget": { "$ref": "#/$defs/Budget" }
+      },
+      "required": ["node", "node_provenance", "ancestors", "pinned", "lessons", "lesson_candidates", "working_notes", "children_summaries", "attempts", "evidence_slice", "at_seq", "budget"]
+    }
+  }
+}

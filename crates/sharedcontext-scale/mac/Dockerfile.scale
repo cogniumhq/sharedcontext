@@ -1,0 +1,14 @@
+# Load test image: the `scale` harness plus the store's `sharedcontext-store-check` and
+# `sharedcontext-store-latency` bins, built --release from sharedcontext-src.tar.gz (a `git archive` of the
+# workspace root; see ../README.md). Native for the build host (aarch64 in a Colima VM).
+FROM rust:1-bookworm AS build
+COPY sharedcontext-src.tar.gz /src/
+RUN cd /src && tar xzf sharedcontext-src.tar.gz \
+ && cargo build --release -p sharedcontext-scale -p sharedcontext --features sharedcontext/dev-tools --bin scale --bin sharedcontext-store-check --bin sharedcontext-store-latency \
+ && cp target/release/scale target/release/sharedcontext-store-check target/release/sharedcontext-store-latency /usr/local/bin/
+
+FROM debian:bookworm-slim
+COPY --from=build /usr/local/bin/scale /usr/local/bin/sharedcontext-store-check /usr/local/bin/sharedcontext-store-latency /usr/local/bin/
+WORKDIR /data
+ENTRYPOINT []
+CMD ["scale", "--help"]

@@ -1,0 +1,18 @@
+{
+  "name": "sharedcontext-tools-node",
+  "private": true,
+  "type": "module",
+  "version": "0.2.0",
+  "description": "Second fold (TypeScript) and third-party NIP-01 verification (nostr-tools) for the sharedcontext fixture, and the sharedcontext/1 contract check",
+  "scripts": {
+    "fold": "node --experimental-strip-types --no-warnings=ExperimentalWarning fold-ts/test.ts && node --experimental-strip-types --no-warnings=ExperimentalWarning fold-ts/test-join-keys.ts && node --experimental-strip-types --no-warnings=ExperimentalWarning fold-ts/test-node-fields.ts && node --experimental-strip-types --no-warnings=ExperimentalWarning fold-ts/test-release-lines.ts && node --experimental-strip-types --no-warnings=ExperimentalWarning fold-ts/test-fix-waits.ts && node --experimental-strip-types --no-warnings=ExperimentalWarning fold-ts/test-profile.ts",
+    "verify": "node verify-fixture.mjs",
+    "sign": "node sign-events.mjs out",
+    "contract": "node contract-check.mjs && node contract-selftest.mjs",
+    "test": "npm run fold && npm run verify && npm run contract"
+  },
+  "engines": { "node": ">=22.6" },
+  "dependencies": {
+    "nostr-tools": "2.25.2"
+  }
+}

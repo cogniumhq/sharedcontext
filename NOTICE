@@ -1,0 +1,9 @@
+sharedcontext
+Copyright 2026 Cognium and the sharedcontext contributors.
+
+Licensed under either of the Apache License, Version 2.0 (LICENSE-APACHE) or the MIT license
+(LICENSE-MIT), at your option.
+
+This product includes software developed by the sharedcontext contributors. Third-party
+dependencies are listed in Cargo.lock, tools-node/package-lock.json and js/package-lock.json
+(development only), each under its own license; `cargo deny check licenses` lists the licenses the project accepts (deny.toml).

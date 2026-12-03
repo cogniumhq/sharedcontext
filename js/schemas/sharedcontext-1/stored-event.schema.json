@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "sharedcontext/1 stored event",
+  "description": "An event as the log stores and serves it: the signed event plus the server-side fields, which are never hashed or signed. seq is the one fold order; received_at (unix seconds) is the lease clock; policy_version is the hash of the policy version the log checked the event against. One line of the fixture log after its header.",
+  "$comment": "Source: crates/sharedcontext/src/signed/event.rs struct StoredEvent {seq, received_at, policy_version (optional: absent only for events stored before the log recorded policy versions), event}; fixture line format {seq, received_at, policy_version, event} (crates/sharedcontext/fixtures/README.md).",
+  "type": "object",
+  "required": ["seq", "received_at", "event"],
+  "properties": {
+    "seq": { "type": "integer", "minimum": 1 },
+    "received_at": { "type": "integer", "minimum": 0 },
+    "policy_version": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$", "$comment": "crates/sharedcontext/src/work/org.rs policy_version" },
+    "event": { "$ref": "event.schema.json" }
+  }
+}

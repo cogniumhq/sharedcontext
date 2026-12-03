@@ -1,0 +1,742 @@
+{
+  "actors": {
+    "28aff74adb3f05e58f67bbee2aa9f33a8d598659b9ebced64abfde72a845751c": {
+      "label": "steward",
+      "limits": {
+        "events_per_min": 60,
+        "open_claims": 3
+      },
+      "role": "steward",
+      "stage": "nonprod"
+    },
+    "5378bd8153ac13952abdc9d876039f5666e9c8f374be64f3a1b26cfec948a78d": {
+      "label": "ticket-service",
+      "limits": {
+        "events_per_min": 60,
+        "open_claims": 3
+      },
+      "owner": "28aff74adb3f05e58f67bbee2aa9f33a8d598659b9ebced64abfde72a845751c",
+      "role": "system",
+      "stage": "nonprod"
+    },
+    "a9b864cba35032392b717fbbd0af60f6779ae4498b9a9bbf5cec3ee2b1bb8bd3": {
+      "label": "reviewer",
+      "limits": {
+        "events_per_min": 60,
+        "open_claims": 3
+      },
+      "member_id": "mem_person",
+      "role": "person",
+      "stage": "nonprod",
+      "user_id": "usr_person"
+    }
+  },
+  "allowed_on_closed": [
+    "node.reopened",
+    "note.added:summary",
+    "ref.set",
+    "adapter.synced",
+    "findings.seen",
+    "evidence.attached",
+    "change.external_event",
+    "external.state_changed",
+    "node.linked:serves",
+    "node.unlinked:serves",
+    "measure.observed",
+    "cost.recorded"
+  ],
+  "claim": {
+    "claimable_states": [
+      "ready",
+      "in_review",
+      "verifying"
+    ],
+    "default_lease_s": 1800,
+    "handoff_grace_s": 300,
+    "lapse": {
+      "from_to": {
+        "in_progress": "ready"
+      },
+      "release_reasons": [
+        "abandoned"
+      ]
+    },
+    "max_hold_s": 28800,
+    "max_lease_s": 3600,
+    "max_renewals": null,
+    "sweep_s": 60
+  },
+  "close": {
+    "cancel_roles": [
+      "agent",
+      "person",
+      "steward",
+      "system"
+    ],
+    "change": {
+      "forbid_verdicts": [
+        "deviation"
+      ],
+      "require_evidence_on_head_or_merge_sha": true,
+      "require_merged": true
+    },
+    "issue": {
+      "confidence": [
+        "exact",
+        "bounded"
+      ],
+      "coverage": [
+        "full"
+      ],
+      "require_linked_changes_done": true,
+      "stages": [
+        "Build",
+        "Deploy"
+      ]
+    },
+    "override_roles": [
+      "steward"
+    ],
+    "task_done_roles": [
+      "agent",
+      "person",
+      "steward"
+    ],
+    "unverified_roles": [
+      "system"
+    ]
+  },
+  "external": {
+    "cancel_on": [
+      "closed"
+    ],
+    "change_event_states": {
+      "approved": "in_review",
+      "merged": "verifying",
+      "opened": "in_review",
+      "review_requested": "in_review",
+      "synchronized": "in_review"
+    },
+    "done_states": [
+      "closed",
+      "done",
+      "resolved",
+      "merged",
+      "implemented"
+    ],
+    "state_changed_mode": "evaluate"
+  },
+  "field_ownership": {
+    "body": "native",
+    "claims": "never",
+    "covers": "never",
+    "covers_add": "system",
+    "declaration_ref": "native",
+    "disposition": "steward",
+    "evidence": "never",
+    "horizon": "goal",
+    "kind": "native",
+    "labels": "github",
+    "owner": "steward",
+    "priority": "native",
+    "severity": "native",
+    "state": "never",
+    "title": "native",
+    "weight": "goal"
+  },
+  "gates": {
+    "kinds": [
+      "approval",
+      "human_input",
+      "timer",
+      "external_run",
+      "enrol_agent",
+      "budget_override",
+      "decision"
+    ]
+  },
+  "goals": {
+    "at_risk_margin_permille": 200,
+    "goal_close_requires_measures_met": false,
+    "manage_roles": [
+      "steward"
+    ],
+    "owner_roles": [
+      "person",
+      "steward"
+    ],
+    "weight_max": 100,
+    "weight_min": 0
+  },
+  "initial_state": {
+    "change": "backlog",
+    "epic": "backlog",
+    "goal": "in_progress",
+    "issue": "ready",
+    "subtask": "backlog",
+    "task": "backlog"
+  },
+  "join_keys": {
+    "enabled": true
+  },
+  "kind": 7411,
+  "org": {
+    "approvals": {
+      "budget_override": {
+        "n": 1,
+        "roles": [
+          "steward"
+        ]
+      },
+      "decision": {
+        "n": 2,
+        "roles": [
+          "person",
+          "steward"
+        ]
+      },
+      "enrol_agent": {
+        "n": 1,
+        "roles": [
+          "steward"
+        ]
+      }
+    },
+    "paused_forbids": [
+      "actor.enrolled",
+      "claim.renewed",
+      "claim.taken"
+    ],
+    "review_forbids": [
+      "node.closed:override"
+    ]
+  },
+  "owner_roles": {
+    "github": [
+      "adapter",
+      "steward"
+    ],
+    "goal": [
+      "person",
+      "steward"
+    ],
+    "native": [
+      "agent",
+      "person",
+      "steward"
+    ],
+    "never": [],
+    "steward": [
+      "steward"
+    ],
+    "system": [
+      "system"
+    ]
+  },
+  "schema_major": "1",
+  "states": [
+    "backlog",
+    "ready",
+    "in_progress",
+    "blocked",
+    "in_review",
+    "verifying",
+    "done",
+    "cancelled"
+  ],
+  "transitions": [
+    {
+      "claimant_only": false,
+      "from": "backlog",
+      "id": "T01",
+      "kind": "*",
+      "owner_only": false,
+      "roles": [
+        "agent",
+        "person",
+        "steward",
+        "system"
+      ],
+      "to": "ready"
+    },
+    {
+      "claimant_only": false,
+      "from": "ready",
+      "id": "T02",
+      "kind": "*",
+      "owner_only": false,
+      "roles": [
+        "person",
+        "steward"
+      ],
+      "to": "backlog"
+    },
+    {
+      "claimant_only": true,
+      "from": "ready",
+      "id": "T03",
+      "kind": "*",
+      "owner_only": false,
+      "roles": [
+        "agent",
+        "person",
+        "steward"
+      ],
+      "to": "in_progress"
+    },
+    {
+      "claimant_only": true,
+      "from": "in_progress",
+      "id": "T04",
+      "kind": "*",
+      "owner_only": false,
+      "roles": [
+        "agent",
+        "person",
+        "steward"
+      ],
+      "to": "blocked"
+    },
+    {
+      "claimant_only": false,
+      "from": "ready",
+      "id": "T05",
+      "kind": "*",
+      "owner_only": false,
+      "roles": [
+        "agent",
+        "person",
+        "steward",
+        "system"
+      ],
+      "to": "blocked"
+    },
+    {
+      "claimant_only": false,
+      "from": "blocked",
+      "id": "T06",
+      "kind": "*",
+      "owner_only": false,
+      "roles": [
+        "agent",
+        "person",
+        "steward",
+        "system"
+      ],
+      "to": "ready"
+    },
+    {
+      "claimant_only": true,
+      "from": "blocked",
+      "id": "T07",
+      "kind": "*",
+      "owner_only": false,
+      "roles": [
+        "agent",
+        "person",
+        "steward"
+      ],
+      "to": "in_progress"
+    },
+    {
+      "claimant_only": true,
+      "from": "in_progress",
+      "id": "T08",
+      "kind": "*",
+      "owner_only": false,
+      "roles": [
+        "agent",
+        "person",
+        "steward"
+      ],
+      "to": "in_review"
+    },
+    {
+      "claimant_only": false,
+      "from": "in_review",
+      "id": "T09",
+      "kind": "*",
+      "owner_only": false,
+      "roles": [
+        "person",
+        "steward"
+      ],
+      "to": "in_progress"
+    },
+    {
+      "claimant_only": false,
+      "from": "in_review",
+      "id": "T10",
+      "kind": "*",
+      "owner_only": false,
+      "roles": [
+        "person",
+        "steward",
+        "system"
+      ],
+      "to": "verifying"
+    },
+    {
+      "claimant_only": false,
+      "from": "verifying",
+      "id": "T11",
+      "kind": "*",
+      "owner_only": false,
+      "roles": [
+        "person",
+        "steward",
+        "system"
+      ],
+      "to": "in_progress"
+    },
+    {
+      "claimant_only": true,
+      "from": "in_progress",
+      "id": "T12",
+      "kind": "*",
+      "owner_only": false,
+      "roles": [
+        "agent",
+        "person",
+        "steward"
+      ],
+      "to": "verifying"
+    },
+    {
+      "claimant_only": false,
+      "from": "verifying",
+      "id": "T13",
+      "kind": "*",
+      "owner_only": false,
+      "roles": [
+        "person",
+        "steward",
+        "system"
+      ],
+      "to": "ready"
+    },
+    {
+      "claimant_only": false,
+      "from": "in_review",
+      "id": "T14",
+      "kind": "*",
+      "owner_only": false,
+      "roles": [
+        "person",
+        "steward"
+      ],
+      "to": "ready"
+    },
+    {
+      "claimant_only": false,
+      "from": "in_review",
+      "id": "T15",
+      "kind": "*",
+      "owner_only": false,
+      "roles": [
+        "agent",
+        "person",
+        "steward",
+        "system"
+      ],
+      "to": "blocked"
+    },
+    {
+      "claimant_only": true,
+      "from": "in_progress",
+      "id": "T16",
+      "kind": "*",
+      "owner_only": false,
+      "roles": [
+        "agent",
+        "person",
+        "steward"
+      ],
+      "to": "ready"
+    },
+    {
+      "claimant_only": true,
+      "from": "verifying",
+      "id": "T17",
+      "kind": "*",
+      "owner_only": false,
+      "roles": [
+        "agent",
+        "person",
+        "steward"
+      ],
+      "to": "blocked"
+    },
+    {
+      "claimant_only": true,
+      "from": "backlog",
+      "id": "T18",
+      "kind": "*",
+      "owner_only": false,
+      "roles": [
+        "agent",
+        "person",
+        "steward"
+      ],
+      "to": "blocked"
+    },
+    {
+      "claimant_only": true,
+      "from": "blocked",
+      "id": "T19",
+      "kind": "*",
+      "owner_only": false,
+      "roles": [
+        "agent",
+        "person",
+        "steward"
+      ],
+      "to": "verifying"
+    },
+    {
+      "claimant_only": true,
+      "from": "blocked",
+      "id": "T20",
+      "kind": "*",
+      "owner_only": false,
+      "roles": [
+        "agent",
+        "person",
+        "steward"
+      ],
+      "to": "in_review"
+    },
+    {
+      "claimant_only": false,
+      "from": "backlog",
+      "id": "C01",
+      "kind": "change",
+      "owner_only": false,
+      "roles": [
+        "agent",
+        "person",
+        "steward",
+        "adapter",
+        "system"
+      ],
+      "to": "in_review"
+    },
+    {
+      "claimant_only": false,
+      "from": "in_review",
+      "id": "C02",
+      "kind": "change",
+      "owner_only": false,
+      "roles": [
+        "person",
+        "steward",
+        "adapter",
+        "system"
+      ],
+      "to": "verifying"
+    },
+    {
+      "claimant_only": false,
+      "from": "verifying",
+      "id": "C03",
+      "kind": "change",
+      "owner_only": false,
+      "roles": [
+        "person",
+        "steward",
+        "system"
+      ],
+      "to": "in_review"
+    },
+    {
+      "claimant_only": false,
+      "from": "blocked",
+      "id": "C04",
+      "kind": "change",
+      "owner_only": false,
+      "roles": [
+        "agent",
+        "person",
+        "steward",
+        "adapter",
+        "system"
+      ],
+      "to": "in_review"
+    },
+    {
+      "claimant_only": false,
+      "from": "in_progress",
+      "id": "G01",
+      "kind": "goal",
+      "owner_only": true,
+      "roles": [
+        "person",
+        "steward"
+      ],
+      "to": "backlog"
+    },
+    {
+      "claimant_only": false,
+      "from": "backlog",
+      "id": "G02",
+      "kind": "goal",
+      "owner_only": true,
+      "roles": [
+        "person",
+        "steward"
+      ],
+      "to": "in_progress"
+    }
+  ],
+  "version": "0.2",
+  "who": {
+    "actor.enrolled": [
+      "agent",
+      "person",
+      "steward"
+    ],
+    "adapter.synced": [
+      "adapter"
+    ],
+    "change.external_event": [
+      "adapter"
+    ],
+    "claim.expired": [
+      "system"
+    ],
+    "claim.released": [
+      "agent",
+      "person",
+      "steward"
+    ],
+    "claim.renewed": [
+      "agent",
+      "person",
+      "steward"
+    ],
+    "claim.taken": [
+      "agent",
+      "person",
+      "steward"
+    ],
+    "context.pinned": [
+      "agent",
+      "person",
+      "steward"
+    ],
+    "cost.recorded": [
+      "system"
+    ],
+    "evidence.attached": [
+      "system"
+    ],
+    "external.state_changed": [
+      "adapter"
+    ],
+    "findings.seen": [
+      "system"
+    ],
+    "gate.approved": [
+      "person",
+      "steward"
+    ],
+    "gate.cleared": [
+      "adapter",
+      "person",
+      "steward",
+      "system"
+    ],
+    "goal.measures_set": [
+      "person",
+      "steward"
+    ],
+    "measure.observed": [
+      "system"
+    ],
+    "node.closed": [
+      "agent",
+      "person",
+      "steward",
+      "system"
+    ],
+    "node.created": [
+      "agent",
+      "person",
+      "steward",
+      "system",
+      "adapter"
+    ],
+    "node.linked": [
+      "agent",
+      "person",
+      "steward",
+      "system"
+    ],
+    "node.merged": [
+      "agent",
+      "person",
+      "steward"
+    ],
+    "node.moved": [
+      "agent",
+      "person",
+      "steward"
+    ],
+    "node.reopened": [
+      "system",
+      "steward"
+    ],
+    "node.split": [
+      "agent",
+      "person",
+      "steward"
+    ],
+    "node.unlinked": [
+      "agent",
+      "person",
+      "steward",
+      "system"
+    ],
+    "node.updated": [
+      "agent",
+      "person",
+      "steward",
+      "system",
+      "adapter"
+    ],
+    "note.added": [
+      "agent",
+      "person",
+      "steward",
+      "system"
+    ],
+    "project.budget_incident": [
+      "system"
+    ],
+    "project.budget_set": [
+      "steward"
+    ],
+    "project.created": [
+      "steward"
+    ],
+    "project.policy_set": [
+      "steward"
+    ],
+    "project.profile_set": [
+      "steward"
+    ],
+    "project.rule_set": [
+      "steward"
+    ],
+    "ref.set": [
+      "adapter",
+      "steward"
+    ],
+    "state.transitioned": [
+      "agent",
+      "person",
+      "steward",
+      "system"
+    ]
+  }
+}

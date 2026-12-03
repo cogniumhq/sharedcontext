@@ -1,0 +1,40 @@
+# Secret scan settings: gitleaks' default rules, and the test material they flag.
+# Nothing listed here is a credential: each entry says what the flagged value is. Every entry is
+# scoped to one rule, and paths are anchored at a path component (`(?:^|/)`, so they match whether
+# the scan reports `core/...` or `./core/...`); scripts/upstream-tree.sh drops the `core/` prefix.
+
+[extend]
+useDefault = true
+
+# The PEM header and footer strings the GitHub App key parser checks for: not a key
+[[rules]]
+id = "private-key"
+[[rules.allowlists]]
+description = "PEM header and footer strings in the GitHub App key parser and its tests"
+paths = [
+  '''(?:^|/)crates/sharedcontext/src/github/app_auth\.rs$''',
+  '''(?:^|/)crates/sharedcontext/tests/github/app_auth\.rs$''',
+]
+
+[[rules]]
+id = "generic-api-key"
+# The signed test fixture: event ids, public keys and signatures are hex by design (throwaway keys
+# from public seeds, crates/sharedcontext/fixtures/README.md)
+[[rules.allowlists]]
+description = "The signed test fixture's ids, public keys and signatures"
+paths = [
+  '''(?:^|/)crates/sharedcontext/fixtures/[^/]+\.jsonl$''',
+]
+# The made-up values the policy and steward tests feed to the code under test (to check that a
+# refusal never prints them): only these values, only in these files
+[[rules.allowlists]]
+description = "Made-up key and bearer values in the policy and steward tests"
+condition = "AND"
+paths = [
+  '''(?:^|/)crates/sharedcontext/tests/work/policy_strict\.rs$''',
+  '''(?:^|/)crates/sharedcontext/tests/service/steward\.rs$''',
+]
+regexes = [
+  '''zq8f3k1m9x7c2v5b0n4h6j8l1p3r5t7w''',
+  '''svc-reflect-Zq8w3Kx0Lm2Np4Rt6Vy9Bc1Df5Gh7Jk3Mn''',
+]

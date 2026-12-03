@@ -1,0 +1,97 @@
+{
+  "action": "closed",
+  "number": 41,
+  "pull_request": {
+    "url": "https://api.github.com/repos/example/service/pulls/41",
+    "id": 1000041,
+    "node_id": "PR_kwDOATmiis5ab41",
+    "html_url": "https://github.com/example/service/pull/41",
+    "number": 41,
+    "state": "closed",
+    "locked": false,
+    "title": "Redact Authorization header in request logger",
+    "user": {
+      "login": "octocat",
+      "id": 583231,
+      "type": "User"
+    },
+    "body": "Fixes the auth-review finding.\n\nCloses #103",
+    "created_at": "2025-10-24T10:05:00Z",
+    "updated_at": "2025-10-24T11:30:00Z",
+    "closed_at": "2025-10-24T11:30:00Z",
+    "merged_at": null,
+    "merge_commit_sha": null,
+    "draft": false,
+    "requested_reviewers": [],
+    "head": {
+      "label": "example:fix/redact-auth",
+      "ref": "fix/redact-auth",
+      "sha": "sha-pr-head-002",
+      "repo": {
+        "id": 1296269,
+        "node_id": "MDEwOlJlcG9zaXRvcnkxMjk2MjY5",
+        "name": "service",
+        "full_name": "example/service",
+        "private": false,
+        "owner": {
+          "login": "example",
+          "id": 1,
+          "type": "Organization"
+        },
+        "html_url": "https://github.com/example/service",
+        "default_branch": "main"
+      }
+    },
+    "base": {
+      "label": "example:main",
+      "ref": "main",
+      "sha": "sha-main-001",
+      "repo": {
+        "id": 1296269,
+        "node_id": "MDEwOlJlcG9zaXRvcnkxMjk2MjY5",
+        "name": "service",
+        "full_name": "example/service",
+        "private": false,
+        "owner": {
+          "login": "example",
+          "id": 1,
+          "type": "Organization"
+        },
+        "html_url": "https://github.com/example/service",
+        "default_branch": "main"
+      }
+    },
+    "merged": false,
+    "mergeable": null,
+    "merged_by": null,
+    "comments": 0,
+    "review_comments": 0,
+    "commits": 2,
+    "additions": 12,
+    "deletions": 3,
+    "changed_files": 1
+  },
+  "repository": {
+    "id": 1296269,
+    "node_id": "MDEwOlJlcG9zaXRvcnkxMjk2MjY5",
+    "name": "service",
+    "full_name": "example/service",
+    "private": false,
+    "owner": {
+      "login": "example",
+      "id": 1,
+      "type": "Organization"
+    },
+    "html_url": "https://github.com/example/service",
+    "default_branch": "main"
+  },
+  "sender": {
+    "login": "octocat",
+    "id": 583231,
+    "type": "User"
+  },
+  "installation": {
+    "id": 4242,
+    "node_id": "MDIzOkludGVncmF0aW9uSW5zdGFsbGF0aW9uNDI0Mg=="
+  }
+}

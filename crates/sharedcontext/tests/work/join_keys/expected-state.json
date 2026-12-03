@@ -1,0 +1,97 @@
+{
+  "event_count": 6,
+  "folded_at": 1761300005,
+  "folded_to_seq": 6,
+  "node_count": 1,
+  "nodes": {
+    "tk_01JB000000000000000000001": {
+      "blocked_by": [],
+      "child_summaries": {},
+      "children": [],
+      "claimable": false,
+      "close_history": [],
+      "covers": [],
+      "created_by": "a9b864cba35032392b717fbbd0af60f6779ae4498b9a9bbf5cec3ee2b1bb8bd3",
+      "created_event": "bcf543686f566d1120ee9b6d347c0e6151dbee50c30571238d06369de34215c3",
+      "created_seq": 6,
+      "dependency_blocked": false,
+      "depth": 1,
+      "done_blockers": [],
+      "edges": [],
+      "event_count": 1,
+      "external_events": [],
+      "for": [],
+      "gate_history": [],
+      "gated": false,
+      "goals": [],
+      "id": "tk_01JB000000000000000000001",
+      "kind": "task",
+      "labels": [],
+      "last_seq": 6,
+      "notes": [],
+      "open_blockers": [],
+      "pinned_context": [],
+      "project": "pj_01JBEXAMPLE00000000000001",
+      "ready": false,
+      "refs": {},
+      "reopens": [],
+      "repo": {
+        "host": "git.example.test",
+        "name": "web",
+        "owner": "acme-fixture"
+      },
+      "runs": {},
+      "split_into": [],
+      "state": "backlog",
+      "title": "on web",
+      "unblock_count": 0
+    }
+  },
+  "project": {
+    "created_by": "28aff74adb3f05e58f67bbee2aa9f33a8d598659b9ebced64abfde72a845751c",
+    "created_seq": 1,
+    "default_branch": "release",
+    "id": "pj_01JBEXAMPLE00000000000001",
+    "name": "join-keys",
+    "org_id": "org_fixture",
+    "policy_history": [],
+    "repo": {
+      "host": "git.example.test",
+      "name": "api",
+      "owner": "acme-fixture"
+    },
+    "repos": [
+      {
+        "default_branch": "release",
+        "host": "git.example.test",
+        "name": "api",
+        "owner": "acme-fixture",
+        "repo_id": "1001",
+        "state": "active"
+      },
+      {
+        "host": "git.example.test",
+        "name": "docs",
+        "owner": "acme-fixture",
+        "state": "archived"
+      },
+      {
+        "default_branch": "trunk",
+        "host": "git.example.test",
+        "name": "web",
+        "owner": "acme-fixture",
+        "repo_id": "1003",
+        "state": "active"
+      },
+      {
+        "host": "git.example.test",
+        "name": "docs-new",
+        "owner": "acme-fixture",
+        "repo_id": "1004",
+        "state": "active"
+      }
+    ]
+  },
+  "schema": "ticket-events/0.2 folded-state",
+  "skipped": []
+}

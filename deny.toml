@@ -1,0 +1,56 @@
+# cargo-deny configuration (run by CI: `cargo deny check`).
+# https://embarkstudios.github.io/cargo-deny/
+
+[graph]
+all-features = true
+
+# RustSec advisories: vulnerabilities fail; unmaintained and yanked crates are reported too.
+[advisories]
+yanked = "deny"
+# Unmaintained notices with no safe upgrade, reported and ignored here until the crates that pull
+# them in move (each entry names its path into the tree; re-check at every dependency bump;
+# remove an entry once `cargo deny check advisories` no longer lists it):
+ignore = [
+    # chrono is unmaintained (all versions; chronotope/chrono#1768); here through arrow-array and
+    # parquet (arrow 60), object_store, rmcp and schemars. Not a vulnerability.
+    { id = "RUSTSEC-2026-0543", reason = "chrono unmaintained, transitive via arrow-array, parquet, object_store, rmcp and schemars; no safe upgrade (checked 2026-11-17)" },
+    # humantime wraps chrono, so the same notice; here only through object_store 0.14.
+    { id = "RUSTSEC-2026-0542", reason = "humantime unmaintained (wraps chrono), transitive via object_store; no safe upgrade (checked 2026-11-17)" },
+]
+
+# Licences the dependency tree uses today. Adding a crate under another licence fails CI until
+# the licence is reviewed and added here.
+[licenses]
+allow = [
+    "0BSD",
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "BSL-1.0",
+    "CC0-1.0",
+    "CDLA-Permissive-2.0",
+    "ISC",
+    "MIT",
+    "Unicode-3.0",
+    "Unlicense",
+    "Zlib",
+]
+confidence-threshold = 0.9
+
+[licenses.private]
+# the workspace's own unpublished crates (`publish = false` or a private registry) are not checked
+ignore = true
+
+[bans]
+# duplicate versions are common in this tree (sha2 0.10 and 0.11, windows-sys); report, don't fail
+multiple-versions = "warn"
+# the only `*` requirements are path dependencies between this workspace's own crates
+# (cargo-deny counts a path dependency of a publishable crate as a wildcard)
+wildcards = "allow"
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
+allow-git = []

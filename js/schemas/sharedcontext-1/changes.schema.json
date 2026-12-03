@@ -1,0 +1,128 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "sharedcontext/1 change feed page, changes@1",
+  "$comment": "The change feed's page. One way to follow a store's changes after a cursor: the page a follower reads, whichever store answers it. The work log (sharedcontext/1) serves it as the read-only MCP tool `changes` (mcp-tools.schema.json `tool.changes`, its arguments `ChangesArgs`); other stores, such as a directory or a job API, can answer the same page for their own feeds, through the same tool or `GET <base>/changes?after=&limit=&kind=`. A change names what changed and points at it; it never carries the body: a follower reads the body through the store's own read (for the log: `subscribe` or `state`). Additive to sharedcontext/1: no event type, content or existing tool changes, and the v tag stays \"1\". Source: crates/sharedcontext/src/mcp/mod.rs (fn changes_page, fn parse_cursor, the changes tool) and crates/sharedcontext/tests/mcp/changes.rs; served only with `feed.changes` on, off by default. Cases: cases/changes.cases.jsonl.",
+  "$defs": {
+    "Cursor": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9._:-]+$",
+      "$comment": "Opaque to a follower, defined by the store that issues it; a follower stores it and sends it back, never parses it, never compares cursors of two stores. Exclusive: `after` = c answers the changes after c. The work log's cursor is the decimal seq (`\"0\"` = before the first event). In the code: mcp/mod.rs fn parse_cursor (the seq as a decimal string, no sign, no leading zero; anything else is cursor_invalid)."
+    },
+    "Store": {
+      "type": "string",
+      "enum": [
+        "work",
+        "directory",
+        "jobs"
+      ],
+      "$comment": "which store's feed answered: work = the work log (sharedcontext/1), directory = an identity service's directory, jobs = a job API. A follower that reads several feeds keeps one cursor per store."
+    },
+    "Change": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cursor",
+        "at",
+        "kind",
+        "subject",
+        "ref"
+      ],
+      "properties": {
+        "cursor": {
+          "$ref": "#/$defs/Cursor",
+          "$comment": "this change's own position; a follower that stops after it resumes with after = this"
+        },
+        "at": {
+          "type": "integer",
+          "minimum": 0,
+          "$comment": "unix seconds the store took the change (the log: received_at)"
+        },
+        "kind": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "$comment": "the store's own vocabulary. work: the event type (e.g. claim.taken); directory: e.g. member.updated; jobs: the job state it entered"
+        },
+        "subject": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "$comment": "what changed: work: the node id (the project id for project.* events); directory: the member, team or org id; jobs: the job id"
+        },
+        "ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "$comment": "where the body is: work: the event id (64 hex); directory: the record's version; jobs: the job id again or its status digest"
+        }
+      },
+      "$comment": "lib.rs fn changes_page: cursor = seq, at = received_at_ms / 1000, kind = the event type (tag w), subject = the node id (tag n) or, for an event without one, the project id (tag j), ref = the event id"
+    },
+    "ChangesPage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "store",
+        "changes",
+        "next_cursor",
+        "head_cursor"
+      ],
+      "properties": {
+        "store": {
+          "$ref": "#/$defs/Store"
+        },
+        "changes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Change"
+          },
+          "maxItems": 1000
+        },
+        "next_cursor": {
+          "$ref": "#/$defs/Cursor",
+          "$comment": "send it as the next `after`; the last position the store scanned: the last change's cursor, or past it when `kinds` left later changes out, or the request's `after` (or the store's start) when nothing is after it"
+        },
+        "head_cursor": {
+          "$ref": "#/$defs/Cursor",
+          "$comment": "the store's newest position now; next_cursor = head_cursor means caught up"
+        }
+      },
+      "$comment": "lib.rs fn changes_page: store is always work there; next_cursor = the store's next_after_seq (never before after); head_cursor = the head seq (never before next_cursor). Sent as the tool's structured result"
+    },
+    "ChangesRefusal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "refused",
+        "reason"
+      ],
+      "properties": {
+        "refused": {
+          "type": "string",
+          "enum": [
+            "feed_off",
+            "cursor_invalid",
+            "cursor_ahead",
+            "cursor_gone"
+          ],
+          "$comment": "feed_off: the store does not serve the feed (its switch is off; on an MCP binding the tool is simply not listed, so this is the GET binding's answer). cursor_invalid: not a cursor this store issued. cursor_ahead: after is past the head (another store, or a store restored from an older copy: the follower stops). cursor_gone: history before oldest_cursor is no longer kept; the follower rebuilds from the store's own snapshot read, then follows from oldest_cursor (the work log never answers it in 1.x: it is append-only)."
+        },
+        "reason": {
+          "type": "string",
+          "maxLength": 512
+        },
+        "oldest_cursor": {
+          "$ref": "#/$defs/Cursor",
+          "$comment": "with cursor_gone only"
+        },
+        "head_cursor": {
+          "$ref": "#/$defs/Cursor",
+          "$comment": "with cursor_ahead only"
+        }
+      },
+      "$comment": "lib.rs fn changes_page: cursor_invalid and cursor_ahead (with head_cursor), sent as a structured error result. The work log never answers cursor_gone (append-only) and never feed_off on MCP (off, the tool is not listed: an unknown tool). A kinds list over the limits is refused with mcp-tools.schema.json's Refusal shape ({reason: invalid_args, detail}), not this one"
+    }
+  }
+}

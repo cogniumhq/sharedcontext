@@ -1,0 +1,82 @@
+{
+  "_note": "Differences between sharedcontext's code and its contract's schemas (contracts/sharedcontext-1/) that contract-check.mjs finds. Each is recorded, not fixed: neither the code nor the schema is changed to hide it. A difference matches an entry only on all three of id (the field and the kind of difference), code (the Rust type or value) and schema (the schema's JSON or value, without $comment, description or title). The check fails on a difference not listed here, on a listed id whose code or schema shape changed, and on a listed one that no longer occurs. `finding` names a group of related entries; `note` explains it.",
+  "findings": [
+    {
+      "id": "mcp-args.WriteArgs.event:type",
+      "finding": "args-any-json",
+      "code": "Option<Value>",
+      "schema": "{\"anyOf\":[{\"type\":\"object\"},{\"type\":\"string\"}]}",
+      "note": "WriteArgs.event is Option<Value>: the code takes any JSON value (null as absent, then the insecure path answers unsigned_write); the schema allows object or string. The service turns any non-string into its JSON text and the log refuses what does not parse as an event, so the schema states the rule the service applies, but the tool's advertised input schema (schemars) says any value."
+    },
+    {
+      "id": "mcp-args.SubmitArgs.event:type",
+      "finding": "args-any-json",
+      "code": "Value",
+      "schema": "{\"anyOf\":[{\"type\":\"object\"},{\"type\":\"string\"}]}",
+      "note": "SubmitArgs.event is Value: as WriteArgs.event, the code takes any JSON value, the schema object or string."
+    },
+    {
+      "id": "mcp-args.DraftArgs.args:type",
+      "finding": "args-any-json",
+      "code": "Value",
+      "schema": "{\"type\":\"object\"}",
+      "note": "DraftArgs.args is Value; the schema says object. The code deserializes it into WriteArgs and answers bad_arguments when that fails (serde also accepts a positional array for a struct, which the schema refuses)."
+    },
+    {
+      "id": "stored-event.StoredEvent.seq:minimum",
+      "finding": "stored-event-wider",
+      "code": "u64",
+      "schema": "{\"type\":\"integer\",\"minimum\":1}",
+      "note": "StoredEvent.seq is u64 (0 and up); the schema's minimum is 1. The log numbers from 1 (head + 1), so every stored line meets the schema; the struct alone would read seq 0."
+    },
+    {
+      "id": "stored-event.StoredEvent.policy_version:type",
+      "finding": "stored-event-wider",
+      "code": "Option<String>",
+      "schema": "{\"type\":\"string\",\"pattern\":\"^sha256:[0-9a-f]{64}$\"}",
+      "note": "StoredEvent.policy_version is Option<String> with skip_serializing_if none: the log never writes null, but its decoder reads null as absent; the schema allows a string only (absent is allowed)."
+    },
+    {
+      "id": "mcp-tools:comment-list",
+      "finding": "execution-reads, lineage-read",
+      "code": "advance_time, changes, claim, claim_next, claim_state, close, context, draft, emit, gate_clear, goal_close, goal_create, goal_measures, lineage, link, merge, move, next, note, pin, ready, release, renew, run_events, split, state, stats, submit, subscribe",
+      "schema": "advance_time, changes, claim, claim_next, close, context, draft, emit, gate_clear, goal_close, goal_create, goal_measures, link, merge, move, next, note, pin, ready, release, renew, split, state, stats, submit, subscribe",
+      "note": "The schema's $comment lists the 25 contract and test tools plus `changes` (26, changes@1); the code adds the execution reads `claim_state` and `run_events` (execution-reads), each served only behind its switch, and `lineage` (lineage-read), the lineage read, served only behind reads.lineage."
+    },
+    {
+      "id": "mcp-args.ChangesArgs.limit:minimum",
+      "finding": "changes-args-lenient",
+      "code": "Option<usize>",
+      "schema": "{\"type\":[\"integer\",\"null\"],\"minimum\":1,\"maximum\":1000}",
+      "note": "changes@1 bounds limit to 1–1000; the code takes any unsigned value and clamps it to 1–1000 (changes_page) instead of refusing. The schema's ChangesArgs $comment records the same as built. Closing it is a code change (refuse invalid_args outside 1–1000) for the maintainers to decide."
+    },
+    {
+      "id": "mcp-args.ChangesArgs:strict",
+      "finding": "changes-args-lenient",
+      "code": "unknown fields ignored",
+      "schema": "additionalProperties: false",
+      "note": "changes@1 closes ChangesArgs (a caller sends only after, limit, kinds); the struct, like WriteArgs and the others, does not deny unknown fields. The schema's ChangesArgs $comment records the same as built. Closing it is #[serde(deny_unknown_fields)] on ChangesArgs, for the maintainers to decide."
+    },
+    {
+      "id": "mcp-tool.lineage:missing-in-schema",
+      "finding": "lineage-read",
+      "code": "lineage",
+      "schema": "(none)",
+      "note": "The lineage read `lineage` is defined in lineage.schema.json (tool.lineage) and not yet in mcp-tools.schema.json, which takes it when the read's minor is numbered. The server serves it only with ToolOptions.lineage (the service's reads.lineage, off by default; ticket-mcp --lineage), so a default server's tools/list is unchanged. When mcp-tools.schema.json takes it, this entry is removed."
+    },
+    {
+      "id": "mcp-tool.claim_state:missing-in-schema",
+      "finding": "execution-reads",
+      "code": "claim_state",
+      "schema": "(none)",
+      "note": "sharedcontext/1.5: the execution vocabulary's read `claim_state` is defined in execution.schema.json (tool.claim_state) and not yet in mcp-tools.schema.json. The server serves it only when the policy has execution.vocabulary on, the switch the four types sit behind. When mcp-tools.schema.json takes it, this entry is removed."
+    },
+    {
+      "id": "mcp-tool.run_events:missing-in-schema",
+      "finding": "execution-reads",
+      "code": "run_events",
+      "schema": "(none)",
+      "note": "sharedcontext/1.5: the execution vocabulary's read `run_events` is defined in execution.schema.json (tool.run_events) and not yet in mcp-tools.schema.json. The server serves it only when the policy has execution.vocabulary on, the switch the four types sit behind. When mcp-tools.schema.json takes it, this entry is removed."
+    }
+  ]
+}
