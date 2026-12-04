@@ -269,7 +269,7 @@ export function codeAgainstSchema(sources, contentFields) {
     checked.push(`${writes.size} write tools' event types, ${drafts.length} draftable tools`);
   }
 
-  // the envelope: structs and constants in signed-log
+  // the envelope: structs and constants in the `signed` module
   {
     const event = loadDoc(EVENT_SCHEMA);
     compareStruct("event.Event", rustStruct(sources.event, "Event"), event, EVENT_SCHEMA);

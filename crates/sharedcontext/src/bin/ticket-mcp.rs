@@ -4,13 +4,16 @@
 //! - `--data <dir>`: the store directory (default: a temporary directory removed on exit);
 //! - `--policy <file>`: the policy document (default: the built-in default policy);
 //! - `--system-key <hex>` · `--system-seed <seed>`: the service's own key (reactions, sweeper);
-//! - `--agent-key <hex>` · `--agent-seed <seed>`: an agent-side server's one agent key (one-call
-//!   `claim_next`); never the system key;
+//! - `--agent-key <hex>` · `--agent-seed <seed>`: an agent-side server's one agent key: the
+//!   server signs `claim_next` and any write tool called without `event` with it; never the
+//!   system key;
 //! - `--insecure-spike`: the keyless 0.1 stamping path (the store checks ids, not signatures);
 //!   also serves the test tools `emit` and `advance_time`;
 //! - `--virtual-clock <epoch s>`: time moves only through `advance_time`, which this flag serves;
 //! - `--load <log.jsonl>`: append a log first (each event at its own receipt time);
 //! - `--seed-demo`: a demo project signed with the fixture's throwaway keys;
+//! - `--demo-agent`: the demo (implies `--seed-demo`) with the fixture's throwaway agent key as
+//!   the agent key, so a chat agent that holds no key can claim, note and renew;
 //! - `--changes`: serve `changes`, the change feed (`changes@1`; off without it).
 //! - `--lineage`: serve `lineage`, the lineage read (off without it).
 //!
@@ -20,6 +23,7 @@
 use rmcp::{transport::stdio, ServiceExt};
 use std::path::PathBuf;
 use std::sync::Arc;
+use sharedcontext::work::fixture::Keyring;
 use sharedcontext::work::{Policy, Signer};
 use sharedcontext::mcp::{load_jsonl, seed_demo, Clock, StoreOptions, TicketServer, ToolOptions};
 
@@ -33,18 +37,23 @@ async fn main() -> anyhow::Result<()> {
         None => Policy::default_policy(),
     };
     let insecure = has("--insecure-spike");
+    let demo_agent = has("--demo-agent");
+    let seed = has("--seed-demo") || demo_agent;
     // the service's own key: --system-key <hex secret> | --system-seed <seed> | (demo) the fixture's system seed
     let system = match (flag("--system-key"), flag("--system-seed")) {
         (Some(hex), _) => Some(Signer::from_hex(&hex).map_err(|e| anyhow::anyhow!(e))?),
         (None, Some(seed)) => Some(Signer::from_seed(&seed)),
-        (None, None) if has("--seed-demo") || insecure => Some(Signer::from_seed("wg-fixture-system")),
+        (None, None) if seed || insecure => Some(Signer::from_seed("wg-fixture-system")),
         _ => None,
     };
     // an agent-side server may hold its agent's key for one-call claim_next: --agent-key <hex> | --agent-seed <seed>
-    let agent = match (flag("--agent-key"), flag("--agent-seed")) {
-        (Some(hex), _) => Some(Signer::from_hex(&hex).map_err(|e| anyhow::anyhow!(e))?),
-        (None, Some(seed)) => Some(Signer::from_seed(&seed)),
-        _ => None,
+    // or (--demo-agent) the fixture's throwaway agent key, which the demo project admits
+    let agent = match (flag("--agent-key"), flag("--agent-seed"), demo_agent) {
+        (Some(_), _, true) | (_, Some(_), true) => anyhow::bail!("--demo-agent brings its own agent key: drop --agent-key / --agent-seed"),
+        (Some(hex), _, _) => Some(Signer::from_hex(&hex).map_err(|e| anyhow::anyhow!(e))?),
+        (None, Some(seed), _) => Some(Signer::from_seed(&seed)),
+        (None, None, true) => Keyring::fixture().by_label("agent-alpha").cloned(),
+        (None, None, false) => None,
     };
     if let (Some(a), Some(s)) = (&agent, &system) {
         anyhow::ensure!(a.pubkey() != s.pubkey(), "the agent key must not be the service's system key");
@@ -71,14 +80,14 @@ async fn main() -> anyhow::Result<()> {
         }
         None => opts.open(&data)?,
     };
-    if has("--seed-demo") {
+    if seed {
         if store.project_id().is_none() {
             seed_demo(&store, clock.now_s());
         }
         eprintln!("ticket-mcp: seeded demo project with {} nodes (throwaway fixture keys)", store.node_state_len().unwrap_or(0));
     }
     let store = Arc::new(store);
-    eprintln!("ticket-mcp: ready (data={}, virtual_clock={}, now={}, insecure_spike={}, system_key={})", data.display(), clock.is_manual(), clock.now_s(), insecure, system.is_some());
+    eprintln!("ticket-mcp: ready (data={}, virtual_clock={}, now={}, insecure_spike={}, system_key={}, agent_key={})", data.display(), clock.is_manual(), clock.now_s(), insecure, system.is_some(), agent.as_ref().map(|a| a.pubkey().as_str()).unwrap_or("none"));
     // the test tools only behind the explicit test flags: emit with --insecure-spike, advance_time
     // with --virtual-clock (or --insecure-spike)
     let test_tools = insecure || clock.is_manual();

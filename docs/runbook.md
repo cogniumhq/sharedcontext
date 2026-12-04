@@ -40,7 +40,8 @@ serves from that one process:
 - with `adapters`, the projection loop to GitHub (§6), and with `adapters.github_webhook`, the
   webhook intake at `/webhooks/github`;
 - with `ship.enabled`, the shipper, which copies the log to an object store (§7);
-- with `directory`, the directory loop (§12; only in a binary that composes a directory client).
+- with `directory`, the directory loop (§12; with `kind: "http"` in any build, any other directory
+  only in a binary that composes a client).
 
 So:
 - **Run exactly one process per data directory.** Never two replicas, never a rolling update: the
@@ -65,7 +66,10 @@ in-process part are plug points that another binary fills, by running the same c
 its own `Composition` ([service.md](../crates/sharedcontext/docs/service.md), "What a binary
 composes"). The core binary therefore refuses:
 - an enabled tracker section other than `github` (`TrackerNotInBuild`);
-- an enabled `directory` section (`DirectoryNotInBuild`, at start);
+- an enabled `directory` section without `kind: "http"` (`DirectoryNotInBuild`, at start). With
+  `kind: "http"` the core binary reads any directory that serves the open contract
+  `sharedcontext-directory/1` ([directory-http.md](../crates/sharedcontext/docs/directory-http.md))
+  with its own generic client, no composer code;
 - any top-level config key that is not one of its own fields (`PartNotInBuild`).
 
 ## 2. Install
@@ -77,7 +81,7 @@ composes"). The core binary therefore refuses:
 | `sharedcontext-service` | the service | the server |
 | `sharedcontext-store-check` | the store's offline check (§7.4) | beside the service, on a stopped or restored store |
 | `sharedcontext-steward` | the steward's tool: signs the steward's events with the steward's own key (§10) | the steward's workstation, never the server |
-| `ticket-mcp` | the MCP tools over stdio against a local store, for development, demos and local agents | a workstation |
+| `ticket-mcp` | the MCP tools over stdio against a local store, for development, demos and local agents (`--seed-demo --demo-agent`: a demo project and a throwaway agent key, so a chat agent can claim, note and renew; without `--data` the store is a temporary directory removed on exit) | a workstation |
 | `sharedcontext-store-crashwriter`, `sharedcontext-store-latency`, `sharedcontext-store-membound` | test harnesses: the crash and power-loss writer, write latency on a real disk, the memory bound; built only with the `dev-tools` feature, which `cargo install` leaves off | test machines |
 
 From the workspace root:
@@ -96,7 +100,8 @@ The binaries are in `target/release/`.
 | Feature | Default | What it does | In production |
 |---|---|---|---|
 | `parquet` | on | the retention module's Parquet segments (§7.7). The service does not use it, so `--no-default-features --features service,s3` builds the service with less | optional |
-| `s3` | off | the service's `s3` ship target (any S3-compatible object store); turns on `service`. Without it, `ship.target.kind` `s3` is refused (`ShipS3NotBuilt`) | on, unless you ship to a `local` directory |
+| `s3` | off | the service's `s3` ship target (any S3-compatible object store); turns on only `store`, and the service's target also needs `service` (on by default). Without it, `ship.target.kind` `s3` is refused (`ShipS3NotBuilt`) | on, unless you ship to a `local` directory |
+| `directory-http` | on with `service` | the generic HTTP directory client (`directory.kind: "http"`); alone, for a library that reads a directory without the service | on (with `service`) |
 | `dev-signer` | off | the directory loop's `steward_key_file` signer: a test-only exception, since the service would then hold a steward key. Without it, that signer is refused (`DevSignerNotBuilt`) | never |
 | `conformance` | off | the conformance suite that a composing binary runs in its CI (service.md) | not a runtime feature |
 
@@ -113,7 +118,9 @@ The image needs:
 - no secret, at build time or in the image: the config names files or environment variables, and
   the runtime supplies them.
 
-A minimal example. Build it from the workspace root, and keep `target/` and any key-like file
+The repository's own [Dockerfile](../Dockerfile) builds such an image (the service with `s3`,
+the store check and `ticket-mcp`), and each release publishes it; see the README, "Run with
+Docker". To build your own instead, a minimal example. Build it from the workspace root, and keep `target/` and any key-like file
 (`*.pem`, `*.key`, `.env`, …) out of the build context with a `.dockerignore`:
 
 ```dockerfile
@@ -337,16 +344,19 @@ spec:
 | `github_webhook.secret_file` / `secret_env` | | the webhook secret GitHub signs deliveries with |
 | `<name>` | | a tracker plug-in's section (`enabled`, `api`, `config`, `adapter_key_file` / `adapter_key_env`), in a composing binary only. A name is 1 to 32 of `a-z`, `0-9`, `_`, `-`, starting with a letter and not with `github` |
 
-**`directory`** (§12; a composing binary only)
+**`directory`** (§12; with `kind: "http"` in any build, otherwise a composing binary only)
 
 | Field | Default | Meaning |
 |---|---|---|
 | `enabled` | `false` | run the loop |
-| `base_url` | required | the directory's URL |
+| `kind` | none | the client: none, the composing binary's; `http`, the core's generic client of the open contract `sharedcontext-directory/1` ([directory-http.md](../crates/sharedcontext/docs/directory-http.md)). Any other value is refused |
+| `base_url` | required | the directory's URL; with `kind` `http`, the contract's base (`https://<directory>/sharedcontext-directory/v1`) |
 | `org_id` | required | the org whose members the log follows |
-| `credential_file` / `credential_env` | required | the credential for the member reads |
+| `credential_file` / `credential_env` (also spelled `token_file` / `token_env`) | required | the bearer credential for the member reads |
 | `interval_s` | `60` | seconds between passes; the first pass comes one interval after start |
-| `page_size` | `200` | members per page, 1 to 500 |
+| `page_size` | `200` | members per page (`limit`), 1 to 500 |
+| `max_pages` | `1000` | a read of more pages fails (a cursor that never ends), at least 1 |
+| `timeout_s` | `15` | seconds per request (connect and response), 1 to 300 |
 | `signer.kind` | `hold` | `hold` (sign nothing; queue the drafts for a steward) or `steward_key_file` (tests only, `dev-signer` builds) |
 | `signer.key_file` / `key_env`, `signer.sign_kinds` | | `steward_key_file` only: the steward key, and which drafts it signs (`pause`, `retire`, `profile`; default `pause` and `retire`; never `new_sponsor`) |
 | `member_read` | `false` | the credential is a member-read credential scoped to one org's member listing (§12) |
@@ -1023,6 +1033,9 @@ policy file's location or a secret.
   not a poisoned store. Stop, move `store/` aside, restore with the **old** binary (§7.3), then
   start it. The shipped segments carry the events, not the engine's files, so the old binary writes
   its own format, as long as it accepts every event in the log.
+- **A store from before 0.2.0:** 0.2.0 and later refuse it at open with `store from before 0.2.0
+  (format "…")` (`EarlierFormat`). It is not corrupt and cannot be migrated: start from an empty
+  data directory and a new ship prefix.
 - **A bad config:** a refused start is one `start_refused` line naming the refusal (§14.1); revert
   the change.
 
@@ -1234,9 +1247,26 @@ over stdio.
 ## 12. The directory loop, the door and the window list
 
 The directory loop keeps the log's people and agents in step with an identity service's directory
-of members. It needs a binary that composes a directory client (`Composition::with_directory`;
-[service.md](../crates/sharedcontext/docs/service.md), "What a binary composes"): the core binary
-refuses an enabled `directory` section at start (`DirectoryNotInBuild`).
+of members. A directory that serves the open contract `sharedcontext-directory/1`
+([directory-http.md](../crates/sharedcontext/docs/directory-http.md)) is read by the core's
+generic client with `directory.kind: "http"`, in any build:
+
+```json
+"directory": {
+  "enabled": true,
+  "kind": "http",
+  "base_url": "https://id.example.org/sharedcontext-directory/v1",
+  "org_id": "org_a",
+  "token_file": "keys/directory.token",
+  "page_size": 200,
+  "max_pages": 1000,
+  "member_read": true
+}
+```
+
+Any other directory needs a binary that composes a directory client (`Composition::with_directory`;
+[service.md](../crates/sharedcontext/docs/service.md), "What a binary composes"): without `kind`
+the core binary refuses an enabled `directory` section at start (`DirectoryNotInBuild`).
 
 **The loop.** Every `directory.interval_s` (60 s; the first pass one interval after start) it reads
 the org's members, works out the `project.profile_set` drafts that would bring the log in step,
@@ -1257,7 +1287,10 @@ and hands them to the signer:
 - Before `project.created` a pass reads nothing, except with `directory.door` (below).
 
 **`member_read`** declares the credential a member-read credential, scoped to one org's member
-listing; the composed client checks it at start (`directory.member_read: …` when it is not). With
+listing; a composed client checks it at start (`directory.member_read: …` when it is not). The
+generic `http` client cannot see a token's scope (the contract carries no credential kind): it
+accepts any non-empty token, and `member_read` is then the operator's statement that the directory
+scopes the token to the org's member listing. With
 it the loop also reports registry person and steward keys that match no member (`orphans`), drafts
 the role map's registry changes for a steward, and keeps the members view the door reads. Under
 `production` the loop runs only with `member_read` (`DirectoryInProduction`).
@@ -1475,7 +1508,9 @@ story afterwards.
 | `sharedcontext-steward project-created KEY --policy <file> --policy-digest sha256:<hex> --name <name> [--repo …] [--default-branch …] [--repos …] [--project pj_<ULID>] [SUBMIT]` | sign the tenant's first event (§4.5) |
 | `sharedcontext-steward policy-set KEY --policy <file> --policy-ref sha256:<hex> --project pj_<ULID> [--params <file>] [SUBMIT]` | sign a new registry version (§10) |
 | `sharedcontext-steward sign KEY --draft <file \| -> [SUBMIT]` | sign an MCP `draft` (§10) |
-| `ticket-mcp [--data <dir>] [--policy <file>] [--changes] [--lineage] …` | the MCP tools over stdio on a local store |
+| `ticket-mcp [--data <dir>] [--policy <file>] [--changes] [--lineage] …` | the MCP tools over stdio on a local store (default: a temporary directory removed on exit) |
+| `ticket-mcp --seed-demo --demo-agent` | the demo for a chat agent: five demo issues, and the server signs the agent's writes with a throwaway key |
+| `ticket-mcp --agent-key <hex> \| --agent-seed <seed>` | an agent-side server: it signs `claim_next` and write tools called without `event` with this one agent key |
 | `cargo build --release --locked -p sharedcontext --features s3 --bin sharedcontext-service --bin sharedcontext-store-check` | build the server binaries (§2.1) |
 | `GET /healthz`, `/readyz`, `/metrics` | health, readiness, metrics (§9) |
 

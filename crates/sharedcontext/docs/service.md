@@ -80,8 +80,11 @@ routes:
   gateway, for example, is a part with its own section.
 - **The directory client** (`directory::DirectoryClient`): it reads the `directory` section's
   members for the directory → log loop, and vouches that a `member_read` credential is scoped to one
-  org's member listing. With none, an enabled `directory` section is refused at the start
-  (`DirectoryNotInBuild`). `directory::Fixed` hands out a given directory (a static one, or a fake
+  org's member listing. With none, a section with `kind: "http"` is read by the core's generic
+  client of the open contract `sharedcontext-directory/1` (`directory::HttpClient`,
+  [directory-http.md](directory-http.md)), and any other enabled `directory` section is refused at
+  the start (`DirectoryNotInBuild`). A composed client must honour `kind: "http"` too: build it with
+  `directory::http_directory`. `directory::Fixed` hands out a given directory (a static one, or a fake
   in tests).
 
 This crate's own binary composes nothing. Another binary may compose, for example, tracker
@@ -277,8 +280,10 @@ No traces yet.
 
 ## The image
 
-The service needs no particular image. The [runbook](../../../docs/runbook.md) §2.2 says what one
-needs and gives a minimal Dockerfile: `sharedcontext-service` built with the `s3` feature (never
+The repository's [Dockerfile](../../../Dockerfile) builds the reference image (the service with
+GitHub sync and `s3`, `sharedcontext-store-check` and `ticket-mcp`), which each release publishes
+as `ghcr.io/cogniumhq/sharedcontext` (README, "Run with Docker"). The service needs no particular image, though. The
+[runbook](../../../docs/runbook.md) §2.2 says what any image needs and gives a minimal Dockerfile: `sharedcontext-service` built with the `s3` feature (never
 `dev-signer`) and `sharedcontext-store-check` beside it, glibc and the CA roots, a fixed non-root
 user that owns `/data` (a volume), port `7411`, `STOPSIGNAL SIGTERM`, no entrypoint (the default
 command is `sharedcontext-service --config /etc/sharedcontext/service.json`), and no secret at

@@ -10,6 +10,8 @@ export const CRATE = join(CORE, "crates", "sharedcontext");
 export const RUST_SRC = join(CRATE, "src");
 export const CONTRACT_DIR = join(CORE, "tools-node", "contracts", "sharedcontext-1");
 export const PKG_SCHEMAS = join(PKG, "schemas", "sharedcontext-1");
+export const DIRECTORY_CONTRACT_DIR = join(CRATE, "contracts", "sharedcontext-directory-1");
+export const PKG_DIRECTORY_SCHEMAS = join(PKG, "schemas", "sharedcontext-directory-1");
 
 export const rust = (rel) => readFileSync(join(RUST_SRC, rel), "utf8");
 export const jsonl = (path) => readFileSync(path, "utf8").split("\n").filter((l) => l.trim()).map((l) => JSON.parse(l));

@@ -467,3 +467,24 @@ fn events_by_node_and_project_do_not_leak_ids_that_extend_the_prefix() {
     let seqs: Vec<u64> = page.events.iter().map(|e| e.seq).collect();
     assert_eq!(seqs, (1..=9).collect::<Vec<u64>>(), "each event once, in seq order");
 }
+
+/// A store written before 0.2.0 (an earlier `<name>-store/N` format) is refused with its own error
+/// (start from an empty data directory), not as corruption; an unknown format is still `Corrupt`.
+#[test]
+fn a_store_from_before_0_2_0_is_refused_by_name() {
+    use sharedcontext::store::StoreError;
+    for (format, earlier) in [("earlier-store/4", true), ("earlier-store/1", true), ("not a format", false)] {
+        let tmp = tempfile::tempdir().unwrap();
+        let store = open(tmp.path());
+        store.keyspaces().meta.insert("format", format).unwrap();
+        drop(store);
+        let err = FjallStore::open(StoreConfig::for_tests(tmp.path(), sharedcontext::store::testkit::policy())).err().expect("refused");
+        let msg = err.to_string();
+        if earlier {
+            assert!(matches!(err, StoreError::EarlierFormat(ref f) if f == format), "{msg}");
+            assert!(msg.contains("before 0.2.0") && msg.contains("empty data dir") && msg.contains("new ship prefix"), "{msg}");
+        } else {
+            assert!(matches!(err, StoreError::Corrupt(_)), "{msg}");
+        }
+    }
+}

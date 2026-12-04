@@ -1,0 +1,7 @@
+{
+  "memberships": [
+    { "org_id": "org-a", "member_id": "m-owner", "kind": "person", "role": "owner", "lifecycle": "active" },
+    { "org_id": "org-b", "member_id": "m-owner-b", "kind": "person", "role": "member", "lifecycle": "paused" }
+  ],
+  "next_cursor": null
+}

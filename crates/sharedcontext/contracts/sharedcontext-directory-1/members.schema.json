@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:sharedcontext-directory:1:members",
+  "title": "sharedcontext-directory/1 member page",
+  "$comment": "The 200 body of GET {base}/orgs/{org_id}/members?limit={n}[&cursor={c}] (required route). A client follows next_cursor until it is null, empty or absent; a repeated cursor is an error. The pages together are the org's complete listing, or the server answers an error: never a silently partial listing (a member missing from it reads as gone from the org). Fields not named here are ignored by a client (additive changes stay v1; a breaking change is v2). Contract: docs/directory-http.md. Client: src/directory/http.rs.",
+  "type": "object",
+  "required": ["members"],
+  "properties": {
+    "members": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/Member" }
+    },
+    "next_cursor": { "$ref": "#/$defs/NextCursor" }
+  },
+  "$defs": {
+    "NextCursor": {
+      "type": ["string", "null"],
+      "maxLength": 1024,
+      "$comment": "Opaque to the client, which sends it back as ?cursor= (percent-encoded) with the same org and limit, and never parses it. null, empty or absent: this is the last page. A server may answer a cursor issued for another org 400."
+    },
+    "Id": { "type": "string", "minLength": 1, "maxLength": 256 },
+    "Member": {
+      "type": "object",
+      "required": ["member_id", "org_id", "user_id", "kind", "role", "lifecycle", "teams", "keys"],
+      "properties": {
+        "member_id": { "$ref": "#/$defs/Id", "description": "The member's id in the directory; stable for the member's life." },
+        "org_id": { "$ref": "#/$defs/Id", "description": "Always the org of the request: a member of another org fails the whole read." },
+        "user_id": { "type": "string", "maxLength": 256, "description": "The user behind a person member; may be empty for an agent." },
+        "kind": { "enum": ["person", "agent"] },
+        "role": { "type": "string", "maxLength": 128, "description": "The org role (owner, admin, member or a custom role), or several comma-separated; may be empty (read as member)." },
+        "title": { "type": ["string", "null"], "maxLength": 256 },
+        "lifecycle": { "enum": ["active", "paused", "retired"] },
+        "sponsor_member_id": { "type": ["string", "null"], "maxLength": 256, "description": "Agents: the sponsoring member (a person of the same org)." },
+        "teams": { "type": "array", "items": { "$ref": "#/$defs/Id" }, "description": "Team ids." },
+        "keys": { "type": "array", "items": { "$ref": "#/$defs/Key" }, "description": "The member's Nostr keys, revoked ones included (with revoked_at); at most one unrevoked." },
+        "sponsor_active": { "type": ["boolean", "null"], "description": "Agents: the directory's own view of whether the sponsor is active (read for drift only)." }
+      },
+      "if": { "required": ["kind"], "properties": { "kind": { "const": "agent" } } },
+      "then": { "required": ["sponsor_member_id"], "properties": { "sponsor_member_id": { "type": "string", "minLength": 1 } } },
+      "$comment": "Optional fields (title, sponsor_member_id, sponsor_active, a key's revoked_at) are best omitted; a client accepts null too. An agent always carries its sponsor_member_id."
+    },
+    "Key": {
+      "type": "object",
+      "required": ["pubkey", "custody"],
+      "properties": {
+        "pubkey": { "type": "string", "pattern": "^[0-9a-f]{64}$", "description": "x-only public key, 64 lowercase hex." },
+        "custody": { "enum": ["self", "directory"], "description": "self: the member holds it (a person); directory: the directory holds it and signs with it (an agent's minted key)." },
+        "revoked_at": { "type": ["string", "null"], "maxLength": 64, "description": "Set when the key was revoked (RFC 3339); a revoked key maps to nothing." }
+      }
+    }
+  }
+}

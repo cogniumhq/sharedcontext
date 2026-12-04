@@ -32,6 +32,9 @@ export async function example(): Promise<Appended> {
   const moved: ContentByType["state.transitioned"] = { from: "backlog", to: "ready" };
   canonicalContent(moved);
   const ok: boolean = validate("content.schema.json#/$defs/node.created", created).valid;
+  validate("sharedcontext-directory-1/members.schema.json", { members: [] });
+  // @ts-expect-error a schema file the package does not ship
+  validate("content.schema.jsn", created);
   const signed: SignedEvent = await signer.sign(t);
   const view = await client.state("tk_1");
   const page = await client.subscribe(0, { node: "tk_1" });

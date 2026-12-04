@@ -65,14 +65,17 @@ pub const STATE: &str = "directory.state";
 
 /// The directory plug point: the client for the `directory` section, registered by the binary that
 /// composes the service ([`crate::service::Injected::directory`]).
-/// With none, an enabled section is refused at the start (`DirectoryNotInBuild`).
+/// With none, a section with `kind` `http` is read by the core's generic client ([`HttpClient`]),
+/// and any other enabled section is refused at the start (`DirectoryNotInBuild`).
 ///
 /// **Contract.** [`build`](DirectoryClient::build) returns a [`Directory`] that reads with the
 /// credential, asks for pages of `d.page_size` members (1 to
 /// [`MAX_DIRECTORY_PAGE`](crate::service::config::MAX_DIRECTORY_PAGE), which the config enforces)
-/// and keeps the [`Directory`] port's contract (a complete listing or an error). With
-/// `directory.member_read` on, [`check_member_read`](DirectoryClient::check_member_read) runs at
-/// load and must accept only a credential that reads one org's member listing and nothing else.
+/// and keeps the [`Directory`] port's contract (a complete listing or an error). A section with
+/// `kind` `http` names the open contract `sharedcontext-directory/1`: build it with
+/// [`http_directory`]. With `directory.member_read` on,
+/// [`check_member_read`](DirectoryClient::check_member_read) runs at load and must accept only a
+/// credential that reads one org's member listing and nothing else.
 pub trait DirectoryClient: Send + Sync {
     /// `member_read`: whether `credential` is the directory's member-read kind, scoped to one
     /// org's member listing. An error names the rule, never the credential.
@@ -97,6 +100,39 @@ impl DirectoryClient for Fixed {
     }
     fn build(&self, _: &DirectorySection, _: String) -> Result<Arc<dyn Directory + Send + Sync>, String> {
         Ok(self.0.clone())
+    }
+}
+
+/// The generic client of `sharedcontext-directory/1` for a `directory` section (`kind` `http` or
+/// not): its `base_url`, `page_size`, `max_pages` and `timeout_s`, reading with `credential`. A
+/// composed client calls it for a section with `kind` `http`.
+pub fn http_directory(d: &DirectorySection, credential: String) -> Result<Arc<dyn Directory + Send + Sync>, String> {
+    use crate::directory::http::{HttpDirectory, HttpDirectoryConfig, Token};
+    if credential.trim().is_empty() {
+        return Err("the directory token is empty".into());
+    }
+    let cfg = HttpDirectoryConfig::new(d.base_url.clone(), Token::new(credential)).page_size(d.page_size).max_pages(d.max_pages).timeout(std::time::Duration::from_secs(d.timeout_s));
+    Ok(Arc::new(HttpDirectory::new(cfg)))
+}
+
+/// The core's own [`DirectoryClient`]: the generic client of `sharedcontext-directory/1`
+/// ([`http_directory`]), used for a section with `kind` `http` when the binary composes no client.
+///
+/// `member_read`: the contract carries no credential kind, so this client cannot see a token's
+/// scope; it accepts any non-empty token, and `member_read` is then the operator's statement that
+/// the directory scopes this token to the org's member listing. A composed client may check more.
+pub struct HttpClient;
+
+impl DirectoryClient for HttpClient {
+    fn check_member_read(&self, credential: &str) -> Result<(), String> {
+        if credential.trim().is_empty() {
+            Err("the directory token is empty".into())
+        } else {
+            Ok(())
+        }
+    }
+    fn build(&self, d: &DirectorySection, credential: String) -> Result<Arc<dyn Directory + Send + Sync>, String> {
+        http_directory(d, credential)
     }
 }
 
@@ -497,11 +533,15 @@ fn scan_window(store: &FjallStore, w: &mut Window, after: u64, to: u64) -> Resul
 }
 
 impl DirectoryLoop {
-    /// The loop for a config section, reading through `client` (the composing binary's; none:
-    /// refused). `signer` replaces the config's signer.
+    /// The loop for a config section, reading through `client` (the composing binary's; none: the
+    /// core's [`HttpClient`] for `kind` `http`, else refused). `signer` replaces the config's signer.
     #[allow(clippy::too_many_arguments)]
     pub fn new(store: Arc<FjallStore>, clock: Clock, data_dir: PathBuf, health: Arc<Health>, d: &DirectorySection, client: Option<Arc<dyn DirectoryClient>>, signer: Option<Arc<dyn DraftSigner>>) -> Result<DirectoryLoop, ConfigError> {
-        let client = client.ok_or(ConfigError::DirectoryNotInBuild)?;
+        let client = match client {
+            Some(c) => c,
+            None if d.is_http() => Arc::new(HttpClient) as Arc<dyn DirectoryClient>,
+            None => return Err(ConfigError::DirectoryNotInBuild),
+        };
         let credential = read_secret(d.credential()?)?;
         // the client vouches that the credential is a member-read one
         if d.member_read {

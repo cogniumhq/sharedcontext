@@ -7,7 +7,6 @@ license.workspace = true
 rust-version = "1.90"
 description = "A signed, append-only log of work items, its fold and policy, a fjall store, the MCP tools and the store-backed service, with GitHub sync, the directory port and plug points for the binary that composes it"
 repository = "https://github.com/cogniumhq/sharedcontext"
-homepage = "https://github.com/cogniumhq/sharedcontext"
 readme = "README.md"
 keywords = ["nostr", "event-sourcing", "agents", "mcp", "work-tracking"]
 categories = ["database", "development-tools", "cryptography"]
@@ -34,8 +33,12 @@ parquet = ["retention", "dep:parquet", "dep:arrow-array", "dep:arrow-schema"]
 mcp = ["store", "dep:rmcp", "dep:schemars", "dep:anyhow", "dep:tokio", "dep:tempfile"]
 # the GitHub projection and its webhook intake
 github = ["dep:reqwest", "dep:jsonwebtoken", "dep:hmac", "dep:base64", "dep:tokio"]
-# the tenant service (`/mcp`, sweeper, shipping, health, metrics), its binaries and the steward tool
-service = ["store", "mcp", "github", "dep:hyper", "dep:hyper-util", "dep:http-body-util", "dep:tower-service", "dep:tokio-util", "dep:jsonwebtoken", "dep:ureq", "dep:url"]
+# the generic HTTP directory client (`directory::http`), which reads any directory that serves the
+# open contract `sharedcontext-directory/1` (docs/directory-http.md)
+directory-http = ["dep:ureq"]
+# the tenant service (`/mcp`, sweeper, shipping, health, metrics), its binaries and the steward tool;
+# its directory loop reads a `directory.kind` `http` section with the generic client
+service = ["store", "mcp", "github", "directory-http", "dep:hyper", "dep:hyper-util", "dep:http-body-util", "dep:tower-service", "dep:tokio-util", "dep:jsonwebtoken", "dep:ureq", "dep:url"]
 # the `s3` ship target (object_store's `aws` feature). Off by default: a service built without it
 # ships only to a `local` directory and refuses a `ship.target.kind` of `s3`. It needs only the
 # store, so a store-only build can ship to S3; the service's `s3` target needs `service` too.
@@ -56,7 +59,7 @@ test-util = []
 
 [package.metadata.docs.rs]
 # every feature but the test-only `dev-signer` and `test-util`
-features = ["service", "parquet", "s3", "conformance"]
+features = ["service", "parquet", "s3", "conformance", "directory-http"]
 
 [lib]
 name = "sharedcontext"
@@ -431,6 +434,11 @@ name = "directory_people"
 path = "tests/directory/people.rs"
 
 [[test]]
+name = "directory_http"
+path = "tests/directory/http.rs"
+required-features = ["directory-http"]
+
+[[test]]
 name = "service_auth"
 path = "tests/service/auth.rs"
 required-features = ["service"]
@@ -568,8 +576,10 @@ base64 = { version = "0.22", optional = true }
 # the crate itself with its test-only API, for its tests
 sharedcontext = { path = ".", default-features = false, features = ["test-util"] }
 tempfile = "3"
-# the GitHub fake
+# the GitHub fake, and the directory contract's stub server
 wiremock = "0.6"
+# the directory contract's schema checker (tests/directory/common/schema.rs: `pattern`)
+regex = "1"
 tokio = { version = "1", features = ["full", "test-util"] }
 # MCP auth tests only: an RSA key pair per test run, signed with another implementation
 aws-lc-rs = "1.18"

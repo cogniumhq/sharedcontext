@@ -21,7 +21,8 @@ upgrade to the latest release to receive fixes.
 
 ## Scope
 
-In scope: the `sharedcontext` crate (all modules and binaries), the TypeScript tools in
+In scope: the `sharedcontext` crate (all modules and binaries), the npm package
+`@sharedcontext/sdk` (`js/`), the reference container image, the TypeScript tools in
 `tools-node/`, and the contract schemas. Out of scope: deployments run by third parties, and
 vulnerabilities in dependencies that are already public (report those upstream; `cargo deny` in
 CI tracks published advisories).

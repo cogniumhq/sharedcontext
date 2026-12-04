@@ -1,4 +1,5 @@
-// A small JSON Schema (draft 2020-12) validator for the sharedcontext/1 schemas this package ships,
+// A small JSON Schema (draft 2020-12) validator for the schemas this package ships (the work
+// contract sharedcontext/1 and the directory contract sharedcontext-directory/1),
 // and the contract's checks of a work event that go beyond the schema (NIP-01 id, canonical
 // content, content by the `w` tag).
 //
@@ -11,27 +12,39 @@
 
 import { compareUtf8, isCanonicalContent } from "./canonical.js";
 import { eventId, type SignedEvent } from "./event.js";
-import { SCHEMA_FILES, SCHEMA_TEXT, type SchemaFile } from "./generated/schemas.js";
+import { DIRECTORY_SCHEMA_FILES, DIRECTORY_SCHEMA_TEXT, SCHEMA_FILES, SCHEMA_TEXT, type DirectorySchemaFile, type SchemaFile } from "./generated/schemas.js";
 
-export { SCHEMA_FILES, type SchemaFile };
+export { DIRECTORY_SCHEMA_FILES, SCHEMA_FILES, type DirectorySchemaFile, type SchemaFile };
+
+/** Every schema file `validate` knows: the work contract's, then the directory contract's. */
+const ALL_FILES: readonly string[] = [...SCHEMA_FILES, ...DIRECTORY_SCHEMA_FILES];
+const ALL_TEXT: Readonly<Record<string, string>> = { ...SCHEMA_TEXT, ...DIRECTORY_SCHEMA_TEXT };
 
 type Schema = boolean | { [k: string]: unknown };
 
-const ANNOTATIONS = new Set(["$schema", "$comment", "title", "description", "format", "examples", "default", "deprecated", "readOnly", "writeOnly", "contentMediaType"]);
+const ANNOTATIONS = new Set(["$schema", "$id", "$comment", "title", "description", "format", "examples", "default", "deprecated", "readOnly", "writeOnly", "contentMediaType"]);
 
 const docs = new Map<string, unknown>();
 
-/** A schema file of the contract, parsed (for example `event.schema.json`, `history/content-1.0.schema.json`). */
-export function schemaDocument(file: SchemaFile): unknown {
-  if (!(SCHEMA_FILES as readonly string[]).includes(file)) throw new Error(`no schema file ${file} in sharedcontext/1`);
-  if (!docs.has(file)) docs.set(file, JSON.parse(SCHEMA_TEXT[file]));
+/**
+ * A schema file, parsed: one of the work contract's (for example `event.schema.json`,
+ * `history/content-1.0.schema.json`) or of the directory contract's
+ * (`sharedcontext-directory-1/members.schema.json`). Throws for a file the package does not have.
+ */
+export function schemaDocument(file: SchemaFile | DirectorySchemaFile): unknown {
+  if (!ALL_FILES.includes(file)) throw new Error(`no schema file ${file} in this package`);
+  if (!docs.has(file)) docs.set(file, JSON.parse(ALL_TEXT[file]!));
   return docs.get(file);
 }
 
-/** The exact text of a schema file, as shipped in `schemas/` (also importable as `sharedcontext/schemas/<file>`). */
-export function schemaText(file: SchemaFile): string {
+/**
+ * The exact text of a schema file, as shipped in `schemas/`: a work contract file is importable as
+ * `@sharedcontext/sdk/schemas/<file>`, a directory contract file
+ * (`sharedcontext-directory-1/<file>`) as `@sharedcontext/sdk/schemas/directory/<file>`.
+ */
+export function schemaText(file: SchemaFile | DirectorySchemaFile): string {
   schemaDocument(file);
-  return SCHEMA_TEXT[file];
+  return ALL_TEXT[file]!;
 }
 
 function pointer(doc: unknown, frag: string, where: string): unknown {
@@ -59,7 +72,7 @@ function resolvePath(from: string, path: string): string {
 function resolveRef(ref: string, file: string): { schema: Schema; file: string } {
   const [path, frag] = ref.split("#") as [string, string | undefined];
   const target = path ? resolvePath(file, path) : file;
-  if (!(SCHEMA_FILES as readonly string[]).includes(target)) throw new Error(`${file}: $ref to a missing file ${ref}`);
+  if (!ALL_FILES.includes(target)) throw new Error(`${file}: $ref to a missing file ${ref}`);
   return { schema: pointer(schemaDocument(target as SchemaFile), frag ?? "", `${file} $ref ${ref}`) as Schema, file: target };
 }
 
@@ -195,11 +208,15 @@ export interface ValidationResult {
 }
 
 /**
- * Validate `value` against a schema of the contract: a file (`event.schema.json`) or a place in one
+ * Validate `value` against a schema this package ships: a file (`event.schema.json`,
+ * `sharedcontext-directory-1/members.schema.json`) or a place in one
  * (`content.schema.json#/$defs/node.created`, `mcp-tools.schema.json#/$defs/SubscribeArgs`).
  * `path` names the value in the messages (default `$`).
+ *
+ * Throws (it does not answer `valid: false`) for a schema file or fragment the package does not
+ * have, so a misspelt name never reads as a refused value.
  */
-export function validate(schema: string, value: unknown, path = "$"): ValidationResult {
+export function validate(schema: SchemaFile | DirectorySchemaFile | `${SchemaFile | DirectorySchemaFile}#${string}`, value: unknown, path = "$"): ValidationResult {
   const { schema: s, file } = resolveRef(schema.includes("#") ? schema : `${schema}#`, "");
   const errors = check(value, s, file, path);
   return { valid: errors.length === 0, errors };
@@ -211,6 +228,10 @@ const SHAPE_TYPES = /^[a-z_]+\.[a-z_]+$/;
  * Every refusal the contract's shape gives a work event: the envelope schema, the NIP-01 id,
  * canonical content, and the content by its `w` tag (`content.schema.json`; a type it does not
  * define is `unknown_type`). An empty list when the shape passes. The signature is not checked.
+ *
+ * This is the check for an event you are about to write. A stored event written under a newer
+ * minor of the contract (an unknown type, or content fields this contract does not define) fails
+ * it even though the log accepted it.
  */
 export async function checkEvent(event: unknown): Promise<string[]> {
   const errs = check(event, schemaDocument("event.schema.json") as Schema, "event.schema.json", "event");

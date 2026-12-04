@@ -93,7 +93,7 @@ Time is compressed: lease 30 s and sweep 1 s keep the production ratio (30 min l
 ```
 export CARGO_TARGET_DIR=…            # as usual
 cargo build --release -p sharedcontext-scale --bin scale
-$CARGO_TARGET_DIR/release/scale --preset smoke --dir /tmp/wg-scale > smoke.jsonl
+$CARGO_TARGET_DIR/release/scale --preset smoke --dir /tmp/sc-scale > smoke.jsonl
 ```
 
 **Cloud VM with local NVMe** (the re-run of s1 before general availability) — `bench/run-s1-nvme.sh`

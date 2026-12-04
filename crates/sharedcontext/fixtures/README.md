@@ -60,16 +60,6 @@ A second fold implementation must produce these bytes exactly:
 - The fold params are those of `policy/default-policy.json`, overridden by any
   `project.policy_set{params}` from its `effective_seq` on (the fixture has one).
 
-## What replaced the 0.1 fixtures
-
-`fixtures/fold/` (log-0.1.jsonl, 212 events, placeholder signatures; expected-state.json;
-rejects-0.1.jsonl, 45 rejects) and `fixtures/signed/` (signed-events.jsonl, 56 events from an
-earlier signed-log prototype; negative-events.jsonl, 22; nostr-tools.node-signed.jsonl, 7; registry.json) were
-removed on 2026-10-24 when the two were merged into this one set: one log, really signed, one
-registry, negatives with their position. The 0.1 scenario is the ancestor of the 0.2 one (same
-issue titles and runs), re-cut for the 0.2 format (kind 7411, `w` tag, claim as a holder
-dimension, close as a reaction, gates, external events, inline split, registry versions).
-
 ## The goal section (seq 223–249)
 
 Two goals: **G1** "Harden login against account takeover" (owner: the registry's person key, weight 80,

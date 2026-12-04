@@ -1,4 +1,4 @@
-// sharedcontext: the sharedcontext/1 work contract for JavaScript and TypeScript.
+// @sharedcontext/sdk: the sharedcontext/1 work contract for JavaScript and TypeScript.
 
 export {
   CLIENT_ID_MAX,
@@ -50,6 +50,7 @@ export {
   type RejectReason,
 } from "./reasons.js";
 export {
+  DIRECTORY_SCHEMA_FILES,
   SCHEMA_FILES,
   checkEvent,
   checkStoredEvent,
@@ -57,6 +58,7 @@ export {
   schemaDocument,
   schemaText,
   validate,
+  type DirectorySchemaFile,
   type SchemaFile,
   type ValidationResult,
 } from "./schema.js";

@@ -21,6 +21,7 @@ is merged.
    ```sh
    cargo test --workspace --locked --features sharedcontext/dev-tools
    (cd tools-node && npm ci && npm test)
+   (cd js && npm ci && npm run build && npm test)
    ```
    CI runs the same, plus each module's feature alone, the conformance suite, `cargo deny` and a
    secret scan.

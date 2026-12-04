@@ -20,7 +20,7 @@ dependencies = [
 
 [[package]]
 name = "agent-loop"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "anyhow",
  "serde_json",
@@ -2605,7 +2605,7 @@ dependencies = [
 
 [[package]]
 name = "sharedcontext"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "anyhow",
  "arrow-array",
@@ -2625,6 +2625,7 @@ dependencies = [
  "nostr",
  "object_store",
  "parquet",
+ "regex",
  "reqwest 0.12.28",
  "rmcp",
  "schemars",
@@ -2646,7 +2647,7 @@ dependencies = [
 
 [[package]]
 name = "sharedcontext-scale"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "hdrhistogram",
  "serde_json",

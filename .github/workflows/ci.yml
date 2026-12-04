@@ -67,7 +67,7 @@ jobs:
       # and the service with the S3 ship target
       - name: feature matrix (check)
         run: |
-          for f in "" store retention parquet mcp github service s3 "service,s3" dev-tools "store,dev-tools"; do
+          for f in "" store retention parquet mcp github directory-http service s3 "service,s3" dev-tools "store,dev-tools"; do
             echo "== features: ${f:-none}"
             cargo check -p sharedcontext --locked --all-targets --no-default-features ${f:+--features $f}
           done
@@ -75,6 +75,8 @@ jobs:
       # key file signer: the binary itself, run on such configs, exits non-zero
       - name: default build refusals
         run: cargo test -p sharedcontext --test service_default_build --locked
+      # The docs.rs front page's example (src/lib.rs) runs without features, as it says
+      - run: cargo test -p sharedcontext --doc --no-default-features --locked
       # The directory loop's test-only steward key file signer (off by default)
       - run: cargo test -p sharedcontext --features dev-signer --lib --test 'service_*' --locked
       # The conformance suite: what every composed binary shows (the contract's tools, the
@@ -148,13 +150,17 @@ jobs:
           persist-credentials: false
       - run: npm ci
       - run: npm test
-      # The npm package `sharedcontext` (js/): its schemas and licence texts are the contract's and
-      # the root's, byte for byte; it builds, its tests pass (agreement with the Rust core on the
-      # fixture log), and it packs
+      # The npm package `@sharedcontext/sdk` (js/): its schemas (the work contract's and the
+      # directory contract's) and licence texts are the contracts' and the root's, byte for byte; it
+      # builds, its tests pass (agreement with the Rust core on the fixture log; the crate README's
+      # version snippet names the workspace's major.minor), and it packs
       - name: npm package — schemas and licences equal their sources
         working-directory: .
         run: |
           src=tools-node/contracts/sharedcontext-1 pkg=js/schemas/sharedcontext-1
+          diff <(cd "$src" && find . -name '*.schema.json' | sort) <(cd "$pkg" && find . -name '*.schema.json' | sort)
+          (cd "$src" && find . -name '*.schema.json') | while read -r f; do cmp "$src/$f" "$pkg/$f"; done
+          src=crates/sharedcontext/contracts/sharedcontext-directory-1 pkg=js/schemas/sharedcontext-directory-1
           diff <(cd "$src" && find . -name '*.schema.json' | sort) <(cd "$pkg" && find . -name '*.schema.json' | sort)
           (cd "$src" && find . -name '*.schema.json') | while read -r f; do cmp "$src/$f" "$pkg/$f"; done
           cmp LICENSE-MIT js/LICENSE-MIT
@@ -166,6 +172,24 @@ jobs:
           npm run build
           npm test
           npm pack --dry-run
+
+  # The reference image (Dockerfile): built for the runner's platform and smoke-run
+  # (.github/ci/reference-image.sh). Nothing is pushed, no registry is logged in to and no secret
+  # is read; the image, containers and volume are removed at the end. release.yml publishes it.
+  image:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      SC_CI_TAG: ${{ github.run_id }}-${{ github.run_attempt }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: build and smoke-run the image (not pushed)
+        run: sh .github/ci/reference-image.sh
 
   # Secret scan of the tree, with gitleaks' default rules and the allowlist in .gitleaks.toml. The
   # release archive is checked against the release's own checksums file.

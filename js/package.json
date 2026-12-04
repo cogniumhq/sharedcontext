@@ -1,6 +1,6 @@
 {
   "name": "@sharedcontext/sdk",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "The sharedcontext/1 work contract for JavaScript and TypeScript: its JSON Schemas and a validator, event templates, canonical JSON and NIP-01 ids, and a small client for the service's MCP tools",
   "publishConfig": {
     "access": "public"
@@ -8,7 +8,8 @@
   "license": "MIT OR Apache-2.0",
   "repository": {
     "type": "git",
-    "url": "https://github.com/cogniumhq/sharedcontext"
+    "url": "https://github.com/cogniumhq/sharedcontext",
+    "directory": "js"
   },
   "homepage": "https://github.com/cogniumhq/sharedcontext",
   "keywords": ["nostr", "event-sourcing", "agents", "mcp", "work-tracking"],
@@ -21,6 +22,7 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
+    "./schemas/directory/*": "./schemas/sharedcontext-directory-1/*",
     "./schemas/*": "./schemas/sharedcontext-1/*",
     "./package.json": "./package.json"
   },

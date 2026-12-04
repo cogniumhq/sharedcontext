@@ -1,0 +1,13 @@
+# The image's build reads only Cargo.toml, Cargo.lock, crates/ and the licence texts. Keep build
+# output, dependencies, local data and anything key-like out of the build context.
+.git
+target
+**/target
+**/node_modules
+data
+deployments
+**/*.pem
+**/*.key
+**/*.seed
+**/.env
+**/.env.*

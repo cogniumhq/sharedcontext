@@ -1,0 +1,28 @@
+{
+  "members": [
+    {
+      "member_id": "m-owner",
+      "org_id": "org-a",
+      "user_id": "u-owner",
+      "kind": "person",
+      "role": "owner",
+      "title": "Engineering lead",
+      "lifecycle": "active",
+      "teams": ["team-a"],
+      "keys": [{ "pubkey": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "custody": "self" }]
+    },
+    {
+      "member_id": "m-agent",
+      "org_id": "org-a",
+      "user_id": "",
+      "kind": "agent",
+      "role": "member",
+      "lifecycle": "active",
+      "sponsor_member_id": "m-owner",
+      "sponsor_active": true,
+      "teams": ["team-a", "team-b"],
+      "keys": [{ "pubkey": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "custody": "directory" }]
+    }
+  ],
+  "next_cursor": "page-2"
+}

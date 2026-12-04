@@ -913,3 +913,60 @@ async fn with_the_door_on_a_new_tenant_takes_project_created_after_one_pass() {
     assert!(r.store().project_info().unwrap().is_some());
     r.shutdown().await;
 }
+
+// ---- the core's generic client: `kind` `http` ------------------------------------------------------
+
+/// With no composed client, a section with `kind` `http` (and its token as `token_file`) is read by
+/// the core's generic client of `sharedcontext-directory/1`: the reference binary's composition
+/// runs the loop against a directory that serves the contract; a page that fails is an outage
+/// (degraded), never a short listing that would retire members.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn the_core_reads_a_contract_directory_with_no_composed_client() {
+    use wiremock::matchers::{header, method, path, query_param, query_param_is_missing};
+    use wiremock::{Mock, MockServer, ResponseTemplate};
+    let server = MockServer::start().await;
+    let members = fake().members.lock().unwrap().clone();
+    let members_path = "/sharedcontext-directory/v1/orgs/org-a/members";
+    let bearer = "Bearer directory-read-token";
+    Mock::given(method("GET")).and(path(members_path)).and(query_param_is_missing("cursor")).and(header("authorization", bearer)).respond_with(ResponseTemplate::new(200).set_body_json(json!({"members": members[..2], "next_cursor": "p2"}))).mount(&server).await;
+    Mock::given(method("GET")).and(path(members_path)).and(query_param("cursor", "p2")).and(header("authorization", bearer)).respond_with(ResponseTemplate::new(200).set_body_json(json!({"members": members[2..], "next_cursor": null}))).mount(&server).await;
+
+    let t = tenant(json!({"kind": "hold"}));
+    let d = t.dir.path();
+    let mut cfg: Value = serde_json::from_str(&std::fs::read_to_string(d.join("service.json")).unwrap()).unwrap();
+    let dir = cfg["directory"].as_object_mut().unwrap();
+    dir.remove("credential_file");
+    dir.insert("token_file".into(), "keys/directory.token".into());
+    dir.insert("kind".into(), "http".into());
+    dir.insert("base_url".into(), format!("{}/sharedcontext-directory/v1", server.uri()).into());
+    dir.insert("page_size".into(), 2.into());
+    std::fs::write(d.join("service.json"), serde_json::to_string_pretty(&cfg).unwrap()).unwrap();
+
+    let clock = Clock::manual(T0 * 1000);
+    let r = Service::start(t.config(), Injected::new(clock.clone())).await.unwrap();
+    boot(&r, &[]).await;
+    let rep = r.directory_pass_now().await.unwrap();
+    assert!(rep.error.is_none(), "{rep:?}");
+    assert_eq!((rep.members, rep.drift(), rep.held.len()), (3, 3, 3), "both pages read: {rep:?}");
+
+    // page 2 fails: the pass is an outage, and nothing is drafted from page 1 alone
+    server.reset().await;
+    Mock::given(method("GET")).and(path(members_path)).and(query_param_is_missing("cursor")).respond_with(ResponseTemplate::new(200).set_body_json(json!({"members": members[..2], "next_cursor": "p2"}))).mount(&server).await;
+    Mock::given(method("GET")).and(path(members_path)).and(query_param("cursor", "p2")).respond_with(ResponseTemplate::new(503)).mount(&server).await;
+    let head = r.store().head();
+    clock.set_ms((T0 + 30) * 1000);
+    let rep = r.directory_pass_now().await.unwrap();
+    assert!(rep.error.as_deref().unwrap_or("").contains("503"), "{rep:?}");
+    assert_eq!(rep.drift(), 0, "no drafts from a partial read: {rep:?}");
+    assert_eq!(r.store().head(), head);
+    assert_eq!(read_pending(r.data_dir()).unwrap().drafts.len(), 3, "the queue from the last good pass stays");
+    r.shutdown().await;
+}
+
+/// Without `kind` and with no composed client, an enabled section is still refused at the start.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn without_kind_http_the_core_alone_refuses_an_enabled_directory() {
+    let t = tenant(json!({"kind": "hold"}));
+    let err = Service::start(t.config(), Injected::new(Clock::manual(T0 * 1000))).await.err().map(|e| e.to_string()).unwrap_or_default();
+    assert!(err.contains("no directory client"), "{err}");
+}

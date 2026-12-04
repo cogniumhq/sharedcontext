@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import * as sc from "../dist/index.js";
-import { PKG, rust, workspaceManifest } from "./paths.mjs";
+import { CRATE, PKG, rust, workspaceManifest } from "./paths.mjs";
 
 const rsConst = (src, name) => {
   const m = new RegExp(`pub const ${name}: [^=]+= ([^;]+);`).exec(src);
@@ -28,6 +28,15 @@ test("the package's version is the crate's", () => {
   const v = /^\[workspace\.package\][^[]*?^version = "([^"]+)"/ms.exec(ws)?.[1];
   assert.ok(v, "workspace.package version");
   assert.equal(JSON.parse(readFileSync(join(PKG, "package.json"), "utf8")).version, v);
+});
+
+test("the crate README's dependency snippet names the workspace's major.minor", () => {
+  const ws = workspaceManifest();
+  const v = /^\[workspace\.package\][^[]*?^version = "([^"]+)"/ms.exec(ws)?.[1];
+  const readme = readFileSync(join(CRATE, "README.md"), "utf8");
+  const snippet = /^sharedcontext = \{ version = "([^"]+)"/m.exec(readme)?.[1];
+  assert.ok(v && snippet, "workspace version and README snippet");
+  assert.equal(snippet, v.split(".").slice(0, 2).join("."), "crates/sharedcontext/README.md: bump the snippet with the version");
 });
 
 const snake = (n) => n.replace(/(?<!^)([A-Z])/g, "_$1").toLowerCase();

@@ -1,6 +1,6 @@
 //! The GitHub projection of the sharedcontext ticket log.
 //!
-//! **v1 = mode A** (`docs/github-adapter.md`): the native log is truth; every issue-like node
+//! **v1 = mode A** ([`docs/github-adapter.md`](https://github.com/cogniumhq/sharedcontext/blob/main/docs/github-adapter.md)): the native log is truth; every issue-like node
 //! becomes a GitHub issue with a rendered body and `sc:` state labels, every change node a sticky
 //! comment on its PR, and GitHub's only way back in is the webhook stream relayed as signed events.
 //!

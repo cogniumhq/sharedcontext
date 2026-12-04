@@ -1,4 +1,4 @@
-//! GitHub App installation tokens for a live run (`docs/github-adapter.md` §1, "the service
+//! GitHub App installation tokens for a live run ([`docs/github-adapter.md`](https://github.com/cogniumhq/sharedcontext/blob/main/docs/github-adapter.md) §1, "the service
 //! refreshes it (JWT → `POST /app/installations/{id}/access_tokens`)").
 //!
 //! An installation access token lives one hour. With a [`AppInstallation`] the client asks it for

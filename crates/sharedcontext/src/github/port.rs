@@ -1,4 +1,4 @@
-//! The projection side of the `SharedContext` port (`docs/github-adapter.md`).
+//! The projection side of the `SharedContext` port ([`docs/github-adapter.md`](https://github.com/cogniumhq/sharedcontext/blob/main/docs/github-adapter.md)).
 //!
 //! `src/store/port.rs` defines the storage port (`SharedContext`: append · read · events ·
 //! capabilities) and its `Capabilities` record. A one-way projection is not a backend — it has

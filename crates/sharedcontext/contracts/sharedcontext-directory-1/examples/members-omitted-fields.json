@@ -1,0 +1,32 @@
+{
+  "members": [
+    {
+      "member_id": "mem_owner",
+      "org_id": "org_a",
+      "user_id": "usr_1",
+      "kind": "person",
+      "role": "owner",
+      "lifecycle": "active",
+      "teams": [],
+      "keys": []
+    },
+    {
+      "member_id": "mem_agent",
+      "org_id": "org_a",
+      "user_id": "usr_3",
+      "kind": "agent",
+      "role": "member",
+      "lifecycle": "active",
+      "sponsor_member_id": "mem_helper",
+      "teams": [],
+      "keys": [
+        {
+          "pubkey": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+          "custody": "directory"
+        }
+      ],
+      "sponsor_active": false
+    }
+  ],
+  "next_cursor": null
+}

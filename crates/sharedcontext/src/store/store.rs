@@ -53,6 +53,13 @@ pub use crate::signed::Signer;
 // The `meta/format` value on disk, `sharedcontext-store/N`: a stored identifier; changing it
 // makes every existing store unreadable.
 pub const STORE_FORMAT: &str = "sharedcontext-store/4";
+/// A format written before 0.2.0: `<name>-store/<N>` under a name other than this one.
+fn is_earlier_format(f: &[u8]) -> bool {
+    match std::str::from_utf8(f).ok().and_then(|s| s.rsplit_once("-store/")) {
+        Some((name, n)) => !name.is_empty() && name != "sharedcontext" && n.parse::<u32>().is_ok(),
+        None => false,
+    }
+}
 const STORE_FORMAT_V1: &str = "sharedcontext-store/1";
 const STORE_FORMAT_V2: &str = "sharedcontext-store/2";
 const STORE_FORMAT_V3: &str = "sharedcontext-store/3";
@@ -166,6 +173,11 @@ pub enum StoreError {
     /// state is read or rebuilt.
     #[error("policy not recorded: the store has events but no meta/policy; the open was given {given}")]
     PolicyNotRecorded { given: String },
+    /// The store was written by a release before 0.2.0, under an earlier format name, which this
+    /// release does not read. Not corruption: start from an empty data directory (and a new ship
+    /// prefix), as the 0.2.0 upgrade notes say.
+    #[error("store from before 0.2.0 (format {0:?}): this release does not read it; start from an empty data dir and a new ship prefix")]
+    EarlierFormat(String),
 }
 
 impl From<StoreError> for PortError {
@@ -1493,6 +1505,7 @@ impl FjallStore {
             Some(f) if [STORE_FORMAT_V1, STORE_FORMAT_V2, STORE_FORMAT_V3].iter().any(|v| &f[..] == v.as_bytes()) => {
                 migrate_to_v4(&db, &ks)?;
             }
+            Some(f) if is_earlier_format(&f) => return Err(StoreError::EarlierFormat(String::from_utf8_lossy(&f).into_owned())),
             Some(f) => return Err(StoreError::Corrupt(format!("store format {:?}, expected {STORE_FORMAT}", String::from_utf8_lossy(&f)))),
         }
         // The policy document: recorded by the first open of an empty store, compared (or adopted,

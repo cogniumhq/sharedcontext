@@ -1,5 +1,7 @@
-//! sharedcontext-service: the store-backed ticket service. One process per tenant composes, around
-//! the one `FjallStore` it alone opens:
+//! The store-backed tenant service: one process per tenant, around the one `FjallStore` it alone
+//! opens.
+//!
+//! It composes:
 //!
 //! - the MCP tools (`crate::mcp::TicketServer`) over streamable HTTP at `/mcp`;
 //! - the sweeper on a timer every `policy.claim.sweep_s`, signing with the system key;
@@ -122,8 +124,9 @@ pub struct Injected {
     /// wiremock server in the tests).
     pub trackers: trackers::Trackers,
     /// The directory client this binary registers (the directory plug point); tests register
-    /// [`directory::Fixed`] over a fake. None: an enabled `directory` section is refused at the
-    /// start (`DirectoryNotInBuild`).
+    /// [`directory::Fixed`] over a fake. None: a `directory` section with `kind` `http` is read by
+    /// the core's generic client ([`directory::HttpClient`]); any other enabled one is refused at
+    /// the start (`DirectoryNotInBuild`).
     pub directory: Option<Arc<dyn directory::DirectoryClient>>,
     /// A signer for the directory loop's drafts instead of the config's (tests, or a production
     /// signer the composing binary provides). The start's steward-role check applies to the

@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:sharedcontext-directory:1:memberships",
+  "title": "sharedcontext-directory/1 membership page",
+  "$comment": "The 200 body of GET {base}/users/{user_id}/memberships?limit={n}[&cursor={c}] (optional route: 404 or 501 means the directory does not offer it). Paged like the member listing (members.schema.json), with the same complete-or-error rule. Fields not named here are ignored by a client. Contract: docs/directory-http.md. Client: src/directory/http.rs.",
+  "type": "object",
+  "required": ["memberships"],
+  "properties": {
+    "memberships": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/Membership" }
+    },
+    "next_cursor": {
+      "type": ["string", "null"],
+      "maxLength": 1024,
+      "$comment": "As in members.schema.json: opaque; null, empty or absent on the last page."
+    }
+  },
+  "$defs": {
+    "Membership": {
+      "type": "object",
+      "required": ["org_id", "member_id", "kind", "role", "lifecycle"],
+      "properties": {
+        "org_id": { "type": "string", "minLength": 1, "maxLength": 256 },
+        "member_id": { "type": "string", "minLength": 1, "maxLength": 256 },
+        "kind": { "enum": ["person", "agent"] },
+        "role": { "type": "string", "maxLength": 128 },
+        "lifecycle": { "enum": ["active", "paused", "retired"] }
+      }
+    }
+  }
+}

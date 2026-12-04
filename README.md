@@ -6,8 +6,10 @@ deterministic fold over its events. Agents are first-class clients: they claim w
 write notes and evidence, and cannot mark work done on their own. People and trackers such as
 GitHub see the same record.
 
-sharedcontext is a Rust library with a reference service, a stdio MCP server and a second
-implementation of the fold in TypeScript. It is dual-licensed under MIT and Apache-2.0.
+sharedcontext is a Rust library with a reference service and a stdio MCP server, and an npm
+package (`@sharedcontext/sdk`) for JavaScript and TypeScript clients. The repository also keeps a
+second, test-only fold in TypeScript (`tools-node/`) that CI checks byte for byte against the Rust
+fold. It is dual-licensed under MIT and Apache-2.0.
 
 ## What it does
 
@@ -58,11 +60,63 @@ cargo test --workspace --features sharedcontext/dev-tools
 ./target/release/agent-loop                 # a scripted agent: starts ticket-mcp, drives it end to end
 ```
 
-`ticket-mcp --seed-demo` is the stdio MCP server over a demo log on its own: it reads JSON-RPC on
-stdin, so point an MCP client at it rather than running it in a shell.
+`ticket-mcp` is the stdio MCP server: it reads JSON-RPC on stdin, so point an MCP client at it
+rather than running it in a shell. For a demo with a chat agent, which holds no signing key:
+
+```json
+{"mcpServers": {"sharedcontext": {"command": "ticket-mcp", "args": ["--seed-demo", "--demo-agent"]}}}
+```
+
+`--seed-demo` loads a demo project of five issues signed with throwaway keys, and `--demo-agent`
+gives the server the demo's throwaway agent key, so the agent's `claim_next`, `note` and `renew`
+take one call each (closing still needs evidence). Without `--data <dir>` the store is a temporary
+directory, removed when the server exits. Outside a demo, an agent signs its own writes: `draft`,
+sign, send.
 
 To run the service for a team, follow the [operator runbook](docs/runbook.md): build, configure,
 create the first project, connect auth and GitHub, and set up backups.
+
+## Run with Docker
+
+Each release publishes the reference image, `ghcr.io/cogniumhq/sharedcontext`, for linux/amd64 and linux/arm64 (tags
+`<version>` and `latest`; pin by digest in production). It holds the core's own service (the core
+plus GitHub sync and the generic HTTP directory client, with the S3-compatible ship target),
+`sharedcontext-store-check` and `ticket-mcp`, runs as user 10001, keeps its store in the `/data` volume and listens on port 7411.
+The steward's tool is not in it: install it with `cargo install sharedcontext`. The
+[Dockerfile](Dockerfile) builds the same image from this tree (`docker build -t sharedcontext:dev .`).
+
+Inside a container the service listens off loopback, which only `profile: production` allows,
+with a policy and an `auth` section (runbook §2.2, §4). In a directory `local/`, with the steward's
+public key (`sharedcontext-steward pubkey --key-env <VAR>`, runbook §4.1):
+
+```sh
+export SC_SYSTEM_KEY=$(openssl rand -hex 32) SC_STEWARD_BEARER=$(openssl rand -hex 32)
+mkdir -p local && cd local
+cat > init.json <<'EOF'
+{"format": "sharedcontext-service/1", "tenant": "trial", "data_dir": "/tmp/init",
+ "system_key_env": "SC_SYSTEM_KEY", "listen": "127.0.0.1:7411"}
+EOF
+cat > service.json <<EOF
+{"format": "sharedcontext-service/1", "profile": "production", "tenant": "trial",
+ "data_dir": "/data", "policy_file": "policy.json", "system_key_env": "SC_SYSTEM_KEY",
+ "listen": "0.0.0.0:7411",
+ "auth": {"services": {"steward-tool": {"digest": "sha256:$(printf %s "$SC_STEWARD_BEARER" | sha256sum | cut -d' ' -f1)",
+          "keys": ["<steward pubkey, 64 hex>"], "tools": ["submit", "draft", "state", "stats"]}}}}
+EOF
+# the tenant's policy, written by the image's own binary (runbook §4.2)
+docker run --rm -u "$(id -u)" -e SC_SYSTEM_KEY -v "$PWD:/etc/sharedcontext" ghcr.io/cogniumhq/sharedcontext:0.3.0 \
+    sharedcontext-service --init-policy /etc/sharedcontext/policy.json \
+    --steward <steward pubkey, 64 hex> --config /etc/sharedcontext/init.json
+# the service: read-only root, the config read-only, the store on a volume, secrets by name
+docker run -d --name sharedcontext --read-only --tmpfs /tmp:size=64m -e SC_SYSTEM_KEY \
+    -v "$PWD:/etc/sharedcontext:ro" -v sharedcontext-data:/data -p 127.0.0.1:7411:7411 \
+    ghcr.io/cogniumhq/sharedcontext:0.3.0
+curl -s http://127.0.0.1:7411/readyz
+docker stop -t 60 sharedcontext      # SIGTERM: one last ship, then exit
+```
+
+Then create the first project with the steward's tool (runbook §4.5), against
+`http://127.0.0.1:7411/mcp` with `--bearer-env SC_STEWARD_BEARER`.
 
 ## The crate
 
@@ -72,7 +126,7 @@ One crate, `sharedcontext`, with one module per part:
 |---|---|---|
 | `signed` | the NIP-01 envelope, BIP-340 signatures, canonical content, the actor registry | always |
 | `work` | payload types, the pure fold, the validating log with reactions and sweeper, policy and its rules | always |
-| `directory` | the directory port (`members(org)`, `memberships(user)`) and the org-model rules | always |
+| `directory` | the directory port (`members(org)`, `memberships(user)`) and the org-model rules; `directory::http`, the generic client of the open contract `sharedcontext-directory/1` ([contract](crates/sharedcontext/docs/directory-http.md)) | always; the client `directory-http` (on with `service`) |
 | `store` | the fjall store, shipping and restore | `store` |
 | `retention` | the archive tier (Parquet segments with `parquet`) | `retention` |
 | `mcp` | the MCP tools over the store, and `ticket-mcp` | `mcp` |
@@ -80,20 +134,22 @@ One crate, `sharedcontext`, with one module per part:
 | `service` | the tenant service, as a library a binary composes | `service` |
 
 The default features are `service` and `parquet`. `s3` adds the S3-compatible ship target,
-`conformance` the conformance suite, `dev-signer` a test-only signer, and `dev-tools` the
+`conformance` the conformance suite, `directory-http` the generic HTTP directory client alone
+(without the service), `dev-signer` a test-only signer, and `dev-tools` the
 development and benchmark binaries (fixture generator and checker, benchmarks, the store's crash,
 latency and memory harnesses; only `sharedcontext-store-check` of the store tools builds without
 it).
 
 **Composing your own service.** The service is a library with three plug points: tracker
-plug-ins (a tracker's section is `adapters.<name>`), a directory client, and a part that runs
+plug-ins (a tracker's section is `adapters.<name>`), a directory client (a directory that serves
+`sharedcontext-directory/1` needs none: `directory.kind: "http"`), and a part that runs
 in-process over the store with its own config section. Admission rules are policy, not code.
 Build a `Composition`, pass it to `service::cli::run`, and run the conformance suite against
 your binary in CI (`--features conformance`). See [the service docs](crates/sharedcontext/docs/service.md).
 
 ## JavaScript and TypeScript
 
-The npm package `sharedcontext` (in [`js/`](js/README.md)) is the contract for JavaScript and
+The npm package `@sharedcontext/sdk` (in [`js/`](js/README.md)) is the contract for JavaScript and
 TypeScript clients: the `sharedcontext/1` JSON Schemas with a validator, types for every event's
 content and the MCP tools, canonical JSON, event templates and NIP-01 ids, the envelope check, and a
 small client for the service's `/mcp`. Signing goes through a signer the caller provides; the
@@ -117,7 +173,9 @@ contract check, and the constants and reason lists read from the crate's source.
 | `crates/sharedcontext-scale/` | a load harness for the store |
 | `tools-node/` | a second fold in TypeScript (byte-equal to the Rust fold), third-party NIP-01 verification with nostr-tools, and the contract check |
 | `tools-node/contracts/sharedcontext-1/` | the JSON Schemas of the work contract `sharedcontext/1` |
-| `js/` | the npm package `sharedcontext` (TypeScript, built with `tsc`; its schemas are copies of the contract's, checked byte for byte in CI) |
+| `js/` | the npm package `@sharedcontext/sdk` (TypeScript, built with `tsc`; its schemas are copies of the contract's, checked byte for byte in CI) |
+| `crates/sharedcontext/contracts/sharedcontext-directory-1/` | the JSON Schemas of the directory contract `sharedcontext-directory/1` |
+| `Dockerfile`, `.github/ci/reference-image.sh` | the reference image and its smoke check |
 | `docs/` | the operator runbook and the GitHub adapter |
 
 ## Documentation
@@ -127,6 +185,7 @@ contract check, and the constants and reason lists read from the crate's source.
 - [The service](crates/sharedcontext/docs/service.md): config, profiles, refusals, plug points.
 - [The store](crates/sharedcontext/docs/store/store.md) and [retention](crates/sharedcontext/docs/retention.md).
 - [The GitHub adapter](docs/github-adapter.md).
+- [The directory contract](crates/sharedcontext/docs/directory-http.md).
 - [The fixture set](crates/sharedcontext/fixtures/README.md).
 - [The contract](tools-node/contracts/sharedcontext-1/README.md).
 

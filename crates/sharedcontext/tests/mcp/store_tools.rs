@@ -412,3 +412,24 @@ fn a_nested_unknown_field_is_refused_before_and_after_signing() {
     assert!(e && r["reason"] == "unknown_field", "the log refuses an unknown nested field: {r}");
     c.stop();
 }
+
+/// `--demo-agent`: the demo for a chat agent that holds no key. The server holds the fixture's
+/// throwaway agent key, so `claim_next` claims in one call and `note` and `renew` without an
+/// `event` are signed with that key; a write for another `actor` is still refused unsigned. The
+/// store is a temporary directory (no `--data`).
+#[test]
+fn demo_agent_claims_notes_and_renews_without_a_client_key() {
+    let keys = Keyring::fixture();
+    let (alpha, beta) = (keys.by_label("agent-alpha").unwrap().clone(), keys.by_label("agent-beta").unwrap().clone());
+    let mut c = Client::spawn(&["--demo-agent", "--virtual-clock", "1761300000"]);
+    let one = c.ok("claim_next", json!({"intent": "fix"}));
+    let node = one["claimed"].as_str().expect("claim_next claimed a node").to_string();
+    assert_eq!(one["node"]["claim"]["holder"], json!(alpha.pubkey()), "{one}");
+    let (e, n) = c.call("note", json!({"node": node, "layer": "working", "text": "looking at it"}));
+    assert!(!e && n["seq"].is_number(), "note is signed with the demo agent's key: {n}");
+    let (e, r) = c.call("renew", json!({"node": node, "progress": "halfway"}));
+    assert!(!e && r["seq"].is_number(), "renew is signed with the demo agent's key: {r}");
+    let (e, r) = c.call("note", json!({"actor": beta.pubkey(), "node": node, "layer": "working", "text": "x"}));
+    assert!(e && r["reason"] == "unsigned_write", "another actor's write is not signed: {r}");
+    c.stop();
+}

@@ -1,5 +1,5 @@
-//! ticket-mcp: the work tools (rmcp, the official Rust MCP SDK) served from the fjall store
-//! (`crate::store::FjallStore`). The stdio binary (`src/bin/ticket-mcp.rs`) and the ticket service
+//! The MCP work tools (rmcp, the official Rust MCP SDK), served from the fjall store
+//! ([`FjallStore`]). The stdio binary (`src/bin/ticket-mcp.rs`) and the ticket service
 //! (`sharedcontext-service`, streamable HTTP at `/mcp`) serve the same [`TicketServer`].
 //!
 //! The server holds at most one key of the service: its `system` key, which the store uses for
@@ -193,8 +193,9 @@ pub struct ToolOptions {
     pub clock: Clock,
     /// `--insecure-spike`: the stamping path (`actor` + args) is on.
     pub insecure: bool,
-    /// The one agent key this server may sign claims with (an agent-side server); never the
-    /// service's own key.
+    /// The one agent key this server signs with (an agent-side server): `claim_next` in one
+    /// call, and a write tool called without `event` (and without another `actor`) is signed with
+    /// it. Never the service's own key; the ticket service never sets it.
     pub agent: Option<Signer>,
     /// Run the sweeper at `now` before each tool call, signing with this key (the stdio binary's
     /// stand-in for the sweeper timer). `None`: the caller runs the sweeper (the ticket service).
@@ -374,6 +375,20 @@ impl Inner {
             b = b.tag(k, v);
         }
         let ev = b.build();
+        self.append(&serde_json::to_string(&ev).unwrap())
+    }
+    /// An agent-side server's write: build the event for `signer` and sign it with that key.
+    fn sign_as(&self, signer: &Signer, w: &str, node: Option<&str>, content: Value, tags: &[(&str, &str)], client_id: Option<String>) -> Result<Value, Value> {
+        let project = self.project()?;
+        let cid = self.client_id(client_id);
+        let mut b = EventBuilder::new(signer.pubkey(), self.now(), w, &project, &cid).content(content);
+        if let Some(n) = node {
+            b = b.node(n);
+        }
+        for (k, v) in tags {
+            b = b.tag(k, v);
+        }
+        let ev = b.sign(signer.secret());
         self.append(&serde_json::to_string(&ev).unwrap())
     }
     fn append(&self, raw: &str) -> Result<Value, Value> {
@@ -814,7 +829,7 @@ pub const ORG_DRAFT_TYPES: &[&str] = &["project.profile_set", "project.budget_se
 /// steward-signed) and `node.updated{patch, reason?}` (on its node; the patch `{repo}` re-files a
 /// node). They have no typed write tool either; the signed body goes to `submit`. Who may sign
 /// them, the repository rules and each patch field's owner are the log's, at `submit`.
-/// `docs/runbook.md` uses them to add a second repository.
+/// The [runbook](https://github.com/cogniumhq/sharedcontext/blob/main/docs/runbook.md) uses them to add a second repository.
 pub const REPO_DRAFT_TYPES: &[&str] = &["project.repo_set", "node.updated"];
 
 /// `draft` for an [`ORG_DRAFT_TYPES`] or [`REPO_DRAFT_TYPES`] type: the payload is checked as the
@@ -874,11 +889,18 @@ fn created_kind(event: &Value) -> Option<String> {
     content["kind"].as_str().map(|s| s.to_string())
 }
 
-/// One write tool: pre-signed `event` or the insecure stamp path.
+/// One write tool: a pre-signed `event`, the agent-side server's own agent key (no `event`, and
+/// no `actor` other than that key), or the insecure stamp path.
 fn write(svc: &Inner, tool: &str, w: &str, a: WriteArgs) -> Result<Value, Value> {
     svc.sweep();
     if let Some(ev) = &a.event {
         return svc.append_signed(ev, Some(w));
+    }
+    if let Some(agent) = svc.agent.clone().filter(|s| a.actor.as_deref().is_none_or(|x| x == s.pubkey().as_str())) {
+        let pubkey = agent.pubkey().clone();
+        let (w2, node, content, tags) = shape(svc, tool, &pubkey, &a)?;
+        let tags: Vec<(&str, &str)> = tags.iter().map(|(k, v)| (k.as_str(), v.as_str())).collect();
+        return svc.sign_as(&agent, &w2, node.as_deref(), content, &tags, a.client_id);
     }
     let actor = a.actor.clone().ok_or_else(|| json!({"reason": "unsigned_write", "hint": "pass a signed `event` (see `draft`)"}))?;
     let (w2, node, content, tags) = shape(svc, tool, &actor, &a)?;

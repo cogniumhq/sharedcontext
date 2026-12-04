@@ -20,7 +20,9 @@
 //! The `directory` section configures the directory → log loop (module `directory`): the
 //! directory's `base_url` (a loopback address under `test`, as every other outside party), the
 //! `org_id` the log follows, a `credential_file` (0600) for the member reads, `interval_s`,
-//! `page_size` (1 to [`MAX_DIRECTORY_PAGE`], the directory port's largest page), and the `signer` the drafts are handed to:
+//! `page_size` (1 to [`MAX_DIRECTORY_PAGE`], the directory port's largest page), `max_pages`,
+//! `timeout_s`, the client `kind` (absent: the composing binary's; `http`: the core's generic client
+//! of the open contract `sharedcontext-directory/1`), and the `signer` the drafts are handed to:
 //! `hold` (the default) or `steward_key_file`, which only a build with the `dev-signer` feature
 //! (off by default; tests only) accepts.
 //!
@@ -147,9 +149,9 @@ pub enum ConfigError {
     /// An outside URL under `production` that is not `https://` with a host name.
     #[error("config: {0} {1} is not an https:// URL with a host name (profile production)")]
     NotHttps(String, String),
-    /// An enabled directory section, but this build registers no directory client; refused at
-    /// the start.
-    #[error("config: an enabled directory section, but this build has no directory client")]
+    /// An enabled directory section without `kind` `http`, but this build registers no directory
+    /// client; refused at the start.
+    #[error("config: an enabled directory section, but this build has no directory client (set kind http for a directory that serves sharedcontext-directory/1)")]
     DirectoryNotInBuild,
     /// A tracker section (enabled or not) this build has no plug-in for.
     #[error("config: adapters.{0}: this build has no {0} plug-in")]
@@ -724,14 +726,23 @@ impl ShipSection {
 pub struct DirectorySection {
     #[serde(default)]
     pub enabled: bool,
-    /// The directory's base URL; a loopback address under `test`
+    /// Which client reads the directory. Absent: the composing binary's client
+    /// ([`crate::service::Composition::with_directory`]). `"http"`: the generic client of the open
+    /// contract `sharedcontext-directory/1` ([`crate::directory::http`]), which the core's own
+    /// binary runs with no composer code (a composed client must honour it too:
+    /// [`crate::service::directory::http_directory`]).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub kind: Option<String>,
+    /// The directory's base URL; a loopback address under `test`. With `kind` `http`, the
+    /// contract's base (`…/sharedcontext-directory/v1`)
     pub base_url: String,
     /// The org whose members the log follows
     pub org_id: String,
-    /// A bearer credential for the member reads, in a 0600 file
-    #[serde(default)]
+    /// A bearer credential for the member reads, in a 0600 file (also spelled `token_file`)
+    #[serde(default, alias = "token_file")]
     pub credential_file: Option<PathBuf>,
-    #[serde(default)]
+    /// (also spelled `token_env`)
+    #[serde(default, alias = "token_env")]
     pub credential_env: Option<String>,
     /// Seconds between passes; the first pass comes one period after start (default 60)
     #[serde(default = "default_directory_interval_s")]
@@ -739,6 +750,14 @@ pub struct DirectorySection {
     /// Members asked for per page (default 200, 1 to [`MAX_DIRECTORY_PAGE`])
     #[serde(default = "default_directory_page_size")]
     pub page_size: u32,
+    /// A read of more pages fails (default 1000, at least 1): the guard against a cursor that never
+    /// ends. Read by the `http` client; a composed client may read it too.
+    #[serde(default = "default_directory_max_pages")]
+    pub max_pages: u32,
+    /// Seconds one request may take, connect and response (default 15, 1 to 300). Read by the
+    /// `http` client; a composed client may read it too.
+    #[serde(default = "default_directory_timeout_s")]
+    pub timeout_s: u64,
     /// Who the drafts are handed to (default `hold`)
     #[serde(default)]
     pub signer: DirectorySignerSection,
@@ -775,6 +794,17 @@ fn default_directory_interval_s() -> u64 {
 fn default_directory_page_size() -> u32 {
     200
 }
+fn default_directory_max_pages() -> u32 {
+    1000
+}
+fn default_directory_timeout_s() -> u64 {
+    15
+}
+
+/// The `directory.kind` of the generic client of `sharedcontext-directory/1`.
+pub const DIRECTORY_KIND_HTTP: &str = "http";
+/// The longest `directory.timeout_s`.
+pub const MAX_DIRECTORY_TIMEOUT_S: u64 = 300;
 
 /// `{"kind": "hold"}` (the default: sign nothing, queue the drafts for a steward) or
 /// `{"kind": "steward_key_file", "key_file", "sign_kinds"?}` (tests only, and only in a build with
@@ -1238,6 +1268,10 @@ impl DirectorySection {
     pub fn credential(&self) -> Result<Secret<'_>, ConfigError> {
         required_secret("directory.credential", self.credential_file.as_ref(), self.credential_env.as_ref())
     }
+    /// Whether the section names the generic client (`kind` `http`).
+    pub fn is_http(&self) -> bool {
+        self.kind.as_deref() == Some(DIRECTORY_KIND_HTTP)
+    }
 }
 
 impl ServiceConfig {
@@ -1479,6 +1513,15 @@ impl ServiceConfig {
             }
             if !(1..=MAX_DIRECTORY_PAGE).contains(&d.page_size) {
                 return Err(ConfigError::Invalid(format!("directory.page_size {} is not 1..={MAX_DIRECTORY_PAGE} (the directory port's largest page)", d.page_size)));
+            }
+            if let Some(k) = d.kind.as_deref().filter(|k| *k != DIRECTORY_KIND_HTTP) {
+                return Err(ConfigError::Invalid(format!("directory.kind {} is not http (absent: the composing binary's client)", shown(k))));
+            }
+            if d.max_pages == 0 {
+                return Err(ConfigError::Invalid("directory.max_pages must be at least 1".into()));
+            }
+            if !(1..=MAX_DIRECTORY_TIMEOUT_S).contains(&d.timeout_s) {
+                return Err(ConfigError::Invalid(format!("directory.timeout_s {} is not 1..={MAX_DIRECTORY_TIMEOUT_S}", d.timeout_s)));
             }
             check_secret(d.credential()?)?;
             d.signer.check()?;
@@ -1873,6 +1916,21 @@ mod tests {
         assert_eq!((s.interval_s, s.page_size, s.signer.kind.as_str()), (60, 200, "hold"), "defaults");
         assert!(s.credential_file.as_ref().unwrap().is_absolute());
         assert_eq!(s.signer.sign_kinds().unwrap(), [DraftKind::Pause, DraftKind::Retire]);
+        assert_eq!((s.kind.as_deref(), s.max_pages, s.timeout_s, s.is_http()), (None, 1000, 15, false), "defaults: the composed client");
+        // the generic client: `kind` `http`, the token as `token_file`
+        let h = json!({"enabled": true, "kind": "http", "base_url": "http://127.0.0.1:18080/sharedcontext-directory/v1", "org_id": "org-a", "token_file": "keys/directory.token", "page_size": 100, "max_pages": 50, "timeout_s": 5});
+        let cfg = load_text(&base(h.clone()), 0o600).unwrap();
+        let s = cfg.directory.as_ref().unwrap();
+        assert!(s.is_http());
+        assert_eq!((s.page_size, s.max_pages, s.timeout_s), (100, 50, 5));
+        assert!(s.credential_file.as_ref().unwrap().is_absolute(), "token_file is the credential file");
+        let mut x = h.clone();
+        x["credential_file"] = "keys/directory.token".into();
+        assert!(load_text(&base(x), 0o600).is_err(), "token_file and credential_file are one field");
+        let mut x = h.clone();
+        x.as_object_mut().unwrap().remove("token_file");
+        x["token_env"] = "SCS_TEST_DIRECTORY_TOKEN_UNSET".into();
+        assert!(matches!(load_text(&base(x), 0o600), Err(ConfigError::SecretEnvMissing(_))), "token_env is the credential's variable, and it must be set");
         // the steward key file signer: only a build with the `dev-signer` feature takes it
         let mut x = d.clone();
         x["signer"] = json!({"kind": "steward_key_file", "key_file": "keys/steward.hex", "sign_kinds": ["pause", "retire", "profile"]});
@@ -1897,6 +1955,10 @@ mod tests {
         assert!(matches!(bad(&|x| x["interval_s"] = 0.into()), Err(ConfigError::Invalid(_))));
         assert!(matches!(bad(&|x| x["page_size"] = 0.into()), Err(ConfigError::Invalid(_))));
         assert!(matches!(bad(&|x| x["page_size"] = 501.into()), Err(ConfigError::Invalid(m)) if m.contains("500")), "the directory's limit");
+        assert!(matches!(bad(&|x| x["kind"] = "grpc".into()), Err(ConfigError::Invalid(m)) if m.contains("directory.kind")));
+        assert!(matches!(bad(&|x| x["max_pages"] = 0.into()), Err(ConfigError::Invalid(m)) if m.contains("max_pages")));
+        assert!(matches!(bad(&|x| x["timeout_s"] = 0.into()), Err(ConfigError::Invalid(m)) if m.contains("timeout_s")));
+        assert!(matches!(bad(&|x| x["timeout_s"] = 301.into()), Err(ConfigError::Invalid(m)) if m.contains("timeout_s")));
         assert_eq!(load_text(&base(json!({"enabled": true, "base_url": "http://127.0.0.1:18080", "org_id": "org-a", "credential_file": "keys/directory.token", "page_size": 500})), 0o600).unwrap().directory.unwrap().page_size, 500);
         if cfg!(feature = "dev-signer") {
             let steward = |kinds: Value| json!({"kind": "steward_key_file", "key_file": "keys/steward.hex", "sign_kinds": kinds});

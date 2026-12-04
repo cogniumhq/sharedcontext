@@ -1,23 +1,27 @@
-# sharedcontext
+# @sharedcontext/sdk
 
 The `sharedcontext/1` work contract for JavaScript and TypeScript: what a client of a sharedcontext
 service needs to write and read work items without holding the logic twice.
 
-- **The contract's JSON Schemas**, shipped as files (`sharedcontext/schemas/<file>`), and a
+- **The contract's JSON Schemas**, shipped as files (`@sharedcontext/sdk/schemas/<file>`), and a
   `validate(schema, value)` that checks a value against any of them (draft 2020-12, only the
-  keywords the contract uses).
+  keywords the contract uses). It throws for a schema file or fragment the package does not have.
+- **The directory contract's JSON Schemas** (`sharedcontext-directory/1`, a directory's two HTTP
+  pages: `@sharedcontext/sdk/schemas/directory/<file>`), so a directory server written in
+  JavaScript can check what it serves:
+  `validate("sharedcontext-directory-1/members.schema.json", page)`.
 - **TypeScript types** for the content of every event type (generated from
   `content.schema.json`), for the signed envelope and for the MCP tools' arguments and results.
 - **Event helpers**: the core's canonical JSON, the unsigned event template, the NIP-01 id, and the
   core's envelope check. Signing goes through a `SharedcontextSigner` port: the package never holds
   a key.
 - **A small MCP client** for the service's `/mcp` (streamable HTTP, stateless JSON): `submit` and
-  `write`, `state`, `context`, `subscribe`, `changes`, `next`, `claim_next`, `draft`, `close`,
-  `stats`, and `call` for any other tool.
+  `write`, `state`, `context`, `subscribe`, `changes`, `next`, `claimNext`, `draft`, `close`,
+  `stats`, `listTools`, `nodeEvents`, and `call` for any other tool.
 
-No runtime dependencies. It runs on Node 20 and later, in browsers, Deno, Bun and Cloudflare
-Workers: hashing is Web Crypto, the schemas are embedded (no file system), and the types need
-neither DOM nor Node typings.
+An ES module (`import`) with no runtime dependencies. It runs on Node 20 and later, in browsers,
+Deno, Bun and Cloudflare Workers: hashing is Web Crypto, the schemas are embedded (no file system),
+and the types need neither DOM nor Node typings.
 
 ## Use
 
@@ -61,6 +65,10 @@ await verifyEvent(event, { receivedAt }); // the core's stateless check, without
 await checkEvent(event); // the contract's shape: envelope, id, canonical content, content by type
 ```
 
+`checkEvent` checks an event you are about to write. A stored event written under a newer minor of
+the contract (an unknown type, or content fields this contract does not define) fails it even
+though the log accepted it.
+
 ## Agreement with the core
 
 The Rust crate `sharedcontext` is the reference. This package's tests run in the core's tree and
@@ -71,7 +79,9 @@ check, against the core's own fixture log (every event written and signed by the
 - the validator's answer, error for error, against the repository's own contract check, over every
   case of the contract's cases files and every fixture line;
 - the constants and reason lists, read from the core's source;
-- the shipped schemas, byte for byte with the contract's.
+- the shipped schemas, byte for byte with the contract's (the directory contract's with the
+  crate's `contracts/sharedcontext-directory-1/`), and every example of the directory contract
+  valid.
 
 What the package does not do: verify BIP-340 signatures (use any NIP-01 library; the service
 verifies every event), and decide what the log's state and policy decide (claims, gates,

@@ -3,7 +3,7 @@
 //! every test runs against wiremock; nothing here ever contacts github.com in tests.
 //!
 //! Endpoints (REST, `X-GitHub-Api-Version: 2022-11-28`; sub-issues and dependencies are also
-//! served under that version — see docs/github-adapter.md for the current docs version):
+//! served under that version — see [`docs/github-adapter.md`](https://github.com/cogniumhq/sharedcontext/blob/main/docs/github-adapter.md) for the current docs version):
 //! - `GET  /search/issues?q=…`                                            marker search (30 req/min)
 //! - `GET  /repos/{o}/{r}/issues/{n}`                                      read + ETag
 //! - `POST /repos/{o}/{r}/issues` · `PATCH /repos/{o}/{r}/issues/{n}`      create / whole-body update

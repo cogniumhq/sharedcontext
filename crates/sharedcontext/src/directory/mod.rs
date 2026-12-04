@@ -10,7 +10,9 @@
 //!   makes; and `memberships(user)`, a user's memberships, which an implementation may offer
 //!   (sharedcontext does not call it).
 //! - [`StaticDirectory`]: an in-memory implementation (fixtures, tests, a directory exported to JSON).
-//! - A client for a real directory implements [`Directory`] outside this crate.
+//! - `http::HttpDirectory` (feature `directory-http`): the generic client, for any directory that
+//!   serves the open contract `sharedcontext-directory/1` ([`docs/directory-http.md`](https://github.com/cogniumhq/sharedcontext/blob/main/crates/sharedcontext/docs/directory-http.md)). A client for
+//!   another protocol implements [`Directory`] outside this crate.
 //! - [`reconcile()`]: compare the directory with the log's profiles and registry and draft the
 //!   steward events (profile updates; an agent paused when its sponsor leaves, loses a human role
 //!   or changes; a member gone from the directory retired). Drafts are unsigned: a steward (or a
@@ -30,6 +32,8 @@
 
 pub mod door;
 pub mod enrolment;
+#[cfg(feature = "directory-http")]
+pub mod http;
 pub mod model;
 pub mod reconcile;
 pub mod roles;

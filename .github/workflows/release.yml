@@ -1,0 +1,168 @@
+# The reference image's release: on a pushed tag v<version>, publish the image built from the
+# Dockerfile at the repository root as ghcr.io/<owner>/<repository>:<version> and :latest, for
+# linux/amd64 and linux/arm64.
+#
+# - verify: the tag is v<major>.<minor>.<patch>[-<pre-release>], its <major>.<minor>.<patch> is the
+#   workspace version in Cargo.toml, its commit is on main, and the ci workflow passed on that
+#   commit. Only reviewed, tested code is published.
+# - check: the same build and smoke run as the ci workflow's `image` job, on the tag's commit.
+# - publish: build for both platforms (arm64 under QEMU emulation on the hosted runner) and push.
+#   A published version is never moved: the job refuses a version already in the registry. A
+#   pre-release version does not move :latest. The pushed digest goes to the job summary: pin by
+#   digest.
+#
+# Only the publish job can write packages. The crate and the npm package are published by hand,
+# not here. Tags are the maintainers' to push.
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read # the ci workflow's runs on the tag's commit
+    outputs:
+      version: ${{ steps.tag.outputs.version }}
+      latest: ${{ steps.tag.outputs.latest }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: the tag names the workspace version
+        id: tag
+        run: |
+          set -euo pipefail
+          version="${GITHUB_REF_NAME#v}"
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z]+(\.[0-9A-Za-z]+)*)?$ ]] \
+            || { echo "::error::$GITHUB_REF_NAME is not v<major>.<minor>.<patch>[-<pre-release>]"; exit 1; }
+          cargo_version="$(sed -n 's/^version = "\([^"]*\)"$/\1/p' Cargo.toml | head -1)"
+          [ "${version%%-*}" = "$cargo_version" ] \
+            || { echo "::error::the tag's version $version is not the workspace version $cargo_version (Cargo.toml)"; exit 1; }
+          latest=true
+          case "$version" in *-*) latest=false ;; esac
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "latest=$latest" >> "$GITHUB_OUTPUT"
+      - name: the tag's commit is on main and passed ci
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          git merge-base --is-ancestor "$SHA" origin/main \
+            || { echo "::error::$GITHUB_REF_NAME ($SHA) is not on main: only a commit on main is published"; exit 1; }
+          n="$(gh api "repos/$REPO/actions/workflows/ci.yml/runs?head_sha=$SHA&status=success&per_page=1" --jq '.total_count')"
+          [ "${n:-0}" -ge 1 ] || { echo "::error::the ci workflow has not passed on $SHA"; exit 1; }
+
+  check:
+    needs: verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      SC_CI_TAG: release-${{ github.run_id }}-${{ github.run_attempt }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: build and smoke-run the image (not pushed)
+        run: sh .github/ci/reference-image.sh
+
+  publish:
+    needs: [verify, check]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    permissions:
+      contents: read
+      packages: write # push the image
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: image name and labels
+        id: meta
+        env:
+          VERSION: ${{ needs.verify.outputs.version }}
+          LATEST: ${{ needs.verify.outputs.latest }}
+        run: |
+          set -euo pipefail
+          image="ghcr.io/${GITHUB_REPOSITORY,,}"
+          tags="$image:$VERSION"
+          [ "$LATEST" = true ] && tags="$tags,$image:latest"
+          {
+            echo "image=$image"
+            echo "tags=$tags"
+            echo "created=$(git log -1 --format=%cI)"
+          } >> "$GITHUB_OUTPUT"
+      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
+        with:
+          platforms: arm64
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - name: the version is not published yet
+        env:
+          IMAGE: ${{ steps.meta.outputs.image }}
+          VERSION: ${{ needs.verify.outputs.version }}
+        run: |
+          if docker buildx imagetools inspect "$IMAGE:$VERSION" > /dev/null 2>&1; then
+            echo "::error::$IMAGE:$VERSION is already published; a published version is never moved (tag a new version)"
+            exit 1
+          fi
+      - name: build for linux/amd64 and linux/arm64 and push
+        id: build
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64
+          push: true
+          provenance: mode=min
+          tags: ${{ steps.meta.outputs.tags }}
+          build-args: |
+            VERSION=${{ needs.verify.outputs.version }}
+            REVISION=${{ github.sha }}
+            SOURCE=${{ github.server_url }}/${{ github.repository }}
+            CREATED=${{ steps.meta.outputs.created }}
+      - name: summary
+        env:
+          IMAGE: ${{ steps.meta.outputs.image }}
+          VERSION: ${{ needs.verify.outputs.version }}
+          TAGS: ${{ steps.meta.outputs.tags }}
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: |
+          set -euo pipefail
+          [[ "$DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]] || { echo "::error::could not read the pushed digest"; exit 1; }
+          {
+            echo "### sharedcontext $VERSION"
+            echo
+            echo "| | |"
+            echo "|---|---|"
+            echo "| image | \`$IMAGE:$VERSION\` |"
+            echo "| tags | \`$TAGS\` |"
+            echo "| digest | \`$DIGEST\` |"
+            echo "| platforms | linux/amd64, linux/arm64 |"
+            echo "| revision | \`$GITHUB_SHA\` |"
+            echo
+            echo "Pin it by digest: \`$IMAGE:$VERSION@$DIGEST\`"
+          } >> "$GITHUB_STEP_SUMMARY"
