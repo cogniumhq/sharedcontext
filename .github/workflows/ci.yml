@@ -22,7 +22,11 @@ env:
 
 jobs:
   rust:
-    runs-on: ubuntu-24.04
+    runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-24.04' || 'cognium-ci-public' }}
+    # On cognium-ci-public the job runs in a container: the runner image has no Rust or C toolchain,
+    # and container jobs get the runner pod's larger share (the Docker sidecar). Fork PRs, on the
+    # hosted VM, run as before ('' = no container).
+    container: ${{ !github.event.pull_request.head.repo.fork && 'rust:1-bookworm' || '' }}
     timeout-minutes: 90
     defaults:
       run:
@@ -31,6 +35,7 @@ jobs:
       # The build and its feature variants need more disk than the hosted machine leaves free:
       # remove the preinstalled SDKs this build does not use
       - name: free disk
+        if: runner.environment == 'github-hosted'
         run: |
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost
           df -h /
@@ -96,7 +101,7 @@ jobs:
 
   # The minimum supported Rust version: the crate's `rust-version`, read from its manifest
   msrv:
-    runs-on: ubuntu-24.04
+    runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-24.04' || 'cognium-ci-public' }}
     timeout-minutes: 30
     container: rust:1-bookworm
     defaults:
@@ -116,7 +121,7 @@ jobs:
   # The API docs as docs.rs builds them (nightly, `--cfg docsrs`, the features of
   # [package.metadata.docs.rs]); a rustdoc warning (a broken or private intra-doc link) fails
   docs:
-    runs-on: ubuntu-24.04
+    runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-24.04' || 'cognium-ci-public' }}
     timeout-minutes: 30
     container: rust:1-bookworm
     defaults:
@@ -136,7 +141,7 @@ jobs:
           cargo +nightly doc -p sharedcontext --features "$features" --no-deps --locked
 
   node:
-    runs-on: ubuntu-24.04
+    runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-24.04' || 'cognium-ci-public' }}
     timeout-minutes: 15
     container:
       image: node:22-bookworm
@@ -177,7 +182,7 @@ jobs:
   # (.github/ci/reference-image.sh). Nothing is pushed, no registry is logged in to and no secret
   # is read; the image, containers and volume are removed at the end. release.yml publishes it.
   image:
-    runs-on: ubuntu-24.04
+    runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-24.04' || 'cognium-ci-public' }}
     timeout-minutes: 60
     env:
       SC_CI_TAG: ${{ github.run_id }}-${{ github.run_attempt }}
@@ -194,7 +199,7 @@ jobs:
   # Secret scan of the tree, with gitleaks' default rules and the allowlist in .gitleaks.toml. The
   # release archive is checked against the release's own checksums file.
   secrets:
-    runs-on: ubuntu-24.04
+    runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-24.04' || 'cognium-ci-public' }}
     timeout-minutes: 10
     defaults:
       run:
