@@ -757,7 +757,7 @@ fn negatives_file_replays_to_the_recorded_reasons() {
                 crypto_invalid += 1;
                 assert!(StaticVerifier.verify(&n["event"].to_string(), n["received_at"].as_u64().unwrap()).is_err());
             } else {
-                assert!(StaticVerifier.verify(&n["event"].to_string(), n["received_at"].as_u64().unwrap()).map_err(|r| r.is_envelope()).err() != Some(false) || true);
+                assert!(StaticVerifier.verify(&n["event"].to_string(), n["received_at"].as_u64().unwrap()).map_err(|r| r.is_envelope()).err() != Some(false));
             }
             ni += 1;
         }
