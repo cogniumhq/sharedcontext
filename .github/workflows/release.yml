@@ -33,6 +33,7 @@ jobs:
     permissions:
       contents: read
       actions: read # the ci workflow's runs on the tag's commit
+      packages: read # whether the image package is this repository's (the pre-check below)
     outputs:
       version: ${{ steps.tag.outputs.version }}
       latest: ${{ steps.tag.outputs.latest }}
@@ -69,6 +70,36 @@ jobs:
             || { echo "::error::$GITHUB_REF_NAME ($SHA) is not on main: only a commit on main is published"; exit 1; }
           n="$(gh api "repos/$REPO/actions/workflows/ci.yml/runs?head_sha=$SHA&status=success&per_page=1" --jq '.total_count')"
           [ "${n:-0}" -ge 1 ] || { echo "::error::the ci workflow has not passed on $SHA"; exit 1; }
+      # An image already published from outside this repository (for example a maintainer's machine)
+      # belongs to a package this repository's token cannot write until a maintainer links the
+      # package to the repository and gives it Actions write access (the package's settings, "Manage
+      # Actions access"). The push would then fail only after the hour-long build; fail here instead.
+      # A public package answers an anonymous manifest read; this repository's token, with
+      # packages: read, sees it only when the repository has access. A package that does not exist
+      # yet (the first release) passes.
+      - name: the image package, if it exists, is this repository's to write (warns)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          owner="${REPO%%/*}"; name="${REPO#*/}"; name="${name,,}"
+          anon="$(curl -fsS "https://ghcr.io/token?scope=repository:${owner,,}/$name:pull" | jq -r '.token // empty' || true)"
+          exists=no
+          if [ -n "$anon" ] && curl -fsS -o /dev/null -H "Authorization: Bearer $anon" \
+              -H 'Accept: application/vnd.oci.image.index.v1+json, application/vnd.docker.distribution.manifest.list.v2+json, application/vnd.oci.image.manifest.v1+json, application/vnd.docker.distribution.manifest.v2+json' "https://ghcr.io/v2/${owner,,}/$name/manifests/latest"; then
+            exists=yes
+          fi
+          if [ "$exists" = no ]; then
+            echo "no public image ghcr.io/${owner,,}/$name yet: nothing to check"
+            exit 0
+          fi
+          if gh api "orgs/$owner/packages/container/$name" --jq '.name' > /dev/null 2>&1 \
+             || gh api "users/$owner/packages/container/$name" --jq '.name' > /dev/null 2>&1; then
+            echo "ghcr.io/${owner,,}/$name: this repository's token can read the package"
+          else
+            echo "::warning::ghcr.io/${owner,,}/$name exists, but this repository's token cannot read it: link the package to $REPO and give the repository Actions write access (package settings, Manage Actions access), or the push will fail"
+          fi
 
   check:
     needs: verify

@@ -1,0 +1,21 @@
+# Weekly update pull requests for the pinned actions, the crate's dependencies and the two npm
+# lockfiles. Each one runs the ci workflow like any pull request. A maintainer reviews it; nothing
+# merges by itself.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly }
+    open-pull-requests-limit: 5
+  - package-ecosystem: cargo
+    directory: /
+    schedule: { interval: weekly }
+    open-pull-requests-limit: 5
+  - package-ecosystem: npm
+    directory: /js
+    schedule: { interval: weekly }
+    open-pull-requests-limit: 5
+  - package-ecosystem: npm
+    directory: /tools-node
+    schedule: { interval: weekly }
+    open-pull-requests-limit: 5
