@@ -1,0 +1,18 @@
+# A first job on the untrusted runner set (Docker in a Kata microVM). Dispatch only:
+# no pull_request trigger, so a fork can never start it; no secrets; read-only token.
+name: runner-smoke (untrusted set)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: cognium-ci-public
+    timeout-minutes: 15
+    steps:
+      - name: kernel and Docker in the microVM
+        run: |
+          set -euo pipefail
+          echo "runner kernel: $(uname -r)"
+          docker version
+          docker run --rm docker.io/library/alpine:3.20 sh -c 'echo container ok; uname -r'
