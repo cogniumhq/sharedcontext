@@ -1,6 +1,8 @@
 # Weekly update pull requests for the pinned actions, the crate's dependencies and the two npm
 # lockfiles. Each one runs the ci workflow like any pull request. A maintainer reviews it; nothing
 # merges by itself.
+# The workflow container images (rust, node, alpine) are pinned by digest and bumped by hand:
+# Dependabot does not track images in workflow files.
 version: 2
 updates:
   - package-ecosystem: github-actions
