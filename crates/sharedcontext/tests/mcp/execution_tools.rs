@@ -82,7 +82,7 @@ fn the_execution_reads_are_served_only_with_the_vocabulary_on() {
     let claim = sub["result"]["structuredContent"]["events"].as_array().unwrap().iter().find(|e| e["w"] == "claim.taken").map(|e| e["id"].as_str().unwrap().to_string());
     if let Some(claim) = claim {
         let r = c.response("tools/call", json!({"name": "claim_state", "arguments": {"claim": claim}}));
-        assert_eq!(r["result"]["isError"].as_bool().unwrap_or(false), false, "{r}");
+        assert!(!r["result"]["isError"].as_bool().unwrap_or(false), "{r}");
         assert_eq!(r["result"]["structuredContent"]["claim"], json!(claim));
         let r = c.response("tools/call", json!({"name": "run_events", "arguments": {"run": claim, "after_seq": 0}}));
         let rows = r["result"]["structuredContent"]["events"].as_array().unwrap();

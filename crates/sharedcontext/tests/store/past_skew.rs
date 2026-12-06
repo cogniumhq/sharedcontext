@@ -26,11 +26,11 @@ fn config(dir: &Path, clock: &Arc<AtomicU64>, bound: Option<PastSkew>) -> StoreC
 
 fn ev(keys: &Keyring, label_or_pubkey: &str, created_at: u64, x: &str, node: Option<&str>, cid: &str, content: Value) -> String {
     let s = keys.by_label(label_or_pubkey).or_else(|| keys.by_pubkey(label_or_pubkey)).unwrap();
-    let mut b = EventBuilder::new(&s.pubkey(), created_at, x, PROJECT, cid).content(content);
+    let mut b = EventBuilder::new(s.pubkey(), created_at, x, PROJECT, cid).content(content);
     if let Some(n) = node {
         b = b.node(n);
     }
-    b.sign(&s.secret()).to_json()
+    b.sign(s.secret()).to_json()
 }
 
 fn note(keys: &Keyring, created_at: u64, cid: &str) -> String {

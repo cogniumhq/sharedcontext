@@ -251,7 +251,7 @@ impl Bed {
         b
     }
     fn claim_raw(agent: &Signer, cid: &str, node: &str, at: u64) -> String {
-        serde_json::to_string(&agent.builder(at, "claim.taken", fixture::PROJECT, cid).node(node).content(json!({"intent": "fix"})).sign(&agent.secret())).unwrap()
+        serde_json::to_string(&agent.builder(at, "claim.taken", fixture::PROJECT, cid).node(node).content(json!({"intent": "fix"})).sign(agent.secret())).unwrap()
     }
     fn next_cid(&mut self) -> String {
         self.cid += 1;
@@ -268,29 +268,29 @@ fn claim_next_picks_in_next_order_filters_and_never_signs_when_nothing_fits() {
     let now = b.now;
     // severity first: the two criticals (k = 3, 7), oldest first
     let cid = b.next_cid();
-    let got = b.log.claim_next(&a0.pubkey(), &none, &res, now, |n| Bed::claim_raw(&a0, &cid, n, now)).unwrap().unwrap();
+    let got = b.log.claim_next(a0.pubkey(), &none, &res, now, |n| Bed::claim_raw(&a0, &cid, n, now)).unwrap().unwrap();
     assert_eq!(got.node, "tk_bed_0003");
     assert!(got.appended.is_new());
     assert_eq!(b.log.node("tk_bed_0003").unwrap().claim.as_ref().unwrap().holder, *a0.pubkey());
     // a filter: labels and kinds
     let even = ClaimFilter { labels: vec!["even".into()], kinds: vec!["issue".into()], ..Default::default() };
     let cid = b.next_cid();
-    let got = b.log.claim_next(&a1.pubkey(), &even, &res, now, |n| Bed::claim_raw(&a1, &cid, n, now)).unwrap().unwrap();
+    let got = b.log.claim_next(a1.pubkey(), &even, &res, now, |n| Bed::claim_raw(&a1, &cid, n, now)).unwrap().unwrap();
     assert_eq!(got.node, "tk_bed_0002", "no even node is critical: the oldest even high one (k = 2)");
     let wrong_kind = ClaimFilter { kinds: vec!["change".into()], ..Default::default() };
-    let r = b.log.claim_next(&a1.pubkey(), &wrong_kind, &res, now, |_| panic!("nothing fits: the signer is never called")).unwrap();
+    let r = b.log.claim_next(a1.pubkey(), &wrong_kind, &res, now, |_| panic!("nothing fits: the signer is never called")).unwrap();
     assert!(r.is_none());
     // the signer must return a claim.taken on the picked node by the caller's key
     let cid = b.next_cid();
-    let r = b.log.claim_next(&a1.pubkey(), &none, &res, now, |_| Bed::claim_raw(&a1, &cid, "tk_bed_0000", now)).unwrap_err();
+    let r = b.log.claim_next(a1.pubkey(), &none, &res, now, |_| Bed::claim_raw(&a1, &cid, "tk_bed_0000", now)).unwrap_err();
     assert_eq!(r.reason, RejectReason::InvalidValue);
     // the open-claims cap is checked before the caller is asked to sign
     let mut capped = Bed::new(4, 1, 1);
     let a = capped.agents[0].clone();
     let t = capped.now;
     let cid = capped.next_cid();
-    capped.log.claim_next(&a.pubkey(), &none, &res, t, |n| Bed::claim_raw(&a, &cid, n, t)).unwrap().unwrap();
-    let r = capped.log.claim_next(&a.pubkey(), &none, &res, t, |_| panic!("over the cap: never asked to sign")).unwrap_err();
+    capped.log.claim_next(a.pubkey(), &none, &res, t, |n| Bed::claim_raw(&a, &cid, n, t)).unwrap().unwrap();
+    let r = capped.log.claim_next(a.pubkey(), &none, &res, t, |_| panic!("over the cap: never asked to sign")).unwrap_err();
     assert_eq!(r.reason, RejectReason::TooManyOpenClaims);
     let r = capped.log.claim_next(fixture::STRANGER, &none, &res, t, |_| panic!("unknown key")).unwrap_err();
     assert_eq!(r.reason, RejectReason::UnknownActor);
@@ -333,26 +333,26 @@ fn reservations_hold_a_node_for_one_key_until_claimed_or_lapsed_and_are_not_auth
     let f = ClaimFilter::default();
     let mut res = Reservations::new();
     let now = b.now;
-    let rx = b.log.reserve_next(&x.pubkey(), &f, &mut res, now, DEFAULT_RESERVATION_TTL_MS).unwrap().unwrap();
+    let rx = b.log.reserve_next(x.pubkey(), &f, &mut res, now, DEFAULT_RESERVATION_TTL_MS).unwrap().unwrap();
     assert_eq!((rx.node.as_str(), rx.until_ms), ("tk_bed_0002", now * 1000 + 5000), "the best node (high), 5 s");
-    let again = b.log.reserve_next(&x.pubkey(), &f, &mut res, now, DEFAULT_RESERVATION_TTL_MS).unwrap().unwrap();
+    let again = b.log.reserve_next(x.pubkey(), &f, &mut res, now, DEFAULT_RESERVATION_TTL_MS).unwrap().unwrap();
     assert_eq!(again, rx, "a retried reserve returns the same reservation");
-    let ry = b.log.reserve_next(&y.pubkey(), &f, &mut res, now, DEFAULT_RESERVATION_TTL_MS).unwrap().unwrap();
+    let ry = b.log.reserve_next(y.pubkey(), &f, &mut res, now, DEFAULT_RESERVATION_TTL_MS).unwrap().unwrap();
     assert_eq!(ry.node, "tk_bed_0001", "y skips x's reserved node");
     // y's one-call claim_next skips x's reservation but not its own
     let cid = b.next_cid();
-    let got = b.log.claim_next(&y.pubkey(), &f, &res, now, |n| Bed::claim_raw(&y, &cid, n, now)).unwrap().unwrap();
+    let got = b.log.claim_next(y.pubkey(), &f, &res, now, |n| Bed::claim_raw(&y, &cid, n, now)).unwrap().unwrap();
     assert_eq!(got.node, "tk_bed_0001", "its own reservation is not skipped");
     res.remove(&got.node);
     // not authority: z's direct claim.taken on x's reserved node is accepted by the log rules
     let raw = Bed::claim_raw(&z, "direct", "tk_bed_0002", now);
     b.log.append(&raw, now).unwrap();
     // x's reservation now names a claimed node: reserving again finds the next free one
-    let rx2 = b.log.reserve_next(&x.pubkey(), &f, &mut res, now, DEFAULT_RESERVATION_TTL_MS).unwrap().unwrap();
+    let rx2 = b.log.reserve_next(x.pubkey(), &f, &mut res, now, DEFAULT_RESERVATION_TTL_MS).unwrap().unwrap();
     assert_eq!(rx2.node, "tk_bed_0000");
     // after the TTL another key may take it
     let later = now + 6;
-    let rz = b.log.reserve_next(&z.pubkey(), &f, &mut res, later, DEFAULT_RESERVATION_TTL_MS).unwrap().unwrap();
+    let rz = b.log.reserve_next(z.pubkey(), &f, &mut res, later, DEFAULT_RESERVATION_TTL_MS).unwrap().unwrap();
     assert_eq!(rz.node, "tk_bed_0000", "x's reservation lapsed");
 }
 
@@ -371,7 +371,7 @@ fn concurrent_claim_next_hands_each_caller_a_different_node() {
             std::thread::spawn(move || {
                 let res = Reservations::new();
                 let mut l = log.lock().unwrap();
-                l.claim_next(&a.pubkey(), &ClaimFilter::default(), &res, now, |n| Bed::claim_raw(&a, &format!("t{i}"), n, now)).unwrap().map(|c| (c.node, a.pubkey().clone()))
+                l.claim_next(a.pubkey(), &ClaimFilter::default(), &res, now, |n| Bed::claim_raw(&a, &format!("t{i}"), n, now)).unwrap().map(|c| (c.node, a.pubkey().clone()))
             })
         })
         .collect();

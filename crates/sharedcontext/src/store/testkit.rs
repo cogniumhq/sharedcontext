@@ -64,7 +64,7 @@ impl Gen {
         }
         self.now += 1;
         let ev = match self.signers.get(actor) {
-            Some(s) => b.sign(&s.secret()),
+            Some(s) => b.sign(s.secret()),
             None => b.build(),
         };
         serde_json::to_string(&ev).unwrap()

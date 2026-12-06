@@ -79,5 +79,5 @@ fn main() {
     println!("synthetic: parse log {} ms", t.elapsed().as_millis());
     let t = Instant::now();
     let st2 = fold_all(&params, &parsed);
-    println!("synthetic: parse+fold total {} ms; deterministic={}", t.elapsed().as_millis() + 0, st2.snapshot(&params) == st.snapshot(&params));
+    println!("synthetic: parse+fold total {} ms; deterministic={}", t.elapsed().as_millis(), st2.snapshot(&params) == st.snapshot(&params));
 }

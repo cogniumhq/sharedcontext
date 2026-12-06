@@ -208,14 +208,13 @@ impl Archiver {
         let recovery = self.recover_inner()?;
         let p = plan(&self.store, &self.policy, now_ms)?;
         let mut report = ArchiveReport { plan: p.stats.clone(), watermark: p.watermark, plan_time: t0.elapsed(), ..Default::default() };
-        let mut next = recovery.next_segment;
+        let first = recovery.next_segment;
         report.recovery = recovery;
-        for chunk in p.seqs.chunks(self.policy.limits.max_events_per_segment as usize) {
-            let s = self.archive_segment(next, chunk, &p, now_ms)?;
+        for (no, chunk) in (first..).zip(p.seqs.chunks(self.policy.limits.max_events_per_segment as usize)) {
+            let s = self.archive_segment(no, chunk, &p, now_ms)?;
             report.archived_events += s.count;
             report.frame_bytes += s.frame_bytes;
             report.segments.push(s);
-            next += 1;
         }
         report.elapsed = t0.elapsed();
         Ok(report)

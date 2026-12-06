@@ -60,6 +60,14 @@ jobs:
         run: |
           cargo install cargo-deny --version 0.20.2 --locked
           cargo deny --locked check
+      # Lints: every target, with the harness binaries, warnings as errors (the crate's [lints] in
+      # crates/sharedcontext/Cargo.toml allow two lints, with the reasons there). Clippy runs on a
+      # pinned toolchain: a new stable adds lints, and a lint added upstream must not fail a pull
+      # request that changed nothing. Move the pin on purpose, fixing what the new clippy finds.
+      - name: cargo clippy
+        run: |
+          rustup toolchain install 1.100.0 --profile minimal -c clippy --no-self-update
+          cargo +1.100.0 clippy --workspace --all-targets --locked --features sharedcontext/dev-tools -- -D warnings
       # dev-tools: the crash and scale tests run the store's harness binaries (off by default, so
       # `cargo install sharedcontext` leaves them out)
       - run: cargo test --workspace --locked --features sharedcontext/dev-tools

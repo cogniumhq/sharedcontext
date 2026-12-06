@@ -111,7 +111,7 @@ fn idempotency_and_the_actor_lookup_come_first() {
     assert_eq!(append(&mut t, &other, later).unwrap_err(), RejectReason::Duplicate);
     // a stranger's stale event is `unknown_actor`: it learns nothing about the bound
     let stranger = sharedcontext::signed::Signer::from_seed("stranger");
-    let ev = EventBuilder::new(&stranger.pubkey(), t0 - 5_000, "note.added", PROJECT, "s-1").node(&id).content(json!({"layer": "working", "text": "x"})).sign(&stranger.secret());
+    let ev = EventBuilder::new(stranger.pubkey(), t0 - 5_000, "note.added", PROJECT, "s-1").node(&id).content(json!({"layer": "working", "text": "x"})).sign(stranger.secret());
     assert_eq!(append(&mut t, &ev, later).unwrap_err(), RejectReason::UnknownActor);
 }
 

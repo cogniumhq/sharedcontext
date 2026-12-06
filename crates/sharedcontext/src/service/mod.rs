@@ -500,7 +500,7 @@ fn bootstrap_checks(cfg: &ServiceConfig, store: &FjallStore, system: &crate::sig
             if let Some(other) = seen.insert(k.pubkey().as_str(), name.as_str()) {
                 return Err(StartError::KeyRole(format!("the {other} and {name} adapters share one key; each adapter signs with its own")));
             }
-            check_role(store, &format!("{name} adapter key"), &k.pubkey(), "adapter")?;
+            check_role(store, &format!("{name} adapter key"), k.pubkey(), "adapter")?;
         }
     }
     // the directory loop's steward key file signer (tests only, feature `dev-signer`)
@@ -537,8 +537,8 @@ fn bootstrap_checks(cfg: &ServiceConfig, store: &FjallStore, system: &crate::sig
 /// is in force, which registers only the public test fixture's keys.
 fn check_system_key(cfg: &ServiceConfig, store: &FjallStore, system: &crate::signed::Signer) -> Result<(), StartError> {
     let reg = store.current_registry().map_err(|e| StartError::Store(e.to_string()))?;
-    if reg.role_of(&system.pubkey()).is_some() {
-        return check_role(store, "system key", &system.pubkey(), "system");
+    if reg.role_of(system.pubkey()).is_some() {
+        return check_role(store, "system key", system.pubkey(), "system");
     }
     let pk = &system.pubkey()[..12];
     let init = "sharedcontext-service --init-policy <policy.json> --steward <the first steward's pubkey> --config <this config>";

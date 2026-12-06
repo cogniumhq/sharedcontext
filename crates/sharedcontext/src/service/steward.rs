@@ -463,7 +463,7 @@ pub fn project_created(signer: &Signer, policy: &Policy, policy_digest: &str, p:
     }
     let client_id = format!("project-{project_id}");
     debug_assert_eq!(client_id, p.client_id());
-    Ok(signer.builder(created_at, "project.created", &project_id, &client_id).content(c).sign(&signer.secret()))
+    Ok(signer.builder(created_at, "project.created", &project_id, &client_id).content(c).sign(signer.secret()))
 }
 
 /// The registry file must be the one the steward reviewed: `given` (from `--policy-ref`) must
@@ -521,7 +521,7 @@ pub fn policy_set_with(signer: &Signer, policy: &Policy, params: Option<&Value>,
     if let Some(p) = params {
         c["params"] = p.clone();
     }
-    Ok(signer.builder(created_at, "project.policy_set", &project_id, &policy_set_client_id(&r, created_at)).content(c).sign(&signer.secret()))
+    Ok(signer.builder(created_at, "project.policy_set", &project_id, &policy_set_client_id(&r, created_at)).content(c).sign(signer.secret()))
 }
 
 /// Sign the unsigned body an MCP `draft` returned: either the whole tool result
@@ -708,7 +708,7 @@ mod tests {
 
     #[test]
     fn only_a_loopback_http_url_is_sent_to() {
-        let ev = Signer::from_seed("t").builder(1, "project.created", "pj_x", "c").sign(&Signer::from_seed("t").secret());
+        let ev = Signer::from_seed("t").builder(1, "project.created", "pj_x", "c").sign(Signer::from_seed("t").secret());
         for bad in [
             "https://127.0.0.1:7411/mcp",
             "http://example.com/mcp",

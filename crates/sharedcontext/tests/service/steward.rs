@@ -86,7 +86,7 @@ async fn project_created_and_a_signed_draft_are_accepted_through_mcp() {
 
         // a draft's body, signed by the tool: a node through submit, then a note drafted by /mcp
         let node = "tk_01JBSTEWARD0000000000001";
-        let created = s.builder(sharedcontext::signed::wall_clock(), "node.created", &project, "steward-node").node(node).content(json!({"kind": "issue", "title": "first"})).sign(&s.secret());
+        let created = s.builder(sharedcontext::signed::wall_clock(), "node.created", &project, "steward-node").node(node).content(json!({"kind": "issue", "title": "first"})).sign(s.secret());
         steward::submit(&url, &created).unwrap();
         let mut m = Mcp::new(addr);
         let draft = m.ok("draft", json!({"tool": "note", "pubkey": s.pubkey(), "args": {"node": node, "layer": "pinned", "text": "signed by the steward's tool"}}));
@@ -329,7 +329,7 @@ fn near_miss_drafts_are_refused_and_never_quoted() {
     let body = |w: &str| serde_json::to_value(s.builder(T0, w, project, "c-1").node("tk_01JBSTEWARD0000000000001").content(json!({"text": "x"})).unsigned().0).unwrap();
     // the plain body signs, byte for byte what the builder signs
     let ok = steward::sign_draft(s, &body("note.added")).unwrap();
-    let built = s.builder(T0, "note.added", project, "c-1").node("tk_01JBSTEWARD0000000000001").content(json!({"text": "x"})).sign(&s.secret());
+    let built = s.builder(T0, "note.added", project, "c-1").node("tk_01JBSTEWARD0000000000001").content(json!({"text": "x"})).sign(s.secret());
     assert_eq!(serde_json::to_string(&ok).unwrap(), serde_json::to_string(&built).unwrap());
     let refused = |v: &Value, why: &str| match steward::sign_draft(s, v) {
         Err(StewardError::Draft(m)) => assert!(m.contains(why), "{m}"),
@@ -453,7 +453,7 @@ fn a_secret_given_where_a_name_or_path_belongs_is_never_echoed() {
         check("--draft", &v, steward(&["sign", "--key-env", "TEST_STEWARD_KEY", "--draft", &v]));
         check("--policy", &v, steward(&["project-created", "--key-env", "TEST_STEWARD_KEY", "--policy", &v, "--policy-digest", &digest, "--name", "t"]));
         // a URL's password
-        let ev = s.builder(T0, "note.added", "pj_01ARYZ6S410000000000000000", "c").sign(&s.secret());
+        let ev = s.builder(T0, "note.added", "pj_01ARYZ6S410000000000000000", "c").sign(s.secret());
         let e = steward::submit(&format!("http://u:{v}@127.0.0.1:9/mcp"), &ev).unwrap_err();
         assert!(no_window(&v, &e.to_string()) && no_window(&v, &format!("{e:?}")), "{e}");
         // the service: a `*_env` field, `format` and `listen` holding the value; --steward
@@ -473,7 +473,7 @@ fn a_secret_given_where_a_name_or_path_belongs_is_never_echoed() {
             let pc = path.to_str().unwrap();
             check(f, &v, Command::new(service_bin).args(["--config", pc]).output().unwrap());
             let out = dir.path().join("out.json");
-            check(&format!("{f} --init-policy"), &v, Command::new(service_bin).args(["--init-policy", out.to_str().unwrap(), "--steward", &s.pubkey(), "--config", pc]).output().unwrap());
+            check(&format!("{f} --init-policy"), &v, Command::new(service_bin).args(["--init-policy", out.to_str().unwrap(), "--steward", s.pubkey(), "--config", pc]).output().unwrap());
         }
         check("--steward", &v, Command::new(service_bin).args(["--init-policy", dir.path().join("o.json").to_str().unwrap(), "--steward", &format!("{v}z"), "--config", t.config_path().to_str().unwrap()]).output().unwrap());
         check("--config", &v, Command::new(service_bin).args(["--config", &v]).output().unwrap());
@@ -491,7 +491,7 @@ fn a_reflected_bearer_is_not_printed() {
     assert!(!format!("{bearer:?}").contains(token));
     let keys = Keyring::fixture();
     let s = keys.by_label("steward").unwrap();
-    let ev = s.builder(T0, "note.added", "pj_01ARYZ6S410000000000000000", "c").sign(&s.secret());
+    let ev = s.builder(T0, "note.added", "pj_01ARYZ6S410000000000000000", "c").sign(s.secret());
     for (status, json) in [(403, false), (500, false), (500, true), (502, true)] {
         let l = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
         let addr = l.local_addr().unwrap();
@@ -758,7 +758,7 @@ async fn a_planner_is_registered_after_the_first_start_with_policy_set() {
         let p = Policy::default_policy();
         steward::submit(&url, &steward::project_created(s, &p, &p.digest(), &args(project), sharedcontext::signed::wall_clock()).unwrap()).unwrap();
         let node = "tk_01JBSTEWARD0000000000001";
-        let created = s.builder(sharedcontext::signed::wall_clock(), "node.created", project, "steward-node").node(node).content(json!({"kind": "task", "title": "plan"})).sign(&s.secret());
+        let created = s.builder(sharedcontext::signed::wall_clock(), "node.created", project, "steward-node").node(node).content(json!({"kind": "task", "title": "plan"})).sign(s.secret());
         steward::submit(&url, &created).unwrap();
         let mut m = Mcp::new(addr);
         let planner_note = |m: &mut Mcp, cid: &str| {

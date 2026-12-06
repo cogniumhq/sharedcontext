@@ -462,7 +462,7 @@ fn policy_params_change_behaviour_via_policy_file_and_policy_set() {
     let s = fixture::build(Policy::default_policy());
     let d = s.log.events.iter().rev().find(|e| e.event.pubkey == fixture::AGENT_D && e.event.event_type() == Some("claim.taken")).unwrap();
     let n = s.log.node(d.event.node_id().unwrap()).unwrap();
-    assert_eq!(n.claim.as_ref().or(None).map(|c| c.lease_s).or_else(|| Some(600)), Some(600));
+    assert_eq!(n.claim.as_ref().or(None).map(|c| c.lease_s).or(Some(600)), Some(600));
 }
 
 #[test]
@@ -506,7 +506,7 @@ fn validation_order_signature_first_then_schema_then_idempotency_then_actor_then
     // good sig, wrong kind → wrong_kind before anything about actors
     let (mut u, _) = EventBuilder::new(fixture::STRANGER, 1, "claim.taken", fixture::PROJECT, "c1").node("tk_x").unsigned();
     u.kind = 7400;
-    let e = sharedcontext::signed::sign(u, &keys.by_pubkey(fixture::STRANGER).unwrap().secret());
+    let e = sharedcontext::signed::sign(u, keys.by_pubkey(fixture::STRANGER).unwrap().secret());
     assert_eq!(log.append_event(&e, 1).unwrap_err().reason, RejectReason::WrongKind);
     let e = keys.sign(EventBuilder::new(STEWARD, 1, "project.created", fixture::PROJECT, "c1").content(json!({"name": "p"})).build());
     assert!(log.append_event(&e, 1).unwrap().is_new());

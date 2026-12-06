@@ -61,10 +61,10 @@ pub fn init_policy(cfg: &ServiceConfig, steward: &str) -> Result<String, InitPol
         Ok(())
     };
     add(&steward, like(&default, "steward", "steward"))?;
-    add(&system.pubkey(), like(&default, "system", "ticket-service").with_owner(&steward))?;
+    add(system.pubkey(), like(&default, "system", "ticket-service").with_owner(&steward))?;
     if let Some(a) = cfg.adapters.as_ref() {
         for (name, k) in AdapterKeys::read(a)?.keys {
-            add(&k.pubkey(), like(&default, "adapter", &format!("{name}-adapter")).with_owner(&steward))?;
+            add(k.pubkey(), like(&default, "adapter", &format!("{name}-adapter")).with_owner(&steward))?;
         }
     }
     let mut doc: Value = serde_json::from_str(crate::work::policy::DEFAULT_POLICY_JSON).map_err(|e| InitPolicyError::Policy(e.to_string()))?;

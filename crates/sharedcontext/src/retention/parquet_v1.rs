@@ -654,7 +654,7 @@ mod tests {
                 if i % 5 == 0 {
                     b = b.tag("e", &"ab".repeat(32));
                 }
-                let ev = b.sign(&signers[actor].secret());
+                let ev = b.sign(signers[actor].secret());
                 ArchivedRecord { seq: 101 + i * 2, received_at_ms: 1_761_300_000_123 + i * 1000, verified: i % 7 != 0, policy_version: (i % 3 == 0).then(|| format!("sha256:{}", "ab".repeat(32))), event: ev }
             })
             .collect()

@@ -58,7 +58,7 @@ fn sigkill_restart_keeps_acked_events() {
             let mut i = 0u64;
             while !stop.load(Ordering::SeqCst) {
                 i += 1;
-                let ev = sharedcontext::signed::EventBuilder::new(&steward.pubkey(), now, "note.added", PROJECT, &format!("burst-{w}-{i}")).node(node).content(json!({"layer": "working", "text": format!("note {w}/{i}")})).sign(&steward.secret());
+                let ev = sharedcontext::signed::EventBuilder::new(steward.pubkey(), now, "note.added", PROJECT, &format!("burst-{w}-{i}")).node(node).content(json!({"layer": "working", "text": format!("note {w}/{i}")})).sign(steward.secret());
                 let body = json!({"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": "submit", "arguments": {"event": ev}}});
                 // a connection the kill cuts is not an ack
                 let r = std::panic::catch_unwind(|| http(addr, "POST", "/mcp", Some(&body)));

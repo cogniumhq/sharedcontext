@@ -87,6 +87,7 @@ impl Replay {
             self.ids.insert(l["id"].as_str().unwrap().to_string(), got.id().to_string());
         }
     }
+    #[allow(dead_code)] // kept for examples that name an event by its example id
     fn id(&self, example_id: &str) -> String {
         self.ids[example_id].clone()
     }

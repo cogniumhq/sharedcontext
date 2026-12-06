@@ -445,7 +445,7 @@ impl FjallStore {
         for g in arch.prefix(&p) {
             let (k, v) = g.into_inner()?;
             let segment = u64_at(&k, k.len() - 8)?;
-            let seqs = v.chunks_exact(8).map(|c| u64::from_be_bytes(c.try_into().unwrap())).collect();
+            let seqs = v.as_chunks::<8>().0.iter().map(|c| u64::from_be_bytes(*c)).collect();
             out.push((segment, seqs));
         }
         Ok(out)
