@@ -15,7 +15,7 @@ fn main() {
         .map(|i| agent.builder(t0, "note.added", PJ, &format!("01JB{i:022}")).node("tk_01JB00AAAAAAAAAAAAAAAAAAAA").content(json!({"layer":"working","text":format!("note {i}")})))
         .collect();
     let t = Instant::now();
-    let events: Vec<Event> = builders.into_iter().map(|b| b.sign(&agent.secret())).collect();
+    let events: Vec<Event> = builders.into_iter().map(|b| b.sign(agent.secret())).collect();
     let sign_us = t.elapsed().as_secs_f64() * 1e6 / N as f64;
 
     let raws: Vec<String> = events.iter().map(Event::to_json).collect();

@@ -365,7 +365,7 @@ impl DraftSigner for WrongKey {
         Some(self.0.pubkey().clone())
     }
     fn sign(&self, d: &Draft, project: &str, now_s: u64, client_id: &str) -> Signed {
-        Signed::Event(sharedcontext::signed::EventBuilder::new(&self.0.pubkey(), now_s, &d.event_type, project, client_id).content(d.content.clone()).sign(&self.0.secret()))
+        Signed::Event(sharedcontext::signed::EventBuilder::new(self.0.pubkey(), now_s, &d.event_type, project, client_id).content(d.content.clone()).sign(self.0.secret()))
     }
 }
 
@@ -443,7 +443,7 @@ impl DraftSigner for SignAll {
     }
     fn sign(&self, d: &Draft, project: &str, now_s: u64, client_id: &str) -> Signed {
         self.asked.lock().unwrap().push(d.kind);
-        Signed::Event(sharedcontext::signed::EventBuilder::new(&self.key.pubkey(), now_s, &d.event_type, project, client_id).content(d.content.clone()).sign(&self.key.secret()))
+        Signed::Event(sharedcontext::signed::EventBuilder::new(self.key.pubkey(), now_s, &d.event_type, project, client_id).content(d.content.clone()).sign(self.key.secret()))
     }
 }
 
@@ -663,11 +663,11 @@ async fn surface_submit(r: &Running, pk: &str, x: &str, node: Option<&str>, cid:
     tokio::task::spawn_blocking(move || {
         let keys = Keyring::fixture();
         let s = keys.by_pubkey(&pk).unwrap();
-        let mut b = sharedcontext::signed::EventBuilder::new(&s.pubkey(), T0, &x, PROJECT, &cid).content(content);
+        let mut b = sharedcontext::signed::EventBuilder::new(s.pubkey(), T0, &x, PROJECT, &cid).content(content);
         if let Some(n) = &node {
             b = b.node(n);
         }
-        let ev = b.sign(&s.secret());
+        let ev = b.sign(s.secret());
         let body = json!({"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": "submit", "arguments": {"event": ev}}});
         let auth = format!("Bearer {SURFACE_CRED}");
         let (st, _, text) = http_with(addr, "POST", "/mcp", Some(&body), &[("Authorization", auth.as_str())]);

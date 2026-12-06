@@ -298,7 +298,7 @@ async fn scopes_and_the_signer_binding() {
         let rejects = |st: &mut Mcp| st.ok("stats", json!({}))["rejects"].as_u64().unwrap();
         let before = rejects(&mut st);
 
-        let note = |s: &sharedcontext::signed::Signer, cid: &str| EventBuilder::new(&s.pubkey(), T0, "note.added", PROJECT, cid).node(ISSUE).content(json!({"layer": "working", "text": cid})).sign(&s.secret());
+        let note = |s: &sharedcontext::signed::Signer, cid: &str| EventBuilder::new(s.pubkey(), T0, "note.added", PROJECT, cid).node(ISSUE).content(json!({"layer": "working", "text": cid})).sign(s.secret());
         let agent_tok = bearer(&key.token(&claims(|_| {})));
         let agent_a = keys.by_pubkey(AGENT_A).unwrap();
 

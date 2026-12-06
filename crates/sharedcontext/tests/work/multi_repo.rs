@@ -517,7 +517,7 @@ fn ranked(two: bool) -> (Vec<String>, String) {
     let signer = t.keys.by_pubkey(AGENT_A).unwrap().clone();
     let got = t
         .log
-        .claim_next(AGENT_A, &ClaimFilter::default(), &Reservations::new(), now, |n| serde_json::to_string(&signer.builder(now, "claim.taken", PROJECT, "cn-1").node(n).content(json!({"intent": "fix"})).sign(&signer.secret())).unwrap())
+        .claim_next(AGENT_A, &ClaimFilter::default(), &Reservations::new(), now, |n| serde_json::to_string(&signer.builder(now, "claim.taken", PROJECT, "cn-1").node(n).content(json!({"intent": "fix"})).sign(signer.secret())).unwrap())
         .unwrap()
         .unwrap();
     (order, got.node)

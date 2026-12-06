@@ -152,7 +152,7 @@ fn seed_store(data_dir: &Path, keys: &Keyring) -> u64 {
     let steward = keys.by_pubkey(STEWARD).unwrap();
     t += 10;
     clock.store(t, Ordering::SeqCst);
-    let ev = EventBuilder::new(&steward.pubkey(), t, "project.policy_set", PROJECT, "s6-adapter-keys").content(json!({"policy_ref": doc.policy_ref(), "actors": doc.actors})).sign(&steward.secret());
+    let ev = EventBuilder::new(steward.pubkey(), t, "project.policy_set", PROJECT, "s6-adapter-keys").content(json!({"policy_ref": doc.policy_ref(), "actors": doc.actors})).sign(steward.secret());
     store.append(&serde_json::to_string(&ev).unwrap()).unwrap();
     assert!(store.close());
     t
@@ -468,7 +468,7 @@ impl StubLane {
         let k = stub_key();
         assert_eq!(*k.pubkey(), self.ctx.pubkey, "the lane is built with its section's key");
         let content = json!({"system": "jira", "external_id": format!("STUB-{id}"), "url": format!("https://stub.example.test/{id}"), "fields_owned": []});
-        Ok(vec![EventBuilder::new(&k.pubkey(), (self.ctx.created_at)(), "ref.set", &self.ctx.project_id, &format!("stub-ref-{id}")).node(&id).content(content).sign(&k.secret())])
+        Ok(vec![EventBuilder::new(k.pubkey(), (self.ctx.created_at)(), "ref.set", &self.ctx.project_id, &format!("stub-ref-{id}")).node(&id).content(content).sign(k.secret())])
     }
 }
 
@@ -592,7 +592,7 @@ async fn one_pass_projects_the_human_layer_to_github_and_nothing_twice() {
     // ---- an adapter touching a field it does not own is rejected
     let ev = {
         let k = w.keys.by_pubkey(ADAPTER).unwrap();
-        EventBuilder::new(&k.pubkey(), r.clock().now_s(), "node.updated", PROJECT, "s6-not-owned").node("tk_01JB000000000000000000008").content(json!({"patch": {"title": "renamed by the tracker"}})).sign(&k.secret())
+        EventBuilder::new(k.pubkey(), r.clock().now_s(), "node.updated", PROJECT, "s6-not-owned").node("tk_01JB000000000000000000008").content(json!({"patch": {"title": "renamed by the tracker"}})).sign(k.secret())
     };
     let st = r.store().clone();
     let res = tokio::task::spawn_blocking(move || append_events(&st, &[ev])).await.unwrap();
@@ -722,7 +722,7 @@ async fn a_node_that_always_fails_is_parked_and_the_checkpoint_moves_on() {
     // the next nodes project
     let steward = w.keys.by_pubkey(STEWARD).unwrap();
     let node = "tk_01JBSERVICES6NEW000000001";
-    let ev = EventBuilder::new(&steward.pubkey(), r.clock().now_s(), "node.created", PROJECT, "s6-after-park").node(node).content(json!({"kind": "issue", "title": "after the parked nodes"})).sign(&steward.secret());
+    let ev = EventBuilder::new(steward.pubkey(), r.clock().now_s(), "node.created", PROJECT, "s6-after-park").node(node).content(json!({"kind": "issue", "title": "after the parked nodes"})).sign(steward.secret());
     r.store().append(&serde_json::to_string(&ev).unwrap()).unwrap();
     let rep = r.project_now().await;
     assert_clean(&rep);
@@ -739,7 +739,7 @@ fn set_stub_role(w: &World, r: &Running, role: &str, cid: &str) {
     let mut actors = r.store().current_registry().unwrap().actors;
     actors.get_mut(stub_key().pubkey()).unwrap().role = role.into();
     let doc = PolicyDoc { actors, params: None };
-    let ev = EventBuilder::new(&steward.pubkey(), r.clock().now_s(), "project.policy_set", PROJECT, cid).content(json!({"policy_ref": doc.policy_ref(), "actors": doc.actors})).sign(&steward.secret());
+    let ev = EventBuilder::new(steward.pubkey(), r.clock().now_s(), "project.policy_set", PROJECT, cid).content(json!({"policy_ref": doc.policy_ref(), "actors": doc.actors})).sign(steward.secret());
     r.store().append(&serde_json::to_string(&ev).unwrap()).unwrap();
 }
 
@@ -813,7 +813,7 @@ async fn a_parked_node_leaves_the_list_on_a_newer_event_or_a_reconcile() {
 
     // 1. a newer event on one parked node: it is attempted again, projects, and leaves the list
     let node = "tk_01JB000000000000000000008";
-    let ev = EventBuilder::new(&steward.pubkey(), r.clock().now_s(), "node.updated", PROJECT, "s6-touch").node(node).content(json!({"patch": {"title": "touched after it was parked"}})).sign(&steward.secret());
+    let ev = EventBuilder::new(steward.pubkey(), r.clock().now_s(), "node.updated", PROJECT, "s6-touch").node(node).content(json!({"patch": {"title": "touched after it was parked"}})).sign(steward.secret());
     r.store().append(&serde_json::to_string(&ev).unwrap()).unwrap();
     let rep = r.project_now().await;
     assert_clean(&rep);
@@ -924,7 +924,8 @@ async fn one_github_instance_per_repository_and_an_unlisted_repository_is_refuse
     let r = w.start().await;
     let rep = r.project_now().await;
     assert_eq!(rep.keys().cloned().collect::<Vec<_>>(), vec!["github", "github~example~docs"]);
-    for name in ["github"] {
+    {
+        let name = "github";
         assert!(rep[name].failed.is_empty() && rep[name].appended > 0, "{name}: {:?}", rep[name]);
     }
     assert_eq!(rep["github"].other_repo, 0, "every fixture node resolves to the one listed repository");
@@ -980,11 +981,11 @@ async fn two_github_instances_project_only_their_own_repositorys_nodes() {
     let now = r.clock().now_s();
     let sign = |pk: &str, x: &str, node: Option<&str>, cid: &str, content: Value| {
         let k = w.keys.by_pubkey(pk).unwrap();
-        let mut b = EventBuilder::new(&k.pubkey(), now, x, PROJECT, cid).content(content);
+        let mut b = EventBuilder::new(k.pubkey(), now, x, PROJECT, cid).content(content);
         if let Some(n) = node {
             b = b.node(n);
         }
-        serde_json::to_string(&b.sign(&k.secret())).unwrap()
+        serde_json::to_string(&b.sign(k.secret())).unwrap()
     };
     let mut actors = r.store().current_registry().unwrap().actors;
     for (pk, a) in actors.iter_mut().filter(|(_, a)| a.role == "adapter") {
@@ -1059,9 +1060,9 @@ async fn an_entry_whose_repo_id_differs_from_the_listed_one_fails_the_start() {
     });
     let r = w.start().await;
     let k = w.keys.by_pubkey(STEWARD).unwrap();
-    let ev = EventBuilder::new(&k.pubkey(), r.clock().now_s(), "project.repo_set", PROJECT, "jk7-docs")
+    let ev = EventBuilder::new(k.pubkey(), r.clock().now_s(), "project.repo_set", PROJECT, "jk7-docs")
         .content(json!({"repo": {"host": "github.com", "owner": OWNER, "name": "docs", "repo_id": "2001"}, "state": "archived"}))
-        .sign(&k.secret());
+        .sign(k.secret());
     r.store().append(&serde_json::to_string(&ev).unwrap()).unwrap_or_else(|e| panic!("{e:?}"));
     r.shutdown().await;
 
@@ -1319,7 +1320,7 @@ async fn an_app_entry_mints_the_installation_token_and_sends_it() {
 
     // the token and the app together are refused at load
     w.edit_config(|v| v["adapters"]["github"]["token_file"] = "keys/github.token".into());
-    let err = sharedcontext::service::config::ServiceConfig::load(&w.dir.path().join("service.json")).err().expect("refused");
+    let err = sharedcontext::service::config::ServiceConfig::load(&w.dir.path().join("service.json")).expect_err("refused");
     assert!(err.to_string().contains("not both"), "{err}");
 }
 

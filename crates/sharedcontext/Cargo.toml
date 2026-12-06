@@ -583,3 +583,10 @@ regex = "1"
 tokio = { version = "1", features = ["full", "test-util"] }
 # MCP auth tests only: an RSA key pair per test run, signed with another implementation
 aws-lc-rs = "1.18"
+
+# `cargo clippy --all-targets` is clean with these two allowed (the ci workflow runs it with
+# -D warnings): a long tuple or callback type stays inline where it is read once, and `store::store`
+# is the store's own module file.
+[lints.clippy]
+type_complexity = "allow"
+module_inception = "allow"

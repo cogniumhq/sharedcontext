@@ -123,14 +123,14 @@ impl Client {
     /// Any event built and signed locally (system / adapter roles the loop plays), via `submit`.
     fn event(&mut self, signer: &Signer, w: &str, node: Option<&str>, content: Value, tags: &[(&str, &str)]) -> Value {
         self.cid += 1;
-        let mut b = EventBuilder::new(&signer.pubkey(), T0, w, PROJECT, &format!("loop-{:05}", self.cid)).content(content);
+        let mut b = EventBuilder::new(signer.pubkey(), T0, w, PROJECT, &format!("loop-{:05}", self.cid)).content(content);
         if let Some(n) = node {
             b = b.node(n);
         }
         for (k, v) in tags {
             b = b.tag(k, v);
         }
-        json!(b.sign(&signer.secret()))
+        json!(b.sign(signer.secret()))
     }
     fn submit_ok(&mut self, label: &str, signer: &Signer, w: &str, node: Option<&str>, content: Value) -> Result<Value> {
         let ev = self.event(signer, w, node, content, &[]);

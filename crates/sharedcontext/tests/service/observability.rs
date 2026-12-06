@@ -31,14 +31,14 @@ async fn metrics_count_appends_claims_and_rejects() {
         // a reject: a key no registry knows
         let stranger = sharedcontext::signed::Signer::from_hex(&"22".repeat(32)).unwrap();
         let ev = sharedcontext::signed::EventBuilder::new(
-            &stranger.pubkey(),
+            stranger.pubkey(),
             T0,
             "project.created",
             PROJECT,
             "stranger-1",
         )
         .content(json!({"name": "x"}))
-        .sign(&stranger.secret());
+        .sign(stranger.secret());
         let (is_err, _) = mcp.call("submit", json!({"event": ev}));
         assert!(is_err);
         let (st, text) = http(addr, "GET", "/metrics", None);

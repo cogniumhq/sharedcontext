@@ -23,7 +23,7 @@ fn policy(on: bool) -> Policy {
 
 fn created(keys: &Keyring, content: Value) -> String {
     let s = keys.by_label("steward").unwrap();
-    EventBuilder::new(&s.pubkey(), T, "project.created", PROJECT, "boot-project").content(content).sign(&s.secret()).to_json()
+    EventBuilder::new(s.pubkey(), T, "project.created", PROJECT, "boot-project").content(content).sign(s.secret()).to_json()
 }
 
 fn open(dir: &Path, on: bool, org: OrgBinding) -> FjallStore {

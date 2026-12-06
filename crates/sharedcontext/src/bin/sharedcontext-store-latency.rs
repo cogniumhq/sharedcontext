@@ -60,8 +60,8 @@ fn main() {
                 let mut lat = Vec::with_capacity(raws.len());
                 let start = Instant::now();
                 for (i, r) in raws.into_iter().enumerate() {
-                    if rate > 0 {
-                        let due = start + Duration::from_micros(i as u64 * 1_000_000 / rate);
+                    if let Some(offset_us) = (i as u64 * 1_000_000).checked_div(rate) {
+                        let due = start + Duration::from_micros(offset_us);
                         let now = Instant::now();
                         if due > now {
                             std::thread::sleep(due - now);
@@ -80,7 +80,7 @@ fn main() {
     let mut l: Vec<u64> = all.iter().map(|x| x.1).collect();
     l.sort_unstable();
     let p = |q: f64| l[((l.len() as f64 - 1.0) * q).round() as usize];
-    all.sort_by(|a, b| b.1.cmp(&a.1));
+    all.sort_by_key(|&(_, us)| std::cmp::Reverse(us));
     let slow: Vec<String> = all.iter().take(10).map(|(at, us)| format!("{{\"at_ms\":{},\"us\":{us}}}", at / 1000)).collect();
     let over = |ms: u64| l.iter().filter(|&&x| x > ms * 1000).count();
     println!(

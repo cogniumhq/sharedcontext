@@ -216,11 +216,11 @@ impl Mcp {
         client_id: &str,
         content: Value,
     ) -> Value {
-        let mut b = EventBuilder::new(&s.pubkey(), now, x, PROJECT, client_id).content(content);
+        let mut b = EventBuilder::new(s.pubkey(), now, x, PROJECT, client_id).content(content);
         if let Some(n) = node {
             b = b.node(n);
         }
-        let ev = b.sign(&s.secret());
+        let ev = b.sign(s.secret());
         self.ok("submit", json!({"event": ev}))
     }
 }

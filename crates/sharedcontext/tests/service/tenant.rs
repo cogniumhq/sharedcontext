@@ -53,7 +53,7 @@ async fn a_fresh_tenant_is_told_how_to_bootstrap_and_starts_with_its_own_policy(
     assert!(msg.contains(&system.pubkey()[..12]) && !msg.contains(&secret_hex(&system)), "names the key by its pubkey, never the secret: {msg}");
 
     // the tenant's policy: steward, system and adapter keys, no fixture key
-    let text = init_policy(&t.config(), &steward.pubkey()).unwrap();
+    let text = init_policy(&t.config(), steward.pubkey()).unwrap();
     let doc: Value = serde_json::from_str(&text).unwrap();
     let actors = doc["actors"].as_object().unwrap();
     let roles: Vec<(&str, &str, Option<&str>)> = actors.iter().map(|(k, a)| (k.as_str(), a["role"].as_str().unwrap(), a["owner"].as_str())).collect();
@@ -102,7 +102,7 @@ fn init_policy_refuses_a_bad_steward_and_a_shared_key() {
     for bad in &bads {
         assert!(matches!(init_policy(&t.config(), bad), Err(InitPolicyError::Steward(_))), "{bad:?}");
     }
-    let e = init_policy(&t.config(), &system.pubkey()).unwrap_err();
+    let e = init_policy(&t.config(), system.pubkey()).unwrap_err();
     assert!(matches!(&e, InitPolicyError::Keys(m) if m.contains("steward") && m.contains("ticket-service")), "{e}");
     // an upper-case key is the same key
     let s = Signer::from_seed("tenant-b steward");
@@ -117,7 +117,7 @@ fn the_binary_writes_the_policy_once() {
     let out = t.dir.path().join("policy.json");
     let run = || {
         std::process::Command::new(env!("CARGO_BIN_EXE_sharedcontext-service"))
-            .args(["--init-policy", out.to_str().unwrap(), "--steward", &steward.pubkey(), "--config", t.config_path().to_str().unwrap()])
+            .args(["--init-policy", out.to_str().unwrap(), "--steward", steward.pubkey(), "--config", t.config_path().to_str().unwrap()])
             .output()
             .unwrap()
     };

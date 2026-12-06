@@ -81,7 +81,7 @@ impl LiteEvent {
 }
 
 fn received_at(store: &FjallStore, seq: u64) -> Result<Option<u64>, RetentionError> {
-    Ok(store.keyspaces().events.get(crate::store::record::seq_key(seq))?.map(|v| split_record(&v).map(|(t, _, _)| t)).transpose().map_err(RetentionError::Corrupt)?)
+    store.keyspaces().events.get(crate::store::record::seq_key(seq))?.map(|v| split_record(&v).map(|(t, _, _)| t)).transpose().map_err(RetentionError::Corrupt)
 }
 
 /// Select what a run at `now_ms` archives under `policy`.

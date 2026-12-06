@@ -120,7 +120,7 @@ fn many_costs_never_rewrite_the_header_and_total_like_the_fold() {
                         2 => json!({"unpriced": true}),
                         _ => json!({}),
                     };
-                    let unit = if k % 5 == 2 || k % 2 == 0 { "tokens" } else { "billed_cents" };
+                    let unit = if k % 5 == 2 || k.is_multiple_of(2) { "tokens" } else { "billed_cents" };
                     env.cost(agent, (k % 97) as i64 + 1, unit, &format!("usage-{k}"), extra)
                 })
                 .collect();

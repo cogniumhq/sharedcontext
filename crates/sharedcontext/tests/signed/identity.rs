@@ -15,7 +15,7 @@ fn agent() -> Signer {
 }
 
 fn claim(s: &Signer, cid: &str) -> Event {
-    s.builder(T0, "claim.taken", PJ, cid).node(TK).content(json!({"lease_s":1800,"intent":"fix","on_sha":"a1b2c3"})).sign(&s.secret())
+    s.builder(T0, "claim.taken", PJ, cid).node(TK).content(json!({"lease_s":1800,"intent":"fix","on_sha":"a1b2c3"})).sign(s.secret())
 }
 
 #[test]
@@ -38,7 +38,7 @@ fn signing_is_deterministic_per_key_and_body() {
     let e2 = claim(&a, "01JB0001");
     assert_eq!(e1, e2, "same body + key → same bytes (aux = sha256(id))");
     let b = Signer::from_seed("agent-2");
-    let e3 = b.builder(T0, "claim.taken", PJ, "01JB0001").node(TK).content(json!({"lease_s":1800,"intent":"fix","on_sha":"a1b2c3"})).sign(&b.secret());
+    let e3 = b.builder(T0, "claim.taken", PJ, "01JB0001").node(TK).content(json!({"lease_s":1800,"intent":"fix","on_sha":"a1b2c3"})).sign(b.secret());
     assert_ne!(e1.sig, e3.sig);
     assert_eq!(e3.verify_crypto(), Ok(()));
 }
@@ -80,7 +80,7 @@ fn canonical_content_rules() {
     let good = |c: &str| {
         let (mut u, _) = a.builder(T0, "claim.taken", PJ, "c").node(TK).unsigned();
         u.content = c.to_string();
-        sign(u, &a.secret()).verify_shape(T0)
+        sign(u, a.secret()).verify_shape(T0)
     };
     assert_eq!(good(r#"{"a":1,"b":{"x":[1,2],"y":"z"}}"#), Ok(()));
     assert_eq!(good(r#"{"b":1,"a":2}"#), Err(RejectReason::ContentNotCanonical), "unsorted keys");
@@ -108,7 +108,7 @@ fn canonical_bytewise_rule_pinned() {
     let shape = |c: &str| {
         let (mut u, _) = a.builder(T0, "note.added", PJ, "c").node(TK).unsigned();
         u.content = c.to_string();
-        sign(u, &a.secret()).verify_shape(T0)
+        sign(u, a.secret()).verify_shape(T0)
     };
     // non-ASCII values: raw UTF-8, BMP and astral alike; only `"`, `\` and control characters are
     // escaped, controls as `\t` `\n` … or lowercase `\u00XX`
@@ -150,7 +150,7 @@ fn tag_rules_pinned() {
     let shape = |f: &dyn Fn(&mut UnsignedEvent)| {
         let (mut u, _) = a.builder(T0, "claim.taken", PJ, "01JB0003").node(TK).content(json!({"lease_s":1})).unsigned();
         f(&mut u);
-        sign(u, &a.secret()).verify_shape(T0)
+        sign(u, a.secret()).verify_shape(T0)
     };
     assert_eq!(shape(&|_| {}), Ok(()));
     assert_eq!(shape(&|u| u.kind = 7400), Err(RejectReason::WrongKind), "the old placeholder kind");
@@ -177,15 +177,15 @@ fn tag_rules_pinned() {
     // project.* events need no n tag
     let p = Signer::from_seed("steward").builder(T0, "project.created", PJ, "01JB0004").content(json!({"name":"demo"}));
     let st = Signer::from_seed("steward");
-    assert_eq!(p.sign(&st.secret()).verify_shape(T0), Ok(()));
+    assert_eq!(p.sign(st.secret()).verify_shape(T0), Ok(()));
     // cost.recorded may name no node (its `n` is optional); every other non-project type needs `n`
     let c = st.builder(T0, "cost.recorded", PJ, "01JB0006").content(json!({"amount": 1}));
-    assert_eq!(c.sign(&st.secret()).verify_shape(T0), Ok(()));
+    assert_eq!(c.sign(st.secret()).verify_shape(T0), Ok(()));
     let g = st.builder(T0, "gate.approved", PJ, "01JB0007").content(json!({"ref": "x"}));
-    assert_eq!(g.sign(&st.secret()).verify_shape(T0), Err(RejectReason::MissingTag));
+    assert_eq!(g.sign(st.secret()).verify_shape(T0), Err(RejectReason::MissingTag));
     assert!(sharedcontext::signed::node_tag_optional("project.budget_set") && sharedcontext::signed::node_tag_optional("cost.recorded") && !sharedcontext::signed::node_tag_optional("actor.enrolled"));
     // extra single-letter indexes e / p pass
-    let e = a.builder(T0, "claim.renewed", PJ, "01JB0005").node(TK).content(json!({"lease_s":1800})).tag("e", &"0".repeat(64)).tag("p", &a.pubkey()).sign(&a.secret());
+    let e = a.builder(T0, "claim.renewed", PJ, "01JB0005").node(TK).content(json!({"lease_s":1800})).tag("e", &"0".repeat(64)).tag("p", a.pubkey()).sign(a.secret());
     assert_eq!(e.verify_shape(T0), Ok(()));
 }
 
@@ -266,7 +266,7 @@ fn past_skew_bound_edge_inside_outside() {
     assert!(!RejectReason::PastTimestamp.is_envelope() && RejectReason::FutureTimestamp.is_envelope());
     // and the stateless verifier still accepts an old event (history re-verification is unchanged)
     let a = agent();
-    let old = a.builder(1, "claim.taken", PJ, "01JB0099").node(TK).content(json!({"intent":"fix"})).sign(&a.secret());
+    let old = a.builder(1, "claim.taken", PJ, "01JB0099").node(TK).content(json!({"intent":"fix"})).sign(a.secret());
     assert_eq!(StaticVerifier.verify(&old.to_json(), T0), Ok(()));
     // serde shape (the store and service configs carry it)
     assert_eq!(serde_json::to_value(&b).unwrap(), json!({"skew_s": 900, "roles": ["agent"]}));

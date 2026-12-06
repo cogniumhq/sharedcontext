@@ -939,7 +939,7 @@ fn claim_next(svc: &Inner, a: &WriteArgs) -> Result<Value, Value> {
         let build = move |node: &str| {
             let b = EventBuilder::new(&pk, now, "claim.taken", &proj, &cid).node(node).content(content);
             let ev = match &signer {
-                Some(s) => b.sign(&s.secret()),
+                Some(s) => b.sign(s.secret()),
                 None => b.sig("placeholder:server-stamped-INSECURE-SPIKE").build(),
             };
             serde_json::to_string(&ev).expect("event serializes")
@@ -1272,7 +1272,7 @@ pub fn seed_demo(store: &FjallStore, now: u64) {
     let keys = fixture::Keyring::fixture();
     let steward = keys.by_label("steward").unwrap();
     let system = keys.by_label("system").unwrap();
-    let ev = steward.builder(now, "project.created", fixture::PROJECT, "seed-project").content(json!({"name": "demo-service", "repo": {"host": "github.com", "owner": "example", "name": "service"}, "default_branch": "main", "policy_ref": "sha256:demo"})).sign(&steward.secret());
+    let ev = steward.builder(now, "project.created", fixture::PROJECT, "seed-project").content(json!({"name": "demo-service", "repo": {"host": "github.com", "owner": "example", "name": "service"}, "default_branch": "main", "policy_ref": "sha256:demo"})).sign(steward.secret());
     let _ = store.append(&serde_json::to_string(&ev).unwrap());
     let issues = [
         ("Token logged in debug", "high", vec!["fp:a1", "fp:a2"]),
@@ -1283,9 +1283,9 @@ pub fn seed_demo(store: &FjallStore, now: u64) {
     ];
     for (k, (title, sev, covers)) in issues.iter().enumerate() {
         let id = format!("tk_01JBDEMO{:017}", k + 1);
-        let ev = system.builder(now, "node.created", fixture::PROJECT, &format!("seed-issue-{}", k)).node(&id).content(json!({"kind": "issue", "title": title, "severity": sev, "fp_scheme": fixture::FP_SCHEME, "covers": covers, "cluster_key": format!("ck:{}", k), "origin": {"source": "run", "ref": "run-seed"}, "opened_at": {"sha": "sha-main-001", "run_id": "run-seed", "at": now}, "declaration_ref": "docs/changes/auth-hardening.md"})).sign(&system.secret());
+        let ev = system.builder(now, "node.created", fixture::PROJECT, &format!("seed-issue-{}", k)).node(&id).content(json!({"kind": "issue", "title": title, "severity": sev, "fp_scheme": fixture::FP_SCHEME, "covers": covers, "cluster_key": format!("ck:{}", k), "origin": {"source": "run", "ref": "run-seed"}, "opened_at": {"sha": "sha-main-001", "run_id": "run-seed", "at": now}, "declaration_ref": "docs/changes/auth-hardening.md"})).sign(system.secret());
         let _ = store.append(&serde_json::to_string(&ev).unwrap());
-        let ev = system.builder(now, "findings.seen", fixture::PROJECT, &format!("seed-seen-{}", k)).node(&id).content(json!({"run_id": "run-seed", "sha": "sha-main-001", "seen": covers, "gone": [], "fp_scheme": fixture::FP_SCHEME})).sign(&system.secret());
+        let ev = system.builder(now, "findings.seen", fixture::PROJECT, &format!("seed-seen-{}", k)).node(&id).content(json!({"run_id": "run-seed", "sha": "sha-main-001", "seen": covers, "gone": [], "fp_scheme": fixture::FP_SCHEME})).sign(system.secret());
         let _ = store.append(&serde_json::to_string(&ev).unwrap());
     }
 }

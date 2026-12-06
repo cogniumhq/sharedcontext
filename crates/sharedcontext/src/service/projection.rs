@@ -71,7 +71,7 @@ const PAGE: usize = 1000;
 /// How far a node's parent chain is walked to find its human-level ancestor.
 const MAX_DEPTH: usize = 16;
 
-/// The adapters' names, in pass order (GitHub's first lane; further GitHub lanes follow it).
+// The adapters' names, in pass order (GitHub's first lane; further GitHub lanes follow it).
 
 /// The lane name of the `index`-th entry of `adapters.github`: `github` for the first,
 /// `github~<owner>~<repo>` (lower case) for the others. `~` cannot occur in a GitHub owner or

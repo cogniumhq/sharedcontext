@@ -2216,7 +2216,7 @@ impl<S: StateSource> Log<S> {
             b = b.tag(k, v);
         }
         match &self.system_signer {
-            Some(s) => Some(b.sign(&s.secret())),
+            Some(s) => Some(b.sign(s.secret())),
             None if self.placeholder_system_sigs => Some(b.sig("placeholder:system-test-log").build()),
             None => None,
         }

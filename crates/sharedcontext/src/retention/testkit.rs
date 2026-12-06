@@ -65,7 +65,7 @@ impl Sim {
         for (k, v) in tags {
             b = b.tag(k, v);
         }
-        let ev = b.sign(&self.signers.get(actor).expect("fixture actor").secret());
+        let ev = b.sign(self.signers.get(actor).expect("fixture actor").secret());
         self.advance_ms(1);
         (ev.id.clone(), serde_json::to_string(&ev).expect("event serializes"))
     }
@@ -76,7 +76,7 @@ impl Sim {
         if let Some(n) = ev.node_id() {
             b = b.node(n);
         }
-        serde_json::to_string(&b.sign(&self.signers.get(&ev.pubkey).expect("fixture actor").secret())).expect("event serializes")
+        serde_json::to_string(&b.sign(self.signers.get(&ev.pubkey).expect("fixture actor").secret())).expect("event serializes")
     }
 
     pub fn project_created(&mut self) -> String {

@@ -60,14 +60,14 @@ impl KeyRing {
 
     /// One signed event as JSON text.
     pub fn event(&self, who: &Signer, x: &str, cid: &str, node: Option<&str>, content: Value, tags: &[(&str, &str)]) -> String {
-        let mut b = EventBuilder::new(&who.pubkey(), now_s(), x, PROJECT, cid).content(content);
+        let mut b = EventBuilder::new(who.pubkey(), now_s(), x, PROJECT, cid).content(content);
         if let Some(n) = node {
             b = b.node(n);
         }
         for (k, v) in tags {
             b = b.tag(k, v);
         }
-        let ev = if self.crypto { b.sign(&who.secret()) } else { b.build() };
+        let ev = if self.crypto { b.sign(who.secret()) } else { b.build() };
         serde_json::to_string(&ev).expect("event serializes")
     }
 

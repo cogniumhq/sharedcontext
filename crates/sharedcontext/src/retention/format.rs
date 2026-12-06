@@ -208,7 +208,7 @@ mod tests {
 
     fn rec(seq: u64) -> ArchivedRecord {
         let ev = EventBuilder::new(&"ab".repeat(32), 1_761_300_000 + seq, "note.added", "pj_x", &format!("c{seq}")).node("tk_1").content(serde_json::json!({"layer": "working", "text": "line\nbreak \"quoted\" ünïcode"})).build();
-        ArchivedRecord { seq, received_at_ms: 1_761_300_000_123 + seq, verified: seq % 2 == 0, policy_version: (seq % 3 == 0).then(|| format!("sha256:{}", "cd".repeat(32))), event: ev }
+        ArchivedRecord { seq, received_at_ms: 1_761_300_000_123 + seq, verified: seq.is_multiple_of(2), policy_version: seq.is_multiple_of(3).then(|| format!("sha256:{}", "cd".repeat(32))), event: ev }
     }
 
     #[test]

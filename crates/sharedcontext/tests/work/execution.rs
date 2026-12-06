@@ -171,7 +171,7 @@ fn both_worked_runs_are_accepted_signed_and_fold_the_same_way_twice() {
     assert!(v["steps"].as_array().unwrap().iter().all(|s| s["attempt"]["outcome"] == "completed"));
 
     // a worker's claim roots no run of its own
-    let w = r.id(&Replay::lines("greedy").into_iter().filter(|l| l["w"] == "claim.taken").nth(1).unwrap()["id"].as_str().unwrap().to_string());
+    let w = r.id(Replay::lines("greedy").into_iter().filter(|l| l["w"] == "claim.taken").nth(1).unwrap()["id"].as_str().unwrap());
     let wc = r.t.log.claim_state(&w).unwrap();
     assert_eq!((wc["run"].clone(), wc["holder"].as_str()), (Value::Null, Some(AGENT_B)));
 

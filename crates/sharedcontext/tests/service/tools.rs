@@ -46,7 +46,7 @@ async fn submit_refuses_an_agent_event_signed_before_the_past_bound() {
     use sharedcontext::signed::{EventBuilder, PastSkew};
     use sharedcontext::work::fixture::{AGENT_A, PROJECT};
     const ISSUE: &str = "tk_01JBPASTSKEW00000000000002";
-    let note = |s: &sharedcontext::signed::Signer, at: u64, cid: &str| EventBuilder::new(&s.pubkey(), at, "note.added", PROJECT, cid).node(ISSUE).content(json!({"layer": "working", "text": cid})).sign(&s.secret());
+    let note = |s: &sharedcontext::signed::Signer, at: u64, cid: &str| EventBuilder::new(s.pubkey(), at, "note.added", PROJECT, cid).node(ISSUE).content(json!({"layer": "working", "text": cid})).sign(s.secret());
     for bound_on in [true, false] {
         let t = Tenant::new(&[], false, 0);
         if !bound_on {
@@ -74,7 +74,7 @@ async fn submit_refuses_an_agent_event_signed_before_the_past_bound() {
             assert!(!err, "no lower bound with past_skew_s null: {v}");
         }
         // the steward signed at T0, an hour before receipt: not covered by the default
-        mcp.ok("submit", json!({"event": EventBuilder::new(&steward.pubkey(), T0, "note.added", PROJECT, "ps-steward").node(ISSUE).content(json!({"layer": "working", "text": "x"})).sign(&steward.secret())}));
+        mcp.ok("submit", json!({"event": EventBuilder::new(steward.pubkey(), T0, "note.added", PROJECT, "ps-steward").node(ISSUE).content(json!({"layer": "working", "text": "x"})).sign(steward.secret())}));
         r.shutdown().await;
     }
 }
