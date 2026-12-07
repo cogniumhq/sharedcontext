@@ -177,7 +177,7 @@ for (const s of [CONTENT_SCHEMA, EVENT_SCHEMA, MCP_SCHEMA, STORED_SCHEMA, CONTEN
   line(ok === bundles.length && ok > 0 ? "ok" : "FAIL", "sharedcontext/1.6 bundles the code serves (tests/work/context/bundles.jsonl)", `${ok} of ${bundles.length} valid as ContextBundle`);
 }
 
-// ── 3f. the lineage read (its minor number is not yet assigned) ─────────────
+// ── 3f. sharedcontext/1.8, the lineage read ─────────────────────────────────
 
 {
   const file = join(CONTRACT_DIR, "lineage.schema.json");

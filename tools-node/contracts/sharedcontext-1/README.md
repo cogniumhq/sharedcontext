@@ -27,12 +27,25 @@ types, fields, values, reads or reject names. An older log refuses what a newer 
 - **1.6, context provenance and lessons**: lessons pinned with `context.pinned`, and the context
   bundle pinned field by field, with each item's provenance and a size budget. Stacked on 1.5, in
   `context.schema.json`; served only with the policy switch `context.provenance` on.
-- **The lineage read**: the read-only tool `lineage` ("what closed this, and on what evidence?").
-  Its minor number is not yet assigned. In `lineage.schema.json`; served only with the service's
-  `reads.lineage` on.
+- **1.7, role mapping**: a steward-signed `params.directory_roles` section of
+  `project.policy_set` maps directory roles to log roles, and the log refuses a policy, profile or
+  rule change that would leave no steward (`last_steward`). Served only with `org.directory_rules`.
+- **1.8, the lineage read**: the read-only tool `lineage` ("what closed this, and on what
+  evidence?"). In `lineage.schema.json`; served only with the service's `reads.lineage` on.
+- **1.9, the project's own names**: the policy-version hash input `sharedcontext-policy-version/1`
+  (so every stored event's `policy_version` differs from an earlier binary's for the same
+  policy), the job-envelope media types `application/vnd.sharedcontext.nip01+json` and
+  `application/vnd.sharedcontext.context+json`, the body token's `aud` `sharedcontext` and `typ`
+  `sharedcontext-exec/body`, the tracker markers (`<!-- sharedcontext:node=` on GitHub, the
+  `sc:` label namespace, Plane's `external_source` `sharedcontext`), and on disk the store format
+  `sharedcontext-store/N` and the archive footer. No shape changes; `v` stays `"1"`. The earlier
+  names are not read, so this would be a major; it is a minor because no log of the earlier names
+  is kept (test logs were recreated, not migrated). Released in 0.3.0.
 
-This folder has no schema for minors 1.2 to 1.4. The 1.5, 1.6 and lineage definitions are not yet
-merged into `content.schema.json` and `mcp-tools.schema.json`.
+Minors are numbered in the order they are built, and a number is never reused. Profiles of this
+contract use the same numbers. This folder has no schema for minors 1.2 to 1.4 or 1.7. The 1.5,
+1.6 and 1.8 definitions are not yet merged into `content.schema.json` and `mcp-tools.schema.json`;
+1.9 changes no schema.
 
 ## Files
 
