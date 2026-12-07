@@ -106,7 +106,7 @@ jobs:
   msrv:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
-    container: rust:1-bookworm
+    container: rust:1-bookworm@sha256:e8e9a26557403bec5a37ba8b0c3f57ec0992f984ade7dee820071ab418a86b85
     defaults:
       run:
         shell: bash
@@ -126,7 +126,7 @@ jobs:
   docs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
-    container: rust:1-bookworm
+    container: rust:1-bookworm@sha256:e8e9a26557403bec5a37ba8b0c3f57ec0992f984ade7dee820071ab418a86b85
     defaults:
       run:
         shell: bash
@@ -147,7 +147,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     container:
-      image: node:22-bookworm
+      image: node:22-bookworm@sha256:452a97b71465cc1dfb61eddf8e5f3b6f156bab7de21f37d25d8a61eaccc24844
     defaults:
       run:
         shell: bash
