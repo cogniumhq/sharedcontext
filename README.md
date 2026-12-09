@@ -181,10 +181,12 @@ contract check, and the constants and reason lists read from the crate's source.
 | `js/` | the npm package `@sharedcontext/sdk` (TypeScript, built with `tsc`; its schemas are copies of the contract's, checked byte for byte in CI) |
 | `crates/sharedcontext/contracts/sharedcontext-directory-1/` | the JSON Schemas of the directory contract `sharedcontext-directory/1` |
 | `Dockerfile`, `.github/ci/reference-image.sh` | the reference image and its smoke check |
-| `docs/` | the operator runbook and the GitHub adapter |
+| `docs/` | the design, the operator runbook and the GitHub adapter |
 
 ## Documentation
 
+- [Design](docs/design.md): the shape, the envelope, the fold and its rules, close, leases,
+  roles, the store, the tools, adapters, the org model and the service, as built.
 - [Operator runbook](docs/runbook.md): install, configure, first start, auth, GitHub, storage and
   backups, upgrades, monitoring, troubleshooting.
 - [The service](crates/sharedcontext/docs/service.md): config, profiles, refusals, plug points.
