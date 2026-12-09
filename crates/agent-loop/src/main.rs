@@ -6,7 +6,7 @@
 //! visible. The client holds the keys; the server never sees them. Keys are the fixture's
 //! throwaway seeds (the demo project is seeded with them).
 //!
-//! Usage: agent-loop [path/to/ticket-mcp]   (default: target/<profile>/ticket-mcp next to this binary)
+//! Usage: `agent-loop [path/to/ticket-mcp]` (default: `target/<profile>/ticket-mcp` next to this binary).
 
 use anyhow::{anyhow, bail, Context, Result};
 use serde_json::{json, Value};
