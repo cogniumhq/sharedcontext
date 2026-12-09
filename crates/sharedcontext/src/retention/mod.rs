@@ -13,7 +13,7 @@
 //! - `parquet_v1` (feature `parquet`, on by default): `ParquetV1`, the record format — pinned
 //!   writer settings, frames as the authority, a by-node read that prunes with statistics and the
 //!   page index; without the feature segments are `jsonl` v1
-//! - [`testkit`]: signed-event generators with a virtual receipt clock (tests, the bench example)
+//! - `testkit`: signed-event generators with a virtual receipt clock (tests, the bench example; `test-util`)
 //!
 //! Store-level primitives (tombstone batch, archive index lookups, compaction, sizes) are in
 //! `crate::store::retention`.
@@ -30,6 +30,7 @@ pub mod select;
 pub mod sink;
 /// Test support (not a stable API).
 #[doc(hidden)]
+#[cfg(any(test, feature = "test-util"))]
 pub mod testkit;
 
 pub use archive::{ArchiveReport, Archiver, FailPoint, Recovery, SegmentReport, VerifyMode};

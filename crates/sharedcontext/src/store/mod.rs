@@ -8,7 +8,7 @@
 //! - [`fjall_state`]: `FjallState` — core's `StateSource` over the keyspaces (`node_state` LRU);
 //!   the store is the only full copy of the log
 //! - [`ship`]: logical log shipping to an `object_store` backend and restore
-//! - [`testkit`]: valid-event generators for tests and examples
+//! - `testkit`: valid-event generators for tests and examples (`test-util`)
 
 pub mod fjall_state;
 pub mod lineage;
@@ -20,6 +20,7 @@ pub mod ship;
 pub mod store;
 /// Test support (not a stable API).
 #[doc(hidden)]
+#[cfg(any(test, feature = "test-util"))]
 pub mod testkit;
 
 pub use port::{Appended, Capabilities, EventFilter, EventPage, EventRecord, NodeView, PortError, Reject, SharedContext};

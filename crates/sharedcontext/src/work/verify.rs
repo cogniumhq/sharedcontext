@@ -8,7 +8,13 @@ pub use crate::signed::event::StaticVerifier;
 pub use crate::signed::verifier::{RejectReason, Verifier};
 
 /// Test-only verifier: accepts everything that parses as an event. Never use in a service.
+/// Public with `test-util`; inside the crate it and `IdOnly` re-fold frames the log already
+/// verified (the store's checks, `verify_policy_versions`).
+#[cfg(feature = "test-util")]
 pub struct AcceptAll;
+#[cfg(not(feature = "test-util"))]
+#[cfg_attr(not(feature = "store"), allow(dead_code))]
+pub(crate) struct AcceptAll;
 
 impl Verifier for AcceptAll {
     fn verify(&self, raw_event_json: &str, _received_at: u64) -> Result<(), RejectReason> {
@@ -17,8 +23,12 @@ impl Verifier for AcceptAll {
 }
 
 /// Test-only verifier: `id` must be the sha256 of the NIP-01 serialization and the envelope shape
-/// must hold (tags, canonical content, skew), but the signature is not checked.
+/// must hold (tags, canonical content, skew), but the signature is not checked. Public with
+/// `test-util`.
+#[cfg(feature = "test-util")]
 pub struct IdOnly;
+#[cfg(not(feature = "test-util"))]
+pub(crate) struct IdOnly;
 
 impl Verifier for IdOnly {
     fn verify(&self, raw_event_json: &str, received_at: u64) -> Result<(), RejectReason> {

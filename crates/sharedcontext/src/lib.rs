@@ -28,8 +28,8 @@
 //! | `s3` | the S3-compatible ship target (the service's `s3` target also needs `service`) | no |
 //! | `conformance` | `service::conformance`, the suite a composed binary runs in CI | no |
 //! | `dev-signer` | a test-only steward key file signer for the directory loop | no |
-//! | `dev-tools` | the development and benchmark binaries and the store's harnesses | no |
-//! | `test-util` | test-only access to the store's raw keyspaces | no |
+//! | `dev-tools` | the development and benchmark binaries and the store's harnesses (brings `test-util`) | no |
+//! | `test-util` | the test-only API: the store's raw keyspaces, the verifiers that skip signatures (`AcceptAll`, `IdOnly`, `for_tests`), the event generators (`testkit`) and the fixture scenario (`work::fixture`); each bypasses a check of the log | no |
 //!
 //! For signing, verifying and folding events only, depend on the crate with
 //! `default-features = false`.

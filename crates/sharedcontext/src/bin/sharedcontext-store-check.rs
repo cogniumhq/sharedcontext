@@ -12,7 +12,13 @@
 //!    is refused, `StoreConfig::refuse_policy_mismatch`).
 //! 2. the policy the store records (`meta/policy`, written when it was created);
 //! 3. for a store created before `meta/policy` existed, the test policy (`testkit::policy()`, what
-//!    the crash and power-loss writers use).
+//!    the crash and power-loss writers use); only a build with `test-util` knows it, any other
+//!    refuses such a store without `--policy` (exit 2).
+//!
+//! **Signatures.** The check opens the store as a service does (`Verification::Strict`): frames a
+//! test writer appended without verification are re-verified, and a placeholder signature fails the
+//! open. `--placeholder-signatures` opens as the test writers do (ids and shape, not signatures); it
+//! exists in a build with `test-util` only.
 //!
 //! **Multi-repo flags** (sharedcontext/1.1): `repo_flags` counts the changes
 //! whose `pr` names another repository than the one they resolved to (a single-repo log's change
@@ -26,7 +32,7 @@
 //! written with.
 use sharedcontext::store::{FjallStore, StoreConfig, StoreError, StorePolicy};
 
-const USAGE: &str = "usage: sharedcontext-store-check <dir> <last-acked-seq> [--policy <policy.json>]";
+const USAGE: &str = "usage: sharedcontext-store-check <dir> <last-acked-seq> [--policy <policy.json>] [--placeholder-signatures]";
 
 /// `seq N: policy version …, the replay computes …` (the store's own wording, `check_node_state`).
 fn is_policy_issue(s: &str) -> bool {
@@ -40,10 +46,13 @@ fn esc(s: &str) -> String {
 fn main() {
     let mut positional = vec![];
     let mut policy_file: Option<String> = None;
+    let mut placeholder = false;
     let mut a = std::env::args().skip(1);
     while let Some(x) = a.next() {
         if x == "--policy" {
             policy_file = Some(a.next().unwrap_or_else(|| panic!("{USAGE}")));
+        } else if x == "--placeholder-signatures" {
+            placeholder = true;
         } else {
             positional.push(x);
         }
@@ -51,15 +60,41 @@ fn main() {
     let dir = positional.first().cloned().unwrap_or_else(|| panic!("{USAGE}"));
     let acked: u64 = positional.get(1).map(|s| s.trim().parse().expect("acked seq")).unwrap_or(0);
     let t = std::time::Instant::now();
+    // the open: a service's (strict) unless the test writers' placeholder signatures are expected
+    let open = |policy| -> StoreConfig {
+        let cfg = StoreConfig::new(&dir, policy);
+        if !placeholder {
+            return cfg;
+        }
+        #[cfg(feature = "test-util")]
+        {
+            cfg.verification(sharedcontext::store::store::Verification::IdOnlyForTests)
+        }
+        #[cfg(not(feature = "test-util"))]
+        {
+            println!("{{\"pass\":false,\"error\":{}}}", esc("--placeholder-signatures needs a build with the `test-util` feature (this one verifies signatures)"));
+            std::process::exit(2);
+        }
+    };
     let config = match &policy_file {
         Some(f) => match sharedcontext::work::policy::Policy::load(std::path::Path::new(f)) {
-            Ok(p) => StoreConfig::for_tests(&dir, p).refuse_policy_mismatch(),
+            Ok(p) => open(p).refuse_policy_mismatch(),
             Err(e) => {
                 println!("{{\"pass\":false,\"error\":{}}}", esc(&format!("policy: {e}")));
                 std::process::exit(2);
             }
         },
-        None => StoreConfig::for_tests(&dir, sharedcontext::store::testkit::policy()).policy_from_store(),
+        None => {
+            // a store created before `meta/policy`: only the test policy can fold it
+            #[cfg(feature = "test-util")]
+            {
+                open(sharedcontext::store::testkit::policy()).policy_from_store()
+            }
+            #[cfg(not(feature = "test-util"))]
+            {
+                open(sharedcontext::work::policy::Policy::default_policy()).policy_from_store().refuse_unrecorded_policy()
+            }
+        }
     };
     let (store, rep) = match FjallStore::open_with_report(config) {
         Ok(x) => x,

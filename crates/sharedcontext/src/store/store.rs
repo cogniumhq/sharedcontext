@@ -40,7 +40,9 @@ use crate::work::policy::Policy;
 use crate::work::fold::PolicyParams;
 use crate::work::goals::{self, NodeLookup};
 use crate::work::state::{Batch, MemState, NodeRef, StateSource, StateStore};
-use crate::work::verify::{AcceptAll, IdOnly, RejectReason, StaticVerifier, Verifier};
+use crate::work::verify::{AcceptAll, RejectReason, StaticVerifier, Verifier};
+#[cfg(any(test, feature = "test-util"))]
+use crate::work::verify::IdOnly;
 pub use crate::signed::Signer;
 
 /// v2: frames may carry the event's policy version (flags bit 1, `record.rs`).
@@ -218,8 +220,9 @@ pub enum Verification {
     Strict,
     /// A caller-supplied verifier (e.g. one with a different skew window).
     Custom(Box<dyn Verifier>),
-    /// Tests only: ids and envelope shape are checked, signatures are not. Records are framed
-    /// `verified = 0`; system events get placeholder signatures.
+    /// Tests only (`test-util`): ids and envelope shape are checked, signatures are not. Records
+    /// are framed `verified = 0`; system events get placeholder signatures.
+    #[cfg(any(test, feature = "test-util"))]
     IdOnlyForTests,
 }
 
@@ -352,7 +355,8 @@ impl StoreConfig {
             refuse_unrecorded_policy: false,
         }
     }
-    /// Test defaults: placeholder signatures accepted.
+    /// Test defaults (`test-util`): placeholder signatures accepted.
+    #[cfg(any(test, feature = "test-util"))]
     pub fn for_tests(path: impl Into<PathBuf>, policy: Policy) -> Self {
         Self::new(path, policy).verification(Verification::IdOnlyForTests)
     }
@@ -1531,7 +1535,10 @@ impl FjallStore {
             None if config.refuse_unrecorded_policy && record_policy => return Err(StoreError::PolicyNotRecorded { given: config.policy.digest() }),
             None => StorePolicy::NotRecorded,
         };
+        #[cfg(any(test, feature = "test-util"))]
         let verified = !matches!(config.verification, Verification::IdOnlyForTests);
+        #[cfg(not(any(test, feature = "test-util")))]
+        let verified = true;
         let system = config.system_signer.take();
         let next_reject = ks.rejects.last_key_value().and_then(|g| g.key().ok()).map(|k| seq_from_key(&k) + 1).unwrap_or(1);
         let src = FjallState::new(ks, &config.policy, config.node_cache_bytes as usize);
@@ -1539,6 +1546,7 @@ impl FjallStore {
         let mut log = match std::mem::replace(&mut config.verification, Verification::Strict) {
             Verification::Strict => Log::with_source(policy, Box::new(StaticVerifier), system, src),
             Verification::Custom(v) => Log::with_source(policy, v, system, src),
+            #[cfg(any(test, feature = "test-util"))]
             Verification::IdOnlyForTests => match system {
                 Some(sys) => Log::with_source(policy, Box::new(IdOnly), Some(sys), src),
                 None => Log::for_tests_over(policy, src),

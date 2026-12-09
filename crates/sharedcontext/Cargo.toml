@@ -50,11 +50,17 @@ dev-signer = ["service"]
 conformance = ["service"]
 # the development and benchmark binaries (fixture generator and checker, sign and fold benchmarks,
 # the store's crash, latency and memory harnesses). Off by default, so `cargo install sharedcontext`
-# installs only the reference server, the stdio server, the steward tool and the store check.
-dev-tools = []
-# Test-only API: the store's raw keyspaces and fjall database (`FjallStore::keyspaces`/`db`), which
-# bypass every check of the log. Off by default; this crate's tests enable it (the dev-dependency
-# on itself below), as do the benchmarks.
+# installs only the reference server, the stdio server, the steward tool and the store check. They
+# generate and replay the fixture, so they bring `test-util`.
+dev-tools = ["test-util"]
+# The test-only API, off by default: the store's raw keyspaces and fjall database
+# (`FjallStore::keyspaces`/`db`), the verifiers that skip signatures (`work::AcceptAll`,
+# `work::IdOnly`, `Verification::IdOnlyForTests`, `Log::for_tests*`, `StoreConfig::for_tests`),
+# the event generators (`store::testkit`, `retention::testkit`) and the fixture scenario
+# (`work::fixture`). Every one of them bypasses a check of the log. This crate's tests enable it
+# (the dev-dependency on itself below), as do the benchmarks, `ticket-mcp --insecure-spike` and
+# `sharedcontext-store-check --placeholder-signatures`. The fixture's public keys and ids
+# (`work::keys`) are not test-only and stay built.
 test-util = []
 
 [package.metadata.docs.rs]
@@ -131,7 +137,7 @@ required-features = ["service"]
 [[example]]
 name = "retention_bench"
 path = "examples/retention_bench.rs"
-required-features = ["parquet"]
+required-features = ["parquet", "test-util"]
 
 [[example]]
 name = "store_fjall_drop_hang"
@@ -141,7 +147,7 @@ required-features = ["store"]
 [[example]]
 name = "store_service"
 path = "examples/store_service.rs"
-required-features = ["store"]
+required-features = ["store", "test-util"]
 
 [[test]]
 name = "signed_identity"

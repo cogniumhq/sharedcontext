@@ -135,10 +135,15 @@ One crate, `sharedcontext`, with one module per part:
 
 The default features are `service` and `parquet`. `s3` adds the S3-compatible ship target,
 `conformance` the conformance suite, `directory-http` the generic HTTP directory client alone
-(without the service), `dev-signer` a test-only signer, and `dev-tools` the
+(without the service), `dev-signer` a test-only signer, `dev-tools` the
 development and benchmark binaries (fixture generator and checker, benchmarks, the store's crash,
 latency and memory harnesses; only `sharedcontext-store-check` of the store tools builds without
-it).
+it), and `test-util` the test-only API (the store's raw keyspaces, the verifiers that skip
+signatures and the `for_tests` constructors, the `testkit` event generators, the fixture scenario
+`work::fixture`, `ticket-mcp --insecure-spike` and `sharedcontext-store-check
+--placeholder-signatures`). Each item behind `test-util` bypasses a check of the log: a service
+never builds with it. The fixture's published throwaway keys and ids (`work::keys`) are not
+test-only.
 
 **Composing your own service.** The service is a library with three plug points: tracker
 plug-ins (a tracker's section is `adapters.<name>`), a directory client (a directory that serves
