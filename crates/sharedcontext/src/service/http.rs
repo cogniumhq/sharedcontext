@@ -320,6 +320,9 @@ impl HostKind {
     }
 }
 
+/// One request's route, boxed (see `serve`).
+type RouteFuture = std::pin::Pin<Box<dyn std::future::Future<Output = Result<Response<Body>, Infallible>> + Send>>;
+
 /// Bind `addr` (loopback under `test`, checked by the config) and serve until `routes.cancel` fires.
 pub async fn bind(addr: SocketAddr) -> std::io::Result<TcpListener> {
     TcpListener::bind(addr).await
@@ -335,7 +338,12 @@ pub async fn serve(listener: TcpListener, routes: Arc<Routes>) {
                 let r = routes.clone();
                 let cancel = routes.cancel.clone();
                 conns.spawn(async move {
-                    let svc = hyper::service::service_fn(move |req| route(r.clone(), req, peer));
+                    // Each request's future is boxed: the compiler proves `Send` for the spawned
+                    // task through hyper's connection and dispatcher types, and with the route's
+                    // future inlined that proof recurses past rustc's limit on nightly
+                    // (`recursion_depth_exceeding_limit`, a future hard error). The box ends the
+                    // recursion at `dyn Future`; one allocation per request.
+                    let svc = hyper::service::service_fn(move |req| -> RouteFuture { Box::pin(route(r.clone(), req, peer)) });
                     let conn = hyper::server::conn::http1::Builder::new().serve_connection(TokioIo::new(stream), svc);
                     tokio::pin!(conn);
                     tokio::select! {
