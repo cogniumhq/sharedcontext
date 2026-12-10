@@ -7,7 +7,7 @@
 //! - `--agent-key <hex>` · `--agent-seed <seed>`: an agent-side server's one agent key: the
 //!   server signs `claim_next` and any write tool called without `event` with it; never the
 //!   system key;
-//! - `--insecure-spike`: the keyless 0.1 stamping path (the store checks ids, not signatures);
+//! - `--insecure-spike`: the keyless 0.1 stamping path (the store checks ids, not signatures; a build with `test-util` only);
 //!   also serves the test tools `emit` and `advance_time`;
 //! - `--virtual-clock <epoch s>`: time moves only through `advance_time`, which this flag serves;
 //! - `--load <log.jsonl>`: append a log first (each event at its own receipt time);
@@ -23,7 +23,7 @@
 use rmcp::{transport::stdio, ServiceExt};
 use std::path::PathBuf;
 use std::sync::Arc;
-use sharedcontext::work::fixture::Keyring;
+use sharedcontext::work::keys::Keyring;
 use sharedcontext::work::{Policy, Signer};
 use sharedcontext::mcp::{load_jsonl, seed_demo, Clock, StoreOptions, TicketServer, ToolOptions};
 

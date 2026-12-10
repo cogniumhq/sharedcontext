@@ -26,7 +26,7 @@ use std::collections::BTreeSet;
 use std::net::SocketAddr;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Arc;
-use crate::work::fixture::{Keyring, PROJECT};
+use crate::work::keys::{Keyring, PROJECT};
 use crate::work::log::read_jsonl;
 use crate::work::policy::Policy;
 use crate::work::types::{unknown_content_fields, KNOWN_TYPES};
@@ -163,7 +163,7 @@ async fn checks(running: &Running, now: u64) -> Result<Report, String> {
         let keys = Keyring::fixture();
         let steward = keys.by_label("steward").ok_or("fixture: no steward")?;
         let node = "tk_01JBCONFORMANCE0000000001";
-        let ev = steward.builder(now, "node.created", PROJECT, "conformance-node").node(node).content(json!({"kind": "issue", "title": "conformance", "severity": "low"})).sign(&steward.secret());
+        let ev = steward.builder(now, "node.created", PROJECT, "conformance-node").node(node).content(json!({"kind": "issue", "title": "conformance", "severity": "low"})).sign(steward.secret());
         let sub = mcp.tool("submit", json!({"event": ev}))?;
         if sub["seq"] != json!(n + after.events.len() as u64 + 1) {
             return Err(format!("submit: {sub}"));

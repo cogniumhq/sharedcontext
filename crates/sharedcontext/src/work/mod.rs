@@ -7,7 +7,7 @@
 //!   over a `StateSource` (no events or node state of its own)
 //! - `state`: the `StateSource` trait, the batch overlay an append folds into, `MemState` (all in memory)
 //! - `policy`: the policy-as-data file
-//! - `verify`: the `Verifier` trait boundary (re-exported from `crate::signed`; `AcceptAll`/`IdOnly` for unit tests)
+//! - `verify`: the `Verifier` trait boundary (re-exported from `crate::signed`; `AcceptAll`/`IdOnly` for tests, public with `test-util`)
 //! - `reads`: the MCP read views (`node_view_at`, `context_at`, `next`) over point reads
 //! - `goals`: derived goal views (progress, measures status, at_risk, goal weight, unblock count) over point reads
 //! - `org`: the org model: profiles, budgets, cost totals, approvals, scoped rules, the
@@ -27,9 +27,12 @@ pub mod directory_roles;
 pub mod envelope;
 pub mod evaluator;
 pub mod execution;
-/// Test support: the deterministic fixture scenario and its throwaway keys (not a stable API).
+/// Test support: the deterministic fixture scenario (not a stable API). Behind `test-util`.
+#[cfg(any(test, feature = "test-util"))]
 #[doc(hidden)]
 pub mod fixture;
+/// The published fixture's throwaway keys and ids, always built (public material).
+pub mod keys;
 pub mod fold;
 pub mod goals;
 pub mod lineage;
@@ -53,4 +56,6 @@ pub use log::{idem_expired, Appended, CloseOutcome, Log, Rejected, DEFAULT_IDEM_
 pub use policy::Policy;
 pub use state::{Batch, IdemEntry, MemState, NodeRef, StateSource, StateStore, View};
 pub use crate::signed::{Actor, Limits, Registry, Signer, StaticVerifier};
-pub use verify::{AcceptAll, IdOnly, RejectReason, Verifier};
+pub use verify::{RejectReason, Verifier};
+#[cfg(feature = "test-util")]
+pub use verify::{AcceptAll, IdOnly};

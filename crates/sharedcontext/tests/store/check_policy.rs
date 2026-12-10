@@ -35,7 +35,8 @@ fn write_store(dir: &Path, policy: sharedcontext::work::policy::Policy) -> u64 {
 }
 
 fn check(dir: &Path, head: u64, extra: &[&str]) -> (i32, Value) {
-    let out = Command::new(env!("CARGO_BIN_EXE_sharedcontext-store-check")).arg(dir).arg(head.to_string()).args(extra).output().unwrap();
+    // the stores here are written with placeholder signatures (`StoreConfig::for_tests`)
+    let out = Command::new(env!("CARGO_BIN_EXE_sharedcontext-store-check")).arg(dir).arg(head.to_string()).arg("--placeholder-signatures").args(extra).output().unwrap();
     let text = String::from_utf8(out.stdout).unwrap();
     (out.status.code().unwrap(), serde_json::from_str(text.trim()).unwrap_or_else(|e| panic!("{e}: {text}")))
 }

@@ -294,8 +294,9 @@ impl Log<MemState> {
     pub fn with_system_key(policy: Policy, system: Signer) -> Log {
         Log::with_verifier(policy, Box::new(StaticVerifier), Some(system))
     }
-    /// Unit tests only: ids and envelope shape are checked, signatures are not; system events carry
-    /// placeholder signatures.
+    /// Tests only (`test-util`): ids and envelope shape are checked, signatures are not; system
+    /// events carry placeholder signatures.
+    #[cfg(any(test, feature = "test-util"))]
     pub fn for_tests(policy: Policy) -> Log {
         let src = MemState::new(&policy);
         Log::for_tests_over(policy, src)
@@ -339,7 +340,9 @@ impl<S: StateSource> Log<S> {
             source,
         }
     }
-    /// Unit tests only, over any source: `IdOnly` verification, placeholder system signatures.
+    /// Tests only (`test-util`), over any source: `IdOnly` verification, placeholder system
+    /// signatures. The store uses it for `Verification::IdOnlyForTests`.
+    #[cfg(any(test, feature = "test-util"))]
     pub fn for_tests_over(policy: Policy, source: S) -> Log<S> {
         let mut l = Log::with_source(policy, Box::new(IdOnly), None, source);
         l.placeholder_system_sigs = true;

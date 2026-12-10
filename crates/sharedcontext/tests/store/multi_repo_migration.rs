@@ -83,7 +83,8 @@ fn a_change_whose_pr_names_another_repository_resolves_to_the_primary_and_is_fla
     drop(store);
 
     // the operator's check reports it, and still passes
-    let out = std::process::Command::new(env!("CARGO_BIN_EXE_sharedcontext-store-check")).arg(tmp.path()).arg(head.to_string()).output().unwrap();
+    // the store was written with placeholder signatures (`StoreConfig::for_tests`)
+    let out = std::process::Command::new(env!("CARGO_BIN_EXE_sharedcontext-store-check")).arg(tmp.path()).arg(head.to_string()).arg("--placeholder-signatures").output().unwrap();
     let line: Value = serde_json::from_slice(&out.stdout).unwrap_or_else(|e| panic!("{e}: {}", String::from_utf8_lossy(&out.stdout)));
     assert_eq!(out.status.code(), Some(0), "{line}");
     assert_eq!((&line["pass"], &line["repo_flags"]), (&json!(true), &json!(1)), "{line}");
