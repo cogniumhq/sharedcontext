@@ -104,13 +104,13 @@ cat > service.json <<EOF
           "keys": ["<steward pubkey, 64 hex>"], "tools": ["submit", "draft", "state", "stats"]}}}}
 EOF
 # the tenant's policy, written by the image's own binary (runbook §4.2)
-docker run --rm -u "$(id -u)" -e SC_SYSTEM_KEY -v "$PWD:/etc/sharedcontext" ghcr.io/cogniumhq/sharedcontext:0.3.0 \
+docker run --rm -u "$(id -u)" -e SC_SYSTEM_KEY -v "$PWD:/etc/sharedcontext" ghcr.io/cogniumhq/sharedcontext:0.4.0 \
     sharedcontext-service --init-policy /etc/sharedcontext/policy.json \
     --steward <steward pubkey, 64 hex> --config /etc/sharedcontext/init.json
 # the service: read-only root, the config read-only, the store on a volume, secrets by name
 docker run -d --name sharedcontext --read-only --tmpfs /tmp:size=64m -e SC_SYSTEM_KEY \
     -v "$PWD:/etc/sharedcontext:ro" -v sharedcontext-data:/data -p 127.0.0.1:7411:7411 \
-    ghcr.io/cogniumhq/sharedcontext:0.3.0
+    ghcr.io/cogniumhq/sharedcontext:0.4.0
 curl -s http://127.0.0.1:7411/readyz
 docker stop -t 60 sharedcontext      # SIGTERM: one last ship, then exit
 ```

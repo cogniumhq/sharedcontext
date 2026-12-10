@@ -4,7 +4,7 @@ members = ["crates/agent-loop", "crates/sharedcontext", "crates/sharedcontext-sc
 
 [workspace.package]
 edition = "2021"
-version = "0.3.0"
+version = "0.4.0"
 license = "MIT OR Apache-2.0"
 
 [workspace.dependencies]

@@ -26,7 +26,7 @@ and fold benchmarks, and the store's crash, latency and memory harnesses).
 
 ```toml
 # only sign, verify and fold events
-sharedcontext = { version = "0.3", default-features = false }
+sharedcontext = { version = "0.4", default-features = false }
 ```
 
 The binaries `sharedcontext-service`, `sharedcontext-steward`, `ticket-mcp` and
