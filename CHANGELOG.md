@@ -4,7 +4,9 @@ Each release is a tag `v<version>` on this repository; the crate `sharedcontext`
 `@sharedcontext/sdk` and the reference image carry the same version (`Cargo.toml`,
 `js/package.json`, `.github/workflows/release.yml`).
 
-## 0.4.0 — unreleased
+## 0.4.1 — unreleased
+
+0.4.0 was not published. Its release candidate (`v0.4.0-rc.1`, 72e527a) locked serde 1.0.229, which was yanked; 0.4.1 is that code with serde 1.0.230 and serde_json 1.0.157.
 
 The first release cut from this repository alone.
 
