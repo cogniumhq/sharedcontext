@@ -1,6 +1,6 @@
 # sharedcontext — design
 
-The design of the core as built, in one public document. It is a skeleton at 0.4.0: each section
+The design of the core as built, in one public document. It is a skeleton at 0.4.1: each section
 states the rule the code keeps and names the module and the document that carry the detail; the
 sections marked *to fill* are headings only, kept so that the document's shape is complete. The
 code and the published contracts win over any sentence here. Deployment and the execution seam
