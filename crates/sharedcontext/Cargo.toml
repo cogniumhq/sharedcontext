@@ -569,7 +569,7 @@ http-body-util = { version = "0.1", optional = true }
 tower-service = { version = "0.3", optional = true }
 # MCP auth: RS256 verification of the directory's exchanged tokens against its JWKS; the
 # GitHub App's JWT
-jsonwebtoken = { version = "9.3", default-features = false, optional = true }
+jsonwebtoken = { version = "12.0", default-features = false, optional = true }
 # the JWKS fetch and the conformance suite's client
 ureq = { version = "2", default-features = false, features = ["tls"], optional = true }
 url = { version = "2", optional = true }
