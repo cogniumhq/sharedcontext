@@ -77,7 +77,10 @@ Close is a service reaction for every kind: the service re-evaluates the rule on
 event and appends `node.closed{evidence}` itself; the MCP `close` tool means "evaluate now". An
 issue reaches `done` only on a qualifying run (`findings.seen` + `evidence.attached` sharing
 `run_id`) that lists every fingerprint under `gone[]`, with every linked change `done`. A change
-closes on `change.external_event{merged}` plus evidence for its head. An override close names
+closes on `change.external_event{merged}` plus evidence for its head. A change
+is cancelled by the system (`closed` without a merge) or a steward; with
+`close.change.creator_cancels_without_pr` on, also by the agent key that created it, while it has no
+pull request. An override close names
 its policy clause and is marked apart; a later run that still sees the fingerprints reopens it.
 Suppressions are updates, not closes. *To fill:* the table per kind (`crates/sharedcontext/src/work/log.rs`, close).
 

@@ -56,6 +56,10 @@ pub struct PolicyParams {
     /// not the fold.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub fix_waits_for_linked_changes: bool,
+    /// sharedcontext/1.11: the policy's `close.change.creator_cancels_without_pr`; a steward's
+    /// `project.policy_set{params}` may turn it on or off. Read by admission only.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub creator_cancels_without_pr: bool,
 }
 
 /// Former name, kept.
@@ -79,6 +83,7 @@ impl PolicyParams {
             context_budget: None,
             release_lines: p.close.issue.release_lines.clone().map(|lines| crate::work::release_lines::LineParams { lines, stages: p.close.issue.stages.clone(), coverage: p.close.issue.coverage.clone(), confidence: p.close.issue.confidence.clone() }),
             fix_waits_for_linked_changes: p.claim.fix_waits_for_linked_changes,
+            creator_cancels_without_pr: p.close.change.creator_cancels_without_pr,
         }
     }
     /// Apply a partial override (`project.policy_set{params}`): known keys replace, unknown keys are ignored.
@@ -118,6 +123,9 @@ impl PolicyParams {
         }
         if let Some(v) = o.get("fix_waits_for_linked_changes").and_then(|v| v.as_bool()) {
             p.fix_waits_for_linked_changes = v;
+        }
+        if let Some(v) = o.get("creator_cancels_without_pr").and_then(|v| v.as_bool()) {
+            p.creator_cancels_without_pr = v;
         }
         p
     }

@@ -41,11 +41,16 @@ types, fields, values, reads or reject names. An older log refuses what a newer 
   `sharedcontext-store/N` and the archive footer. No shape changes; `v` stays `"1"`. The earlier
   names are not read, so this would be a major; it is a minor because no log of the earlier names
   is kept (test logs were recreated, not migrated). Released in 0.3.0.
+- **1.11, an agent cancels its own change**: with `close.change.creator_cancels_without_pr` on, the
+  agent key that created a change may close it `cancelled` while no pull request was reported on it.
+  `cancel.reason` is then one of `no_pull_request`, `run_failed`, `run_cancelled` or `superseded`,
+  and free text goes in `reason` beside `cancel`. No shape changes. 1.10 is taken by a minor a
+  profile has adopted and this core does not serve.
 
 Minors are numbered in the order they are built, and a number is never reused. Profiles of this
 contract use the same numbers. This folder has no schema for minors 1.2 to 1.4 or 1.7. The 1.5,
 1.6 and 1.8 definitions are not yet merged into `content.schema.json` and `mcp-tools.schema.json`;
-1.9 changes no schema.
+1.9 and 1.11 change no schema.
 
 ## Files
 
