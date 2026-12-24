@@ -60,6 +60,8 @@ cargo test --workspace --features sharedcontext/dev-tools
 ./target/release/agent-loop                 # a scripted agent: starts ticket-mcp, drives it end to end
 ```
 
+MCP clients show the server name as `ticket-mcp` for stdio and `sharedcontext-service` for HTTP.
+
 `ticket-mcp` is the stdio MCP server: it reads JSON-RPC on stdin, so point an MCP client at it
 rather than running it in a shell. For a demo with a chat agent, which holds no signing key:
 
