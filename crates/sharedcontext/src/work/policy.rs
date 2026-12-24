@@ -318,6 +318,11 @@ pub struct ChangeCloseRule {
     pub require_merged: bool,
     pub require_evidence_on_head_or_merge_sha: bool,
     pub forbid_verdicts: Vec<String>,
+    /// sharedcontext/1.11: the agent key that created a change may close it `cancelled` while the
+    /// change has no pull request, with one of `types::OWN_CHANGE_CANCEL_REASONS`. Off by default,
+    /// and omitted while off, so a policy without it digests as before.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub creator_cancels_without_pr: bool,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]

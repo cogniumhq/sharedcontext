@@ -1099,7 +1099,7 @@ impl<S: StateSource> Log<S> {
                 }
             }
             Payload::NodeClosed(p) => {
-                self.validate_close(v, role, &ev.pubkey, p, node.unwrap())?;
+                self.validate_close(v, &params, role, &ev.pubkey, p, node.unwrap())?;
                 // the close roles (override, cancel, unverified, task done) hold for the sponsor too
                 if let Some(sr) = sponsor_role {
                     let cp = &self.policy.close;
@@ -2013,7 +2013,7 @@ impl<S: StateSource> Log<S> {
     }
 
     /// Who may sign which close, and whether the rule holds.
-    fn validate_close(&self, v: &View, role: &str, pubkey: &str, p: &NodeClosed, n: &NodeState) -> Result<(), Rejected> {
+    fn validate_close(&self, v: &View, params: &PolicyParams, role: &str, pubkey: &str, p: &NodeClosed, n: &NodeState) -> Result<(), Rejected> {
         if n.is_goal() {
             return self.validate_goal_close(role, pubkey, p, n);
         }
@@ -2088,10 +2088,31 @@ impl<S: StateSource> Log<S> {
                     return Err(rej(RejectReason::HasLiveCovers, json!({"covers": n.covers.len(), "hint": "merge as duplicate or split instead"})));
                 }
                 if n.kind == "change" && role != "system" && role != "steward" {
-                    return Err(rej(RejectReason::RoleNotAllowed, json!("a change is cancelled by the system on an external `closed` event, or by the steward")));
+                    if !(params.creator_cancels_without_pr && role == "agent" && p.outcome == "cancelled") {
+                        return Err(rej(RejectReason::RoleNotAllowed, json!("a change is cancelled by the system on an external `closed` event, or by the steward")));
+                    }
+                    self.validate_own_change_cancel(pubkey, p, n)?;
                 }
             }
             _ => unreachable!(),
+        }
+        Ok(())
+    }
+
+    /// sharedcontext/1.11, with `creator_cancels_without_pr` on: an agent cancels a change only when
+    /// its own key created it, no pull request was ever reported on it (a `pr`, or any
+    /// `change.external_event`: an adapter may report one without `pr`), and `cancel.reason` is one
+    /// of the closed set.
+    fn validate_own_change_cancel(&self, pubkey: &str, p: &NodeClosed, n: &NodeState) -> Result<(), Rejected> {
+        if n.created_by != pubkey {
+            return Err(rej(RejectReason::RoleNotAllowed, json!({"unmet": "not_the_creator", "created_by": n.created_by, "hint": "an agent cancels only a change its own key created; the steward cancels any"})));
+        }
+        if n.pr.is_some() || !n.external_events.is_empty() {
+            return Err(rej(RejectReason::RoleNotAllowed, json!({"unmet": "change_has_pull_request", "hint": "a change with a pull request is cancelled by the system on an external `closed` event, or by the steward"})));
+        }
+        let reason = p.cancel.as_ref().map(|c| c.reason.as_str()).unwrap_or("");
+        if !OWN_CHANGE_CANCEL_REASONS.contains(&reason) {
+            return Err(rej(RejectReason::InvalidValue, json!({"cancel.reason": reason, "reasons": OWN_CHANGE_CANCEL_REASONS, "hint": "free text goes in `reason`, beside `cancel`"})));
         }
         Ok(())
     }

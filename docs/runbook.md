@@ -1195,6 +1195,8 @@ SUBMIT = --submit http://127.0.0.1:<port>/mcp [--bearer-env <VAR>]
     sections a running tenant changes by steward event, effective from seq + 1, for example
     `{"default_lease_s": 1200}`, `{"node_attributes": {…}}` (with the policy's
     `node_fields.enabled`) or `{"directory_roles": {…}}` (with `org.directory_rules`).
+    `{"creator_cancels_without_pr": true}` lets an agent cancel a change its own key created while
+    the change has no pull request (off by default).
     `--policy-ref` is then the digest of `{actors, params}`; a wrong one is refused naming the
     right one, so a first run without the right digest shows it for review. Refused before
     signing: not an object, `{}`, a key repeated in one object, and `actors`, `policy_ref` or

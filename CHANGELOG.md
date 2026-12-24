@@ -4,6 +4,14 @@ Each release is a tag `v<version>` on this repository; the crate `sharedcontext`
 `@sharedcontext/sdk` and the reference image carry the same version (`Cargo.toml`,
 `js/package.json`, `.github/workflows/release.yml`).
 
+## Unreleased
+
+**An agent may cancel its own change that has no pull request** (`sharedcontext/1.11`), off by
+default: `close.change.creator_cancels_without_pr` in the policy, or `creator_cancels_without_pr` in
+a steward's `project.policy_set{params}` on a running tenant. The key that created the change closes
+it with `cancel.reason` one of `no_pull_request`, `run_failed`, `run_cancelled`, `superseded`, and
+free text in `reason`. Once a pull request is on the change, only the system or a steward cancels it.
+
 ## 0.4.1 — unreleased
 
 0.4.0 was not published. Its release candidate (`v0.4.0-rc.1`, 72e527a) locked serde 1.0.229, which was yanked; 0.4.1 is that code with serde 1.0.230 and serde_json 1.0.157.

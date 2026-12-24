@@ -65,6 +65,9 @@ pub fn is_job_gate_ref(r: &str) -> bool {
     r.strip_prefix(JOB_GATE_PREFIX).and_then(|rest| rest.split_once('/')).map(|(job, name)| !job.is_empty() && !name.is_empty()).unwrap_or(false)
 }
 pub const OUTCOMES: &[&str] = &["done", "cancelled", "duplicate"];
+/// sharedcontext/1.11: the `cancel.reason` values an agent may give when it cancels a change it
+/// created that has no pull request. Free text goes beside it, in `node.closed.reason`.
+pub const OWN_CHANGE_CANCEL_REASONS: &[&str] = &["no_pull_request", "run_failed", "run_cancelled", "superseded"];
 pub const REOPEN_CAUSES: &[&str] = &["regression", "override_reversed", "cancel_reversed"];
 /// `change.external_event.event` values (formerly `change.pr_event`).
 pub const EXTERNAL_EVENTS: &[&str] = &[

@@ -158,6 +158,10 @@ name = "work_acceptance"
 path = "tests/work/acceptance.rs"
 
 [[test]]
+name = "work_cancel_own_change"
+path = "tests/work/cancel_own_change.rs"
+
+[[test]]
 name = "work_context"
 path = "tests/work/context.rs"
 
