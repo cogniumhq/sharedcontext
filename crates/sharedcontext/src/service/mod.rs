@@ -421,7 +421,11 @@ impl Service {
         // only: no `emit`, no `advance_time` (a write path that moves the clock and sweeps); `changes`
         // only with `feed.changes` (off by default); `lineage` only with `reads.lineage` (off by
         // default)
-        routes.serve_mcp(TicketServer::new(store.clone(), ToolOptions { clock: clock.clone(), insecure: false, agent: None, sweep_on_call: None, test_tools: false, changes: cfg.feed.changes, lineage: cfg.reads.lineage }));
+        routes.serve_mcp(TicketServer::new_named(
+            store.clone(),
+            ToolOptions { clock: clock.clone(), insecure: false, agent: None, sweep_on_call: None, test_tools: false, changes: cfg.feed.changes, lineage: cfg.reads.lineage },
+            "sharedcontext-service",
+        ));
 
         // 7. the adapters (the projection loop), last
         if let Some(a) = cfg.adapters.as_ref() {

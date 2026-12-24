@@ -248,6 +248,7 @@ pub const LINEAGE_TOOLS: [&str; 1] = ["lineage"];
 pub struct TicketServer {
     inner: Arc<Inner>,
     tool_router: ToolRouter<Self>,
+    server_name: &'static str,
 }
 
 struct Inner {
@@ -263,6 +264,10 @@ struct Inner {
 
 impl TicketServer {
     pub fn new(store: Arc<FjallStore>, opts: ToolOptions) -> TicketServer {
+        Self::new_named(store, opts, "ticket-mcp")
+    }
+
+    pub(crate) fn new_named(store: Arc<FjallStore>, opts: ToolOptions, server_name: &'static str) -> TicketServer {
         let base = store.head() << 20;
         // `#[tool_router]` lists every tool of the impl; the test tools leave unless asked for
         let mut tool_router = Self::tool_router();
@@ -283,7 +288,7 @@ impl TicketServer {
         if !opts.lineage {
             tool_router.remove_route("lineage");
         }
-        TicketServer { inner: Arc::new(Inner { store, clock: opts.clock, insecure: opts.insecure, agent: opts.agent, sweeper: opts.sweep_on_call, counter: AtomicU64::new(base) }), tool_router }
+        TicketServer { inner: Arc::new(Inner { store, clock: opts.clock, insecure: opts.insecure, agent: opts.agent, sweeper: opts.sweep_on_call, counter: AtomicU64::new(base) }), tool_router, server_name }
     }
     /// The names of the tools this server serves (what `tools/list` answers).
     pub fn tool_names(&self) -> Vec<String> {
@@ -1261,6 +1266,7 @@ impl ServerHandler for TicketServer {
         // `stats`) and, once it has a name, as the server's title
         let instance: serde_json::Map<String, Value> = self.instance().into_iter().map(|(k, v)| (k.to_string(), v)).collect();
         let mut server = Implementation::from_build_env();
+        server.name = self.server_name.to_owned();
         if let Some(n) = instance.get("name").and_then(Value::as_str) {
             server = server.with_title(n);
         }
