@@ -2611,7 +2611,7 @@ dependencies = [
  "arrow-array",
  "arrow-schema",
  "aws-lc-rs",
- "base64 0.22.1",
+ "base64 0.23.1",
  "bytes",
  "fjall",
  "flate2",
