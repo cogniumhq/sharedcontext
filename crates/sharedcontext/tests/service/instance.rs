@@ -34,6 +34,7 @@ async fn stats_and_the_server_info_name_the_profile_and_the_instance() {
         assert_eq!((&s["profile"], &s["sharedcontext_id"], &s["name"]), (&json!("sharedcontext/1.6"), &Value::Null, &Value::Null), "{s}");
         let init = initialize(addr);
         assert_eq!(init["_meta"]["sharedcontext"], json!({"profile": "sharedcontext/1.6", "sharedcontext_id": null, "name": null}), "{init}");
+        assert_eq!(init["serverInfo"]["name"], "sharedcontext-service", "{init}");
         assert!(init["serverInfo"].get("title").is_none(), "{init}");
 
         // after it: the genesis project id and the name it gives

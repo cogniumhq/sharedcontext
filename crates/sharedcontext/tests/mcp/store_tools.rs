@@ -22,7 +22,8 @@ impl Client {
         let mut child = Command::new(env!("CARGO_BIN_EXE_ticket-mcp")).args(args).stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::null()).spawn().expect("spawn ticket-mcp");
         let reader = BufReader::new(child.stdout.take().unwrap());
         let mut c = Client { child, reader, next_id: 0 };
-        c.request("initialize", json!({"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "store-tools", "version": "0"}}));
+        let init = c.request("initialize", json!({"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "store-tools", "version": "0"}}));
+        assert_eq!(init["serverInfo"]["name"], "ticket-mcp", "{init}");
         c.send(json!({"jsonrpc": "2.0", "method": "notifications/initialized"}));
         c
     }
